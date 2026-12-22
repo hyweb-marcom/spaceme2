@@ -246,6 +246,50 @@ html[data-map=clay] body:not(.no3d){background:radial-gradient(120% 95% at 50% 4
 </form>
 </div>
 <div id="scrim"></div>
+<style id="ux13">
+/* top bar: floor picker · map mode, AI helper, theme, notices, my bookings.  filter: type filter + live counts beside the navigation rail.
+   dock: hint, legend and query in one panel.  On a phone the wrappers have no box (display:contents), so the phone layout is unchanged. */
+.bar,.side{display:contents}
+.venue{display:none!important}   /* repeated the brand and sat on the room labels */
+.f input{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;text-align:left}   /* Safari let native date and time fields overlap */
+.f input::-webkit-date-and-time-value{text-align:left}
+@media (min-width:761px){
+  .bar{display:flex;position:fixed;left:var(--m);right:var(--m);top:var(--m);height:var(--h);align-items:center;gap:6px;padding:0 6px;border-radius:99px;z-index:6}
+  .bar>*{position:static;translate:none;flex:none}
+  .bar>.glass,.bar .theme,.bar .mineBtn,.bar .bell,.side>.glass{background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  .bar .brand{height:44px;padding:0 14px 0 3px;margin-right:auto}
+  .bar .modes{height:44px;padding:0;top:auto}.bar .modes button{height:44px;width:44px;padding:0;justify-content:center}.bar .modes span{display:none}
+  .bar .user{position:relative;top:auto;right:auto;height:28px;gap:4px;padding-left:10px;margin-left:4px;border-left:1px solid var(--line)}
+  .bar .theme{height:44px;padding:0}.bar .theme button{width:44px;height:44px}.bar .theme button[aria-pressed=false]{display:none}.bar .theme button[aria-pressed=true]{background:none;color:var(--txt)}
+  .bar .mineBtn{height:44px;padding:0 8px 0 12px}.bar .bell{width:44px;height:44px}.bar .bell b{top:2px;right:2px}
+  .bar .mineBox{top:50px}
+  .side{display:flex;flex-direction:column;position:fixed;left:calc(var(--m) + var(--h) + 12px);top:calc(var(--m) + var(--h) + 12px);width:184px;padding:8px;border-radius:26px;z-index:4}
+  .side .tabs{position:static;translate:none;height:auto;flex-direction:column;gap:2px;padding:0}
+  .side .tabs button{height:42px;width:100%;padding:0 14px;text-align:left;border-radius:16px}
+  .side .stats{position:static;height:auto;flex-direction:column;padding:6px 0 2px;margin-top:6px;border-top:1px solid var(--line);border-radius:0}
+  .side .stat{flex-direction:row;align-items:baseline;justify-content:space-between;min-width:0;padding:6px 14px}.side .stat+.stat{border-left:0}
+  .side .stat strong{font-size:16px}.side .stat strong em{font-size:12px}
+  /* the page views (schedule, live, mine…) keep the filter in the top row, where it was */
+  body:not([data-view=map]) .side,body.no3d .side{left:50%;top:calc(var(--m) + 6px);translate:-50% 0;width:auto;padding:0;border-radius:99px;z-index:7;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+  body:not([data-view=map]) .side .tabs,body.no3d .side .tabs{flex-direction:row}
+  body:not([data-view=map]) .side .tabs button,body.no3d .side .tabs button{width:auto;height:44px;padding:0 16px;border-radius:99px}
+  body:not([data-view=map]) .side .stats,body.no3d .side .stats{display:none}
+  .dock{width:min(1080px,calc(100vw - 2*var(--m) - 2*var(--h) - 24px));gap:0;pointer-events:auto;border-radius:34px;background:var(--glass);-webkit-backdrop-filter:blur(26px) saturate(1.5);backdrop-filter:blur(26px) saturate(1.5);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 50px -18px rgba(0,0,0,.6)}
+  .dock .query{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:4px 12px 12px 24px}
+  .dock .cap{padding:10px 22px 4px;color:var(--mut)}
+  .legend span:nth-child(2){--k:var(--mut)!important}
+  body #demo{bottom:auto;top:calc(var(--m) + var(--h) + 12px);right:var(--m);z-index:5}body .demoP{bottom:auto;top:50px}   /* was on top of the query's Clear button */
+}
+@media (min-width:761px) and (max-width:1240px){.dock .now{display:none}.dock .query{padding-left:12px}}
+@media (pointer:coarse) and (min-width:761px){.cap .hint{font-size:0}.cap .hint::after{content:"單指拖曳旋轉 · 雙指縮放與平移 · 點選座位或空間";font-size:13px}}
+@media (min-width:761px) and (max-width:1000px){.bar .brand small{display:none}.bar .mineBtn span{display:none}.bar .mineBtn svg{display:block}.aiBtn span{display:none}.aiBtn{width:40px;padding:0;justify-content:center}
+  .query{flex-wrap:wrap}.query .f{flex:1 1 40%}.cap .hint{display:none}}
+</style>
+<script>
+(function(){var q=function(s){return document.querySelector(s)},mk=function(c){var d=document.createElement("div");d.className=c+" glass";document.body.insertBefore(d,q("#scrim"));return d},
+  bar=mk("bar"),side=mk("side");["#brand","#modes",".user"].forEach(function(s){bar.appendChild(q(s))});["#tabs",".stats"].forEach(function(s){side.appendChild(q(s))})})();
+</script>
+
 <div class="toast glass" id="toast" role="status"></div>
 
 <style>

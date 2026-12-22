@@ -333,13 +333,15 @@ body.light #planImg{filter:drop-shadow(0 30px 40px rgba(60,50,30,.28))}
 #viewbtns button{width:4rem;height:4rem;border-radius:50%;display:grid;place-items:center;transition:background .3s}
 #viewbtns button:hover{background:var(--w14)}
 #viewbtns svg{width:1.9rem;height:1.9rem;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-body.sheet #viewbtns,body.sheet #lookbtns{display:none}
+body.sheet #viewbtns{display:none}
+@media (pointer:coarse){   /* touch: the hint names touch gestures, and a label is easier to hit than it looks */
+  #hint{font-size:0!important}#hint::after{content:"單指拖曳旋轉 · 雙指縮放與平移 · 點選空間或座位";font-size:1.15rem}
+  .lbl:not(.tag)::after{content:"";position:absolute;inset:-1rem -.2rem}
+}
 /* map look switch (line / clay / real), under the view buttons */
-#lookbtns{position:absolute;right:47rem;top:34.4rem;border-radius:2.6rem;padding:.5rem;display:flex;flex-direction:column;gap:.3rem}
-#lookbtns button{width:4rem;height:4rem;border-radius:50%;display:grid;place-items:center;transition:background .3s,color .3s}
-#lookbtns button:hover{background:var(--w14)}
+#lookbtns{display:contents}#lookbtns::before{content:"";height:1px;margin:.3rem .9rem;background:var(--gbd)}
+#lookbtns button{transition:background .3s,color .3s}
 #lookbtns button[aria-pressed=true]{background:var(--solid);color:var(--solidfg)}
-#lookbtns svg{width:1.9rem;height:1.9rem;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
 #lookbtns svg .t{fill:currentColor;stroke:none}
 #v-home{cursor:default}
 .kp,.lbl{box-shadow:0 1rem 3rem -1.4rem rgba(20,18,12,.5)}
@@ -355,6 +357,16 @@ body.sheet #viewbtns,body.sheet #lookbtns{display:none}
   #side{left:1.6rem;right:1.6rem;top:auto;bottom:18rem;width:auto;max-height:34vh}
   .sheet{left:1.6rem;right:1.6rem;bottom:18rem}
   .kr{grid-template-columns:1fr 1fr}
+}
+@media (min-width:901px) and (min-aspect-ratio:1/1){
+  /* text keeps a readable size on a tablet instead of shrinking with the window */
+  html{font-size:max(min(calc(100vw/144),calc(100vh/81),10px),min(9.4px,calc(100vw/122)))}
+  #rail{top:auto;bottom:2.4rem;transform:none;max-height:calc(100vh - 12.6rem);gap:min(.5rem,calc((100vh - 12.6rem - 58rem)/12))}
+  #kpis{left:10.4rem;top:10.2rem;gap:0;padding:.3rem .5rem;border-radius:99px;background:var(--lblbg);border:1px solid var(--w14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .kp{display:flex;align-items:baseline;gap:.7rem;min-width:0;padding:.5rem 1.3rem;border:0;border-radius:0;background:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+  .kp+.kp{border-left:1px solid var(--w14)}
+  .kp small{font-size:1.2rem}.kp b{font-size:1.6rem;line-height:1.3}.kp b em{font-size:1.2rem}
+  #side{padding-bottom:4rem;-webkit-mask-image:linear-gradient(#000 calc(100% - 4.5rem),transparent);mask-image:linear-gradient(#000 calc(100% - 4.5rem),transparent)}   /* the fade says the list goes on */
 }
 .view.pad{overflow:auto}
 .chips{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:1rem}
@@ -452,11 +464,11 @@ html[data-theme=light] .pmsel.lv-book{color:#0f8f80}
     <button data-v="front" title="正面"><svg viewBox="0 0 24 24"><path d="M3 18 12 6l9 12z"/></svg></button>
     <button data-v="in" title="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button data-v="out" title="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
-  </div>
-  <div id="lookbtns" class="glass" role="group" aria-label="地圖模式">
+  <div id="lookbtns" role="group" aria-label="地圖模式">
     <button data-k="line" title="線稿" aria-label="線稿"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
     <button data-k="clay" title="白模" aria-label="白模"><svg viewBox="0 0 24 24"><path class="t" opacity=".3" d="M12 12l8-4.5v9L12 21z"/><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
     <button data-k="real" title="擬真" aria-label="擬真"><svg viewBox="0 0 24 24"><path class="t" opacity=".28" d="M12 3l8 4.5-8 4.5-8-4.5z"/><path class="t" opacity=".5" d="M4 7.5l8 4.5v9l-8-4.5z"/><path class="t" opacity=".85" d="M12 12l8-4.5v9L12 21z"/><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+  </div>
   </div>
   <div id="dock" class="glass">
           <button id="play" aria-label="播放現場時間"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
@@ -883,7 +895,8 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
     var w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;var pr=renderer.getPixelRatio();
     renderer.setSize(w,h,false);comp.setSize(w,h);
     var rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||10,sb=$('#side').getBoundingClientRect(),desk=sb.left>w*.45;
-    var padL=desk?$('#rail').getBoundingClientRect().right:0,padR=desk?w-sb.left:0,padT=rem*(desk?7:14),padB=desk?rem*8:h-sb.top;
+    var padL=desk?$('#rail').getBoundingClientRect().right:0,padR=desk?w-sb.left:0,padT=rem*(desk?14.6:14),padB=desk?rem*8:h-sb.top;
+    if(desk)HOME.d=Math.max(46,Math.min(105,60*(h/900)/Math.min((w-padL-padR)/886,(h-padT-padB)/750)));   /* far enough back for the whole floor to fit the free area */
     cam.aspect=w/h;cam.setViewOffset(w,h,(padR-padL)/2,(padB-padT)/2,w,h);cam.updateProjectionMatrix();dirty=true;
   }
   window.addEventListener('resize',resize);new ResizeObserver(resize).observe(wrap);
@@ -892,8 +905,14 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
   (function loop(){requestAnimationFrame(loop);if(!built)return;ctl.update();if(!dirty||S.view!=='home')return;dirty=false;
     var p=cam.position;walls.N.visible=p.z>Z0;walls.E.visible=p.x<X1;walls.W.visible=p.x>X0;
     ao.enabled=bloom.enabled=renderer.shadowMap.autoUpdate=!moving;comp.render();var w=wrap.clientWidth,h=wrap.clientHeight;
-    for(var k in LB){var L=LB[k];V.copy(L.pos).project(cam);L.el.style.display=V.z>1?'none':'';
-      L.el.style.transform='translate(-50%,-100%) translate('+((V.x+1)/2*w).toFixed(1)+'px,'+((1-V.y)/2*h).toFixed(1)+'px)'}})();
+    for(var k in LB){var L=LB[k];V.copy(L.pos).project(cam);L.off=V.z>1;L.x=(V.x+1)/2*w;L.y=(1-V.y)/2*h;L.el.style.display=L.off?'none':'';
+      L.el.style.transform='translate(-50%,-100%) translate('+L.x.toFixed(1)+'px,'+L.y.toFixed(1)+'px)'}declutter()})();
+  function declutter(){var a=[],k,L,i,j,o,q,hit;
+    for(k in LB){L=LB[k];if(L.off)continue;var c=L.el.className,key=c+L.el.textContent;if(L.key!==key){L.w=L.el.offsetWidth;L.h=L.el.offsetHeight;L.key=key}
+      a.push({L:L,p:c.indexOf(' sel')>=0?0:/ (wait|ghost)/.test(c)?1:/ (live|soon)/.test(c)?2:c.indexOf(' tag')>=0?4:3,x0:L.x-L.w/2,x1:L.x+L.w/2,y0:L.y-L.h,y1:L.y})}
+    a.sort(function(m,n){return m.p-n.p});var kept=[];
+    for(i=0;i<a.length;i++){o=a[i];hit=false;for(j=0;j<kept.length;j++){q=kept[j];if(o.x0<q.x1-2&&q.x0<o.x1-2&&o.y0<q.y1-2&&q.y0<o.y1-2){hit=true;break}}
+      if(hit)o.L.el.style.display='none';else kept.push(o)}}
   /* click to pick (a drag is an orbit), hover for seat tooltips */
   var pd=null;
   function pick(e){var b=gl.getBoundingClientRect(),m=new T.Vector2((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(m,cam);
@@ -904,7 +923,7 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
     if(u&&u.kind==='seat'){var s=SEAT[u.id],k=seatSt(s).k,b=wrap.getBoundingClientRect();tp.textContent=s.no+' · '+STN[k]+(s.b&&k!=='free'?' · '+s.b.o:'');
       tp.style.transform='translate('+(e.clientX-b.left+14)+'px,'+(e.clientY-b.top+14)+'px)';tp.style.opacity=1}else tp.style.opacity=0});
   gl.addEventListener('pointerleave',function(){$('#tipb').style.opacity=0});
-  $('#viewbtns').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.dataset.v;
+  $('#viewbtns').addEventListener('click',function(e){var b=e.target.closest('button');if(!b||!b.dataset.v)return;var v=b.dataset.v;
     if(v==='home')view(HOME,1);else if(v==='top')view({t:[0,.4,.6],az:0,el:1.54,d:74},1);else if(v==='front')view({t:[0,.4,.6],az:0,el:.5,d:62},1);
     else{var d=cam.position.clone().sub(ctl.target),k=v==='in'?.8:1.25;if(d.length()*k>ctl.minDistance&&d.length()*k<ctl.maxDistance){cam.position.copy(ctl.target).add(d.multiplyScalar(k));dirty=true}}});
   /* ---- map looks, as on the booking page ----
