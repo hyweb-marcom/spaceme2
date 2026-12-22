@@ -333,13 +333,20 @@ body.light #planImg{filter:drop-shadow(0 30px 40px rgba(60,50,30,.28))}
 #viewbtns button{width:4rem;height:4rem;border-radius:50%;display:grid;place-items:center;transition:background .3s}
 #viewbtns button:hover{background:var(--w14)}
 #viewbtns svg{width:1.9rem;height:1.9rem;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
-body.sheet #viewbtns{display:none}
+body.sheet #viewbtns,body.sheet #lookbtns{display:none}
+/* map look switch (line / clay / real), under the view buttons */
+#lookbtns{position:absolute;right:47rem;top:34.4rem;border-radius:2.6rem;padding:.5rem;display:flex;flex-direction:column;gap:.3rem}
+#lookbtns button{width:4rem;height:4rem;border-radius:50%;display:grid;place-items:center;transition:background .3s,color .3s}
+#lookbtns button:hover{background:var(--w14)}
+#lookbtns button[aria-pressed=true]{background:var(--solid);color:var(--solidfg)}
+#lookbtns svg{width:1.9rem;height:1.9rem;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#lookbtns svg .t{fill:currentColor;stroke:none}
 #v-home{cursor:default}
 .kp,.lbl{box-shadow:0 1rem 3rem -1.4rem rgba(20,18,12,.5)}
 
 @media (max-width:900px),(max-aspect-ratio:1/1){
   html{font-size:clamp(6.5px,2.3vw,10px)}
-  #who,#legend,#hint,#brand span,#viewbtns{display:none}
+  #who,#legend,#hint,#brand span,#viewbtns,#lookbtns{display:none}
   #brand{padding:0 1.6rem}
   #rail{top:auto;bottom:11rem;transform:none;flex-direction:row;width:auto;left:50%;translate:-50% 0}
   .fn .tip{display:none}.fn.end{margin:0 0 0 .9rem}.fn.end::before{display:none}
@@ -445,6 +452,11 @@ html[data-theme=light] .pmsel.lv-book{color:#0f8f80}
     <button data-v="front" title="正面"><svg viewBox="0 0 24 24"><path d="M3 18 12 6l9 12z"/></svg></button>
     <button data-v="in" title="放大"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button data-v="out" title="縮小"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  </div>
+  <div id="lookbtns" class="glass" role="group" aria-label="地圖模式">
+    <button data-k="line" title="線稿" aria-label="線稿"><svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+    <button data-k="clay" title="白模" aria-label="白模"><svg viewBox="0 0 24 24"><path class="t" opacity=".3" d="M12 12l8-4.5v9L12 21z"/><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
+    <button data-k="real" title="擬真" aria-label="擬真"><svg viewBox="0 0 24 24"><path class="t" opacity=".28" d="M12 3l8 4.5-8 4.5-8-4.5z"/><path class="t" opacity=".5" d="M4 7.5l8 4.5v9l-8-4.5z"/><path class="t" opacity=".85" d="M12 12l8-4.5v9L12 21z"/><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg></button>
   </div>
   <div id="dock" class="glass">
           <button id="play" aria-label="播放現場時間"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z"/></svg></button>
@@ -864,7 +876,7 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
     if(so){apply.sel=new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(so.size[0]+.15,so.size[1]+.1,so.size[2]+.15)),new T.LineBasicMaterial({color:0xffffff}));apply.sel.position.copy(so.c)}
     else if(ss){apply.sel=new T.Mesh(new T.RingGeometry(.62,.8,40),glow(2.2,2.2,2.2));apply.sel.rotation.x=-PI/2;apply.sel.position.set(ss.c.x,.07,ss.c.z)}
     if(apply.sel)scene.add(apply.sel);
-    renderer.shadowMap.needsUpdate=true;dirty=true;
+    relook();renderer.shadowMap.needsUpdate=true;dirty=true;
   }
   /* keep the scene centred in the area the floating UI leaves free */
   function resize(){
@@ -895,7 +907,51 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
   $('#viewbtns').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var v=b.dataset.v;
     if(v==='home')view(HOME,1);else if(v==='top')view({t:[0,.4,.6],az:0,el:1.54,d:74},1);else if(v==='front')view({t:[0,.4,.6],az:0,el:.5,d:62},1);
     else{var d=cam.position.clone().sub(ctl.target),k=v==='in'?.8:1.25;if(d.length()*k>ctl.minDistance&&d.length()*k<ctl.maxDistance){cam.position.copy(ctl.target).add(d.multiplyScalar(k));dirty=true}}});
-  return{build:build,apply:apply,resize:resize,theme:theme,dbg:{scene:scene,cam:cam,ctl:ctl,renderer:renderer,view:view,ao:ao,comp:comp,dirty:function(){dirty=true},get sun(){return sun}}};
+  /* ---- map looks, as on the booking page ----
+     real  the full materials (the scene as built above)
+     clay  the same model as a white model: walnut table tops, pale wood floor, plants kept green
+     line  the model hidden; low white blocks for rooms and furniture islands on a white slab
+     Status colours (pads, seat lamps, LED rails, glass tint) are untouched in every look. The white looks use daylight in both themes. */
+  var LOOK='real',LKEY='spaceme-console-look',WM={},blocks=null;
+  function tPale(g,n){var rows=8,rh=n/rows;for(var r=0;r<rows;r++){var y=r*rh,l=79+Math.random()*4;g.fillStyle='hsl(32,24%,'+l+'%)';g.fillRect(0,y,n,rh);
+      var j=Math.random()*n;g.fillStyle='hsl(32,18%,'+(l+Math.random()*3-1.5)+'%)';g.fillRect(j,y,n*.45,rh);grain(g,n,y,rh,12,.025);
+      g.fillStyle='rgba(120,104,84,.2)';g.fillRect(0,y,n,1.2);g.fillRect(j,y,1.2,rh)}}
+  var CL={white:mat(0xf4f3f0,{roughness:.85}),walnut:mat(0xffffff,{map:ctex(tWood('#7a5538'),2,1),roughness:.5}),floor:mat(0xffffff,{map:ctex(tPale,W/2.6,D/2.6),roughness:.6}),block:mat(0xf7f7f5,{roughness:1})};
+  function whiteOf(m){   /* glass, glow, lamps and lit screens keep their own material */
+    if(!m||!m.isMeshStandardMaterial||m.transparent||m.emissive.getHex()!==0||m===M.leaf||m===M.leafD)return m;
+    return WM[m.uuid]||(WM[m.uuid]=m===M.wood?CL.walnut:m===M.floor?CL.floor:CL.white)}
+  function srcOf(o){return o.userData.m0||(o.userData.m0=o.material)}
+  function mkBlocks(){blocks=new T.Group();scene.add(blocks);var b=function(w,h,d,x,z){return B(w,h,d,CL.block,x,h/2,z,blocks)},t=.35,id;
+    B(W+1.6,.5,D+1.6,CL.block,0,-.25,0,blocks);                                                    /* slab */
+    b(W+2*t,.45,t,0,Z0-t/2);b(W+2*t,.45,t,0,Z1+t/2);b(t,.45,D,X0-t/2,0);b(t,.45,D,X1+t/2,0);       /* low perimeter */
+    for(id in rooms)b(rooms[id].size[0]-.14,.8,rooms[id].size[2]-.14,rooms[id].c.x,rooms[id].c.z);  /* bookable rooms */
+    b(9.2,.8,3.2,9.4,-10.3);                                                                        /* restrooms */
+    b(6.4,.5,1.7,-5.4,-3.9);b(6.4,.5,1.7,-5.4,.4);                                                  /* the two workstation benches */
+    b(5.4,.9,.62,.4,5);b(.9,.9,.62,-3.7,5);b(2.5,.9,1,-.5,7.5);b(2.2,.5,1,3.2,9.6);                 /* pantry */
+    b(3.5,.9,.85,-11.2,7.1);b(3.4,.6,.6,-11.7,3.7);b(2.5,.45,.95,3.3,1.2)}                          /* reception, bar table, sofa */
+  function relook(){
+    if(!built)return;var line=LOOK==='line',clay=LOOK==='clay',N=night(),id,o;
+    if(line&&!blocks)mkBlocks();if(blocks)blocks.visible=line;
+    scene.traverse(function(o){if(!o.isMesh||o===ground||o.parent===blocks||o.material===M.pick)return;
+      var m=o.material,basic=!Array.isArray(m)&&m.isMeshBasicMaterial&&m.transparent;                /* status pads stay in every look */
+      if(!basic&&o!==apply.sel){if(line){if(o.userData.lv==null)o.userData.lv=o.visible;o.visible=false}else if(o.userData.lv!=null){o.visible=o.userData.lv;o.userData.lv=null}}
+      if(o.userData.m0&&m!==o.userData.m1)o.userData.m0=m;                                          /* the app gave this mesh a new material (a screen switched on) */
+      var s=srcOf(o);o.material=o.userData.m1=clay?(Array.isArray(s)?s.map(whiteOf):whiteOf(s)):s});
+    for(id in rooms){o=rooms[id];if(o.y0==null)o.y0=o.pad.position.y;o.pad.position.y=line?.82:o.y0}  /* a room's status pad rides on top of its block */
+    if(apply.sel&&apply.sel.isLineSegments){apply.sel.scale.y=line?.29:1;if(line)apply.sel.position.y=.45}
+    if(LOOK!=='real'){   /* daylight for the white looks, whatever the theme */
+      sun.intensity=line?1.5:2.1;sun.color.set(0xfff6ea);hemi.intensity=line?2.3:1.7;renderer.toneMappingExposure=1;scene.environmentIntensity=.055;bloom.strength=.08;ao.blendIntensity=line?.75:1;
+      for(id in rooms){o=rooms[id];o.light.intensity=Math.min(o.light.intensity,.5);if(o.light2)o.light2.intensity=Math.min(o.light2.intensity,.5)}
+      zone.lights.forEach(function(l){l.intensity=Math.min(l.intensity,.4)});fills.forEach(function(l){l.intensity=Math.min(l.intensity,.25)});
+      if(!N){var bg=line?0xf3f3f1:0xecebe7;scene.background.set(bg);scene.fog.color.set(bg);ground.material.color.set(line?0xefefed:0xe6e4df)}}
+    else ao.blendIntensity=1.15;
+  }
+  function setLook(k,keep){if(['line','clay','real'].indexOf(k)<0)k='real';LOOK=k;if(!keep)try{localStorage.setItem(LKEY,k)}catch(e){}
+    [].forEach.call(document.querySelectorAll('#lookbtns button'),function(b){b.setAttribute('aria-pressed',b.dataset.k===k)});theme()}   /* theme() restores the full lighting, then apply() ends in relook() */
+  $('#lookbtns').addEventListener('click',function(e){var b=e.target.closest('button');if(b)setLook(b.dataset.k)});
+  (function(){var k;try{k=localStorage.getItem(LKEY)}catch(e){}LOOK=['line','clay','real'].indexOf(k)<0?'real':k;
+    [].forEach.call(document.querySelectorAll('#lookbtns button'),function(b){b.setAttribute('aria-pressed',b.dataset.k===LOOK)})})();
+  return{build:build,apply:apply,resize:resize,theme:theme,look:setLook,dbg:{scene:scene,cam:cam,ctl:ctl,renderer:renderer,view:view,ao:ao,comp:comp,dirty:function(){dirty=true},get sun(){return sun}}};
 }
 
 /* ================= selection / lookup ================= */
