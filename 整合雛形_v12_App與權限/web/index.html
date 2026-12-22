@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceMe v12 整合雛形 · App 與權限</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#141412;--fg:#f2f0ea;--mut:#a9a59b;--line:rgba(255,255,255,.1);--card:rgba(255,255,255,.05);--grad:linear-gradient(135deg,#ecf8b8 0%,#8ef0d6 45%,#3cc4b4 100%);--red:#ff6b57}
+*{box-sizing:border-box;margin:0}
+body{font-family:Manrope,"Noto Sans TC",sans-serif;background:radial-gradient(120% 90% at 30% 0%,#25261f 0%,#141412 60%);color:var(--fg);min-height:100vh;padding:48px clamp(20px,5vw,72px) 64px;line-height:1.6}
+h1{font-size:clamp(28px,3.4vw,40px);font-weight:800;letter-spacing:-.01em}
+.sub{color:var(--mut);margin-top:6px;max-width:72ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin:32px 0}
+a.card{display:flex;flex-direction:column;gap:8px;padding:22px;border-radius:24px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;transition:transform .25s,border-color .25s}
+a.card:hover{transform:translateY(-2px);border-color:rgba(142,240,214,.5)}
+.card small{color:var(--mut);font-weight:600}.card b{font-size:20px}
+.card .go{margin-top:auto;align-self:flex-start;padding:8px 16px;border-radius:999px;background:var(--grad);color:#0a0906;font-weight:800;font-size:14px}
+.st{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.st span{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.07);font-size:13px;font-weight:700}
+.st span.hot{background:rgba(255,107,87,.16);color:#ffb3a8}
+h2{font-size:20px;margin:36px 0 12px}
+ol{padding-left:22px;display:grid;gap:10px;max-width:90ch}
+li b{color:#c9f6e6}
+.note{color:var(--mut);font-size:14px;margin-top:14px;max-width:90ch}
+button{font:inherit;font-weight:700;padding:10px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--fg);cursor:pointer}
+button:hover{background:rgba(255,255,255,.12)}
+table{border-collapse:collapse;margin-top:8px;font-size:14px;max-width:100%}
+td,th{padding:8px 14px 8px 0;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mut);font-weight:700}
+</style>
+</head>
+<body>
+<h1>SpaceMe v12 整合雛形 · App 與權限</h1>
+<p class="sub">預約介面、管理員中控台、會議室 IoT 面板共用同一份資料。在同一個瀏覽器分別開成分頁並排，一邊操作，另一邊即時更新。資料只存在這台電腦的瀏覽器，不會送到任何伺服器。</p>
+
+<div class="grid">
+  <a class="card" href="booking.html" target="spaceme-booking"><small>使用者</small><b>預約介面</b><span class="sub">預約、修改、取消、報到、申訴、帳號與通知</span><span class="go">開啟</span></a>
+  <a class="card" href="console.html#ppl" target="spaceme-console"><small>管理員</small><b>中控台</b><span class="sub">人員與申請、空間設定、通知與公告、規則、違規、稽核</span><span class="go">開啟</span></a>
+  <a class="card" href="iot.html" target="spaceme-iot"><small>會議室現場</small><b>IoT 面板</b><span class="sub">延長檢查上限，釋放空間需預約人刷證</span><span class="go">開啟</span></a>
+</div>
+<div class="st" id="st"></div>
+
+<h2>示範劇本（約 5 分鐘）</h2>
+<ol>
+  <li><b>App 與場域</b>：用手機寬度開預約介面即為 App 外觀。選單「我的場域」輸入邀請碼 EAST2027，東區據點的樓層才會出現。</li>
+  <li><b>空間權限</b>：陳怡君是一般員工。5F 研發樓層「僅可查看」，預約會被擋；3F 大會議室「需審核」，送出後到中控台「空間權限 → 預約審核」核准，App 收到推播。中控台可改權限矩陣、身分群組期限、邀請碼，並用「門禁測試」模擬刷卡。</li>
+  <li><b>AI 預約助理</b>：預約介面右上「AI 助理」，輸入「明天下午兩點找 6 人會議室，要有螢幕」。AI 列出建議並帶入預約步驟，送出前仍由使用者確認。也可以問「我的預約」「我被記幾點？」「把週會改到下午 3 點」。</li>
+  <li><b>AI 營運助理</b>：中控台左側星號圖示。看今日重點、申訴預審（附依據與信心）、月報草稿、規則建議與問答。採用建議前一律跳出確認，並在稽核紀錄標註「AI 建議」。</li>
+  <li><b>申訴</b>：預約介面 → 會員中心 → 違規與停權 → 提出申訴。中控台「人員與申請 → 申訴」會出現這筆，旁邊附設備紀錄。按「申訴成立」後，預約介面收到推播，點數歸零。</li>
+  <li><b>規則</b>：中控台「規則設定」把會議室寬限改成 15 分。預約介面的預約明細，報到期限立刻改變；已開始的預約不受影響。</li>
+  <li><b>維修與封鎖</b>：中控台「空間設定」把電話亭 1 設為維修。預約介面時段表顯示「維修中」，無法預約。</li>
+  <li><b>管理員取消</b>：中控台「人員與申請 → 會員預約」取消一筆，必填原因。預約介面收到「管理員已取消你的預約」。</li>
+  <li><b>審核制註冊</b>：預約介面「示範控制」切到「對外開放場地」→ 登出 → 合作單位申請。中控台核准後，用該 Email 就能登入。</li>
+  <li><b>取消與延長規則</b>：已開始的預約不能取消；開始前 30 分內取消記為臨時取消。延長只能在結束前 15 分內，且不能超過單次上限。</li>
+  <li><b>角色</b>：點中控台右上角姓名切換角色。稽核唯讀不能操作，現場人員只能代為報到與處理卡片。</li>
+  <li><b>IoT 面板</b>：按「釋放空間」需預約人刷證；選「其他人刷證」會被拒絕並寫入稽核。</li>
+</ol>
+<p class="note">所有操作都寫進同一份稽核紀錄（中控台「稽核紀錄」），標示來源是預約介面、中控台或 IoT 面板。</p>
+
+<h2>示範用資料</h2>
+<table>
+<tr><th>項目</th><th>值</th></tr>
+<tr><td>預設登入</td><td>陳怡君（營運處，單一登入）</td></tr>
+<tr><td>啟用碼</td><td>SM2026AB（人資處，已用 7 / 20）；SM2026CD 已過期</td></tr>
+<tr><td>驗證碼</td><td>246810</td></tr>
+<tr><td>已註冊的手機</td><td>0912345678</td></tr>
+<tr><td>停權中的人</td><td>李佩珊（近 30 天 3 次，停權 30 天）</td></tr>
+<tr><td>待審申訴</td><td>林志豪：讀卡機沒反應</td></tr>
+</table>
+<p class="note">資料以「今天」為基準產生，每天第一次開啟會重新產生。要從頭再演一次，按下面的按鈕。</p>
+<p style="margin-top:14px"><button id="reset">重設示範資料</button></p>
+
+<script src="shared.js"></script>
+<script>
+function draw(){var d=SM.d,c=function(a,f){return a.filter(f).length},
+  ap=c(d.apps,function(a){return a.st==='pending'}),pp=c(d.appeals,function(a){return a.st==='pending'}),rq=c(d.reqs,function(a){return a.st==='pending'}),
+  ban=Object.keys(d.users).filter(function(u){return SM.ban(u)}).length,nf=c(d.notis,function(n){return n.dl.some(function(x){return x[1]==='fail'})});
+  document.getElementById('st').innerHTML=[['待審註冊申請',ap],['待審申訴',pp],['個資請求',rq],['停權中',ban],['通知送達失敗',nf],['預約筆數',d.bk.length],['稽核紀錄',d.audit.length]].map(function(x){return '<span'+(x[1]&&/待審|請求|失敗/.test(x[0])?' class="hot"':'')+'>'+x[0]+' '+x[1]+'</span>'}).join('')+'<span>客戶類型 '+SM.SITE[d.ctype].n+'</span>'}
+draw();SM.on(draw);
+document.getElementById('reset').onclick=function(){if(!confirm('重設後，所有分頁的示範資料都會回到初始狀態。確定嗎？'))return;SM.reset();try{sessionStorage.clear()}catch(e){}draw();alert('已重設，其他已開啟的分頁會自動重新載入。')};
+</script>
+</body>
+</html>

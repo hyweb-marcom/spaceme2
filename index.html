@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceMe 2.0 雛形與文件目錄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1ede6; --card:#fbf9f5; --ink:#16161a; --mute:#6c6a66; --line:#dfd9cf;
+  --pill:#16161a; --pill-ink:#fbf9f5; --mint:#0f8f6c; --mint-bg:#d9f3ea; --warn:#8a5a12; --warn-bg:#f6e8cf;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#17171a; --card:#202024; --ink:#f2efe9; --mute:#a09d97; --line:#34343a;
+  --pill:#f2efe9; --pill-ink:#17171a; --mint:#5fe0bb; --mint-bg:#16382f; --warn:#f0c77a; --warn-bg:#3a2e17;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Manrope","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:56px 24px 80px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.brand{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+h1{margin:6px 0 0;font-size:clamp(28px,4.4vw,40px);line-height:1.2;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.meta{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+h2{margin:48px 0 6px;font-size:20px;font-weight:700}
+.lead{margin:0 0 20px;color:var(--mute);font-size:15px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.thumb{display:block;aspect-ratio:16/10;background:var(--line);overflow:hidden}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .35s ease}
+.thumb:hover img{transform:scale(1.03)}
+.body{display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px;flex:1}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--mint-bg);color:var(--mint)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+h3{margin:0;font-size:18px;font-weight:700;line-height:1.35}
+.card p{margin:0;font-size:14.5px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.btn.main{background:var(--pill);color:var(--pill-ink);border-color:var(--pill)}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.row a:focus-visible,.thumb:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;padding:16px 20px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row b{display:block;font-weight:700;font-size:16px}
+.row span{display:block;font-size:14px;color:var(--mute)}
+.row .acts{margin:0;padding:0}
+.note{margin-top:40px;padding:18px 20px;border:1px dashed var(--line);border-radius:16px;font-size:14px;color:var(--mute)}
+.note b{color:var(--ink)}
+.note ul{margin:8px 0 0;padding-left:20px}
+footer{margin-top:40px;font-size:13px;color:var(--mute)}
+@media (max-width:640px){.wrap{padding:36px 16px 56px}.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.thumb img{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="brand">SpaceMe 2.0</div>
+    <h1>雛形與文件目錄</h1>
+  </div>
+  <div class="meta">更新：2026-12-22</div>
+</header>
+
+<h2>可操作的雛形</h2>
+<p class="lead">點開即可操作。3D 畫面需要連網，建議使用 Chrome 或 Edge。</p>
+
+<div class="grid">
+
+  <article class="card">
+    <a class="thumb" href="SpaceMe_預約者介面雛形_v12.html"><img src="雛形截圖_最新版/01_使用者預約介面_v12.jpg" alt="預約者介面畫面" loading="lazy"></a>
+    <div class="body">
+      <span class="tag">使用者端正式方向</span>
+      <h3>預約者介面 v12</h3>
+      <p>日曆圖像化查詢、依空間或依時間查詢、3D 預約引導，地圖可切換線稿、白模、擬真三種模式。</p>
+      <div class="acts"><a class="btn main" href="SpaceMe_預約者介面雛形_v12.html">開啟雛形</a></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a class="thumb" href="整合雛形_v12_App與權限/web/index.html"><img src="雛形截圖_最新版/02_整合雛形v12_入口.jpg" alt="整合雛形啟動頁畫面" loading="lazy"></a>
+    <div class="body">
+      <span class="tag warn">展示跨介面連動</span>
+      <h3>整合雛形 v12：App 與權限</h3>
+      <p>預約、管理員中控台、IoT 面板共用一份資料。展示場域、身分群組、空間權限與預約審核。其中的預約介面不是正式方向，僅用於展示連動。</p>
+      <div class="acts">
+        <a class="btn main" href="整合雛形_v12_App與權限/web/index.html">開啟啟動頁</a>
+        <a class="btn" href="整合雛形_v12_App與權限/說明.md">說明</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a class="thumb" href="整合雛形_v12_App與權限/web/console.html"><img src="雛形截圖_最新版/04_整合雛形v12_管理員中控台.jpg" alt="管理員中控台畫面" loading="lazy"></a>
+    <div class="body">
+      <span class="tag">管理端</span>
+      <h3>管理員中控台</h3>
+      <p>樓層 3D 現況、待處理事項、空間權限矩陣、預約審核、身分群組、場域與邀請碼、門禁測試。屬於整合雛形 v12。</p>
+      <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/console.html">開啟中控台</a></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a class="thumb" href="整合雛形_v12_App與權限/web/iot.html"><img src="雛形截圖_最新版/05_整合雛形v12_IoT控制面板.jpg" alt="IoT 控制面板畫面" loading="lazy"></a>
+    <div class="body">
+      <span class="tag">空間內</span>
+      <h3>智慧空間控制台（IoT）</h3>
+      <p>空間內的照明、空調、窗簾、安防與能耗控制。屬於整合雛形 v12。</p>
+      <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/iot.html">開啟控制台</a></div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="Kiosk雛形_v4/截圖/K00_idle.jpg" alt="Kiosk 待機畫面" loading="lazy"></a>
+    <div class="body">
+      <span class="tag">現場機台</span>
+      <h3>Kiosk 報到 v4</h3>
+      <p>現場機台的預約、選位與報到流程。目前獨立運作，未與其他介面連動。</p>
+      <div class="acts">
+        <a class="btn main" href="Kiosk雛形_v4/index.html">開啟雛形</a>
+        <a class="btn" href="Kiosk雛形_v4/操作說明.md">操作說明</a>
+        <a class="btn" href="01_Kiosk功能規劃_v0.2.md">功能規劃</a>
+      </div>
+    </div>
+  </article>
+
+  <article class="card">
+    <a class="thumb" href="改版說明網頁/index.html"><img src="雛形截圖_最新版/08_改版說明網頁.jpg" alt="改版說明網頁畫面" loading="lazy"></a>
+    <div class="body">
+      <span class="tag">說明</span>
+      <h3>概念雛形改版說明</h3>
+      <p>以網頁說明各雛形的改版內容、功能架構與規則。</p>
+      <div class="acts">
+        <a class="btn main" href="改版說明網頁/index.html">開啟網頁</a>
+        <a class="btn" href="改版說明網頁/02_功能架構與規則檢查_v0.1.md">功能架構與規則檢查</a>
+      </div>
+    </div>
+  </article>
+
+</div>
+
+<h2>文件</h2>
+<p class="lead">提案、規格與規劃文件。</p>
+
+<div class="list">
+  <div class="row">
+    <div><b>SpaceMe 2027 產品升級提案</b><span>提案簡報</span></div>
+    <div class="acts">
+      <a class="btn" href="SpaceMe_2027產品升級提案.pdf">PDF</a>
+      <a class="btn" href="SpaceMe_2027產品升級提案_可編輯.pptx">PPTX</a>
+    </div>
+  </div>
+  <div class="row">
+    <div><b>講稿與 Q&amp;A</b><span>提案簡報逐頁講稿與問答</span></div>
+    <div class="acts"><a class="btn" href="講稿與QA.md">Markdown</a></div>
+  </div>
+  <div class="row">
+    <div><b>SpaceMe 2.0 系統升級規劃規格書</b><span>系統規格</span></div>
+    <div class="acts">
+      <a class="btn" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.pdf">PDF</a>
+      <a class="btn" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.docx">DOCX</a>
+    </div>
+  </div>
+  <div class="row">
+    <div><b>系統架構與主流程總覽</b><span>架構圖</span></div>
+    <div class="acts">
+      <a class="btn" href="系統規格書/系統架構與主流程總覽.png">PNG</a>
+      <a class="btn" href="系統規格書/系統架構與主流程總覽.svg">SVG</a>
+    </div>
+  </div>
+  <div class="row">
+    <div><b>Kiosk 功能規劃 v0.2</b><span>預約、選位、報到的功能規劃與已定案項目</span></div>
+    <div class="acts"><a class="btn" href="01_Kiosk功能規劃_v0.2.md">Markdown</a></div>
+  </div>
+</div>
+
+<div class="note">
+  <b>閱讀須知</b>
+  <ul>
+    <li>使用者端以「預約者介面 v12」為正式方向。場域、權限與審核目前只在整合雛形中，尚未併入。</li>
+    <li>整合雛形的三個介面需在同一個瀏覽器開啟才會連動。</li>
+    <li>所有畫面皆為概念雛形，資料為示意。</li>
+  </ul>
+</div>
+
+<footer>SpaceMe · Hyweb</footer>
+
+</div>
+</body>
+</html>

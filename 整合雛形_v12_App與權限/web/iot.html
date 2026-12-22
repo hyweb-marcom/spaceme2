@@ -1,0 +1,2651 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceMe · 智慧空間控制台</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --grad:linear-gradient(135deg,#ecf8b8 0%,#8ef0d6 45%,#3cc4b4 100%);
+  --m1:#ecf8b8; --m2:#7ee8d0; --m3:#3cc4b4;
+  --ong:#143e37;--ong2:#1b4f45;--ongd:#15594e;--ongm:rgba(12,48,41,.88);--ongt:rgba(20,62,55,.24);
+  --dcon:linear-gradient(135deg,rgba(236,248,184,.26),rgba(60,196,180,.2));--dconb:rgba(126,232,208,.5);
+  --txt:#fff;
+  --glassbg:rgba(10,10,10,.62);
+  --sheen1:rgba(255,255,255,.09);--sheen2:rgba(255,255,255,.03);
+  --gbd:rgba(255,255,255,.24);
+  --trend:#199e70;
+  --ghl:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 1px rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.12);
+  --gsh:0 3rem 8rem -3rem rgba(30,28,20,.45);
+  --w08:rgba(255,255,255,.08);--w10:rgba(255,255,255,.1);--w12:rgba(255,255,255,.12);
+  --w14:rgba(255,255,255,.14);--w16:rgba(255,255,255,.16);--w18:rgba(255,255,255,.18);
+  --w20:rgba(255,255,255,.2);--w22:rgba(255,255,255,.22);--w24:rgba(255,255,255,.24);
+  --solid:#fff;--solidfg:#1d1b18;
+  --powerbg:rgba(22,24,20,.82);
+  --trackc:rgba(40,42,38,.45);
+  --tickon:rgba(255,255,255,.95);--tickoff:rgba(255,255,255,.16);
+  --dlgbg:rgba(16,16,16,.92);--navbg:rgba(22,22,22,.88);
+  --shade1:#5c5850;--shade2:#454139;--shade3:#2f2c27;
+  --railbg:rgba(250,248,243,.93);--railbd:rgba(255,255,255,.9);--railfg:#1d1b18;--railon:#1d1b18;--railonfg:#f9f7f2;--railhv:rgba(29,27,24,.1);
+  --card:rgba(255,255,255,.085);
+  --cardb:rgba(255,255,255,.13);
+  --mut:rgba(255,255,255,.92);
+  --ink:#1d1b18;
+  --out:cubic-bezier(.16,1,.3,1);
+  --ease:cubic-bezier(.65,0,.35,1);
+  --spring:cubic-bezier(.34,1.56,.64,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:min(calc(100vw/144),calc(100vh/81),10px);-webkit-text-size-adjust:100%}
+body{
+  font-family:'Manrope','Noto Sans TC',system-ui,-apple-system,sans-serif;
+  height:100vh;overflow:hidden;background:#161410;color:var(--txt);
+  transition:color .5s var(--ease);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+svg{display:block}
+.glass{
+  /* frosted glass: fine grain + diagonal sheen over the tinted, heavily blurred backdrop */
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(135deg,var(--sheen1) 0%,transparent 38%,transparent 62%,var(--sheen2) 100%),
+    var(--glassbg);
+  -webkit-backdrop-filter:blur(44px) saturate(1.7) brightness(1.06);
+  backdrop-filter:blur(44px) saturate(1.7) brightness(1.06);
+  border:1px solid var(--gbd);
+  box-shadow:var(--ghl),var(--gsh);
+  transition:background .5s var(--ease),border-color .5s var(--ease),box-shadow .5s var(--ease);
+}
+
+/* ---------- room ---------- */
+#room{position:fixed;inset:-3%;z-index:0;overflow:hidden;filter:blur(22px);opacity:0;transition:filter 1.6s var(--out),opacity 1.2s var(--out)}
+#room.in{filter:blur(0);opacity:1}
+#roomwrap{position:absolute;inset:0;transform:scale(1.04);transform-origin:50% 50%;will-change:transform}
+.rimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 52%;
+  filter:blur(3.5px) sepia(.1) brightness(.82) contrast(1.06);transform:scale(1.03);
+  opacity:0;transition:opacity .9s var(--ease)}
+.rimg.on{opacity:1}
+#sun{position:absolute;inset:0;mix-blend-mode:soft-light;pointer-events:none;
+  background:radial-gradient(40% 50% at 82% 32%,rgba(255,236,190,.42),transparent 70%);
+  transition:opacity 1s var(--out)}
+#vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 95% at 50% 45%,transparent 38%,rgba(14,12,9,.6) 100%)}
+#dim{position:absolute;inset:0;background:#1b1a14;pointer-events:none;opacity:.28;transition:opacity 1s var(--out)}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.28;mix-blend-mode:overlay;
+  background-image:radial-gradient(rgba(255,255,255,.5) .5px,transparent .6px);background-size:3px 3px}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;z-index:2;perspective:1600px;pointer-events:none}
+#ui{position:absolute;inset:0;transform-style:preserve-3d}
+#ui > *{pointer-events:auto}
+
+/* ---------- tab bar ---------- */
+#tabs{position:absolute;left:50%;top:3.2rem;transform:translateX(-50%);height:6rem;padding:.6rem;
+  border-radius:3rem;display:flex;align-items:center;gap:.2rem;z-index:6;
+  opacity:0;translate:0 -4rem;transition:opacity .8s var(--out),translate .9s var(--spring)}
+#tabs.in{opacity:1;translate:0 0}
+#ind{position:absolute;top:.6rem;height:4.8rem;border-radius:2.4rem;background:var(--solid);
+  box-shadow:0 .6rem 2rem -.6rem rgba(0,0,0,.45);
+  transition:left .7s var(--spring),width .7s var(--spring);z-index:0}
+.tab{position:relative;z-index:1;height:4.8rem;padding:0 1.8rem;border-radius:2.4rem;
+  display:flex;align-items:center;gap:.9rem;color:var(--txt);white-space:nowrap;
+  transition:color .4s var(--ease),opacity .3s}
+.tab span{font-size:1.45rem;font-weight:600;letter-spacing:.02em}
+.tab svg{width:2rem;height:2rem;stroke:currentColor;stroke-width:1.6;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.tab:not(.on){opacity:.9}
+.tab:not(.on):hover{opacity:1}
+.tab.on{color:var(--solidfg)}
+#addtab{position:relative;z-index:1;width:4.8rem;height:4.8rem;border-radius:50%;flex:0 0 auto;
+  display:grid;place-items:center;background:var(--w10);
+  border:1px solid var(--w16);margin-left:.4rem;
+  transition:transform .55s var(--spring),background .3s}
+#addtab svg{width:2rem;height:2rem;stroke:var(--txt);stroke-width:1.8;stroke-linecap:round}
+#addtab:hover{transform:rotate(90deg);background:var(--w20)}
+
+/* ---------- nav panel (floor > space) ---------- */
+#nav{position:fixed;left:0;top:0;bottom:0;width:min(35rem,88vw);border-radius:0 3.2rem 3.2rem 0;
+  padding:2.4rem 1.6rem;display:flex;flex-direction:column;z-index:40;background:var(--navbg);
+  transform:translateX(-106%);transition:transform .5s var(--out),background .5s var(--ease)}
+body.navopen #nav{transform:none}
+#scrim{position:fixed;inset:0;z-index:39;background:rgba(8,10,6,.5);opacity:0;pointer-events:none;
+  transition:opacity .4s}
+body.navopen #scrim{opacity:1;pointer-events:auto}
+#navclose{display:grid;position:absolute;right:1.6rem;top:1.9rem;width:5rem;height:5rem;z-index:3;
+  border-radius:50%;place-items:center;background:var(--w10)}
+#navclose svg{width:2.2rem;height:2.2rem}
+#menubtn{margin-bottom:.9rem}
+#menubtn::after{content:'';position:absolute;left:.9rem;right:.9rem;bottom:-.75rem;height:1px;background:var(--railhv)}
+#navhd{padding:0 .8rem 1.3rem;border-bottom:1px solid var(--w12);flex:0 0 auto}
+#logo{display:flex;align-items:center;gap:.9rem;color:var(--txt);margin-bottom:1.3rem;padding-right:6.4rem;min-height:5rem;
+  padding-bottom:1.3rem;border-bottom:1px solid var(--w12)}
+#logo svg{width:3.6rem;height:4rem;flex:0 0 auto;fill:currentColor}
+.lg-back{opacity:.42}
+body.light .lg-back{fill:#4b4f4e;opacity:1}
+body.light .lg-door{fill:#4aa6b8}
+body.light #logo em,body.light #logo strong{color:#3f98ab}
+#logo span{display:flex;flex-direction:column;min-width:0}
+#logo em{font-style:normal;font-size:1.25rem;font-weight:700;letter-spacing:.04em;line-height:1.2}
+#logo strong{font-size:1.9rem;font-weight:700;letter-spacing:.05em;line-height:1.25;white-space:nowrap}
+#navhd b{display:block;font-size:2rem;font-weight:700;letter-spacing:-.01em}
+#navsum{font-size:1.35rem;color:var(--mut);font-weight:600;margin-top:.7rem;
+  display:flex;align-items:center;gap:.6rem}
+#navsum i{width:.7rem;height:.7rem;border-radius:50%;background:var(--m3);flex:0 0 auto;
+  animation:pulse 1.6s infinite}
+#admin{display:flex;align-items:center;gap:1.1rem;margin-top:1.3rem;padding:1rem 1.1rem;
+  border-radius:1.4rem;background:var(--w08);border:1px solid var(--cardb)}
+#adav{width:3.6rem;height:3.6rem;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--grad);color:var(--ong2);font-size:1.3rem;font-weight:700}
+#adtx{min-width:0}
+#adtx b{display:block;font-size:1.5rem;font-weight:700;line-height:1.2}
+#adtx small{font-size:1.2rem;color:var(--mut);font-weight:600}
+#floors{flex:1;overflow-y:auto;margin-top:1rem;padding-right:.3rem;scrollbar-width:thin}
+#floors::-webkit-scrollbar{width:4px}
+#floors::-webkit-scrollbar-thumb{background:var(--w22);border-radius:2px}
+.fl{margin-bottom:.6rem}
+.flhd{width:100%;display:flex;align-items:center;gap:1rem;min-height:5.6rem;padding:1rem 1.4rem;border-radius:1.8rem;
+  transition:background .3s}
+.flhd:hover{background:var(--w08)}
+.fl.open > .flhd{background:var(--w10)}
+.flno{font-size:1.8rem;font-weight:700;min-width:4rem;text-align:left}
+.flnm{font-size:1.4rem;color:var(--mut);font-weight:600;flex:1;text-align:left}
+.flct{font-size:1.3rem;font-weight:700;padding:.35rem .9rem;border-radius:1.3rem;
+  background:var(--w12);color:var(--mut);font-variant-numeric:tabular-nums}
+.flct.live{background:var(--m3);color:var(--ong)}
+.flhd svg{width:1.8rem;height:1.8rem;stroke:var(--mut);stroke-width:2.2;fill:none;flex:0 0 auto;
+  stroke-linecap:round;stroke-linejoin:round;transition:transform .4s var(--out)}
+.fl.open > .flhd svg{transform:rotate(90deg)}
+.flrooms{max-height:0;overflow:hidden;transition:max-height .5s var(--out)}
+.fl.open .flrooms{max-height:44rem}
+.rm{width:100%;display:flex;align-items:center;gap:1.1rem;min-height:5.2rem;padding:.9rem 1.4rem .9rem 1.9rem;
+  border-radius:1.7rem;margin-top:.4rem;transition:background .3s,color .3s}
+.rm:hover{background:var(--w08)}
+.rm.on{background:var(--solid);color:var(--solidfg)}
+.rm .st{width:.9rem;height:.9rem;border-radius:50%;flex:0 0 auto;background:#a09c94}
+.rm .st.live{background:var(--m3)}
+.rm .st.soon{background:#ffb02e}
+.rm span{font-size:1.6rem;font-weight:600;flex:1;text-align:left;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rm em{font-style:normal;font-size:1.3rem;font-weight:700;color:var(--mut);flex:0 0 auto}
+.rm.on em{color:var(--solidfg);opacity:.78}
+/* ---------- view rail (inside the dashboard) ---------- */
+#rail{position:absolute;left:12.1rem;top:42.9rem;transform:translateY(-50%);width:6rem;border-radius:3rem;z-index:5;
+  padding:.6rem;opacity:0;translate:-4rem 0;background:var(--railbg);border-color:var(--railbd);
+  transition:opacity .8s var(--out),translate .9s var(--out),background .5s var(--ease),border-color .5s var(--ease);
+  display:flex;flex-direction:column;align-items:center;gap:.5rem}
+.fn{position:relative;width:4.8rem;height:4.8rem;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  transition:background .3s}
+.fn:hover{background:var(--railhv)}
+.fn.on{background:var(--railon)}
+.fn svg{width:2.1rem;height:2.1rem;stroke:var(--railfg);opacity:.95;stroke-width:1.6;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.fn.on svg{stroke:var(--railonfg);stroke-width:1.8}
+.fn.end{margin-top:.9rem}
+.fn.end::before{content:'';position:absolute;left:.9rem;right:.9rem;top:-.75rem;height:1px;background:var(--railhv)}
+#rail.in{opacity:1;translate:0 0}
+.fn .tip{position:absolute;left:5.6rem;top:50%;translate:-.6rem -50%;opacity:0;pointer-events:none;z-index:20;
+  padding:.6rem 1.1rem;border-radius:1.2rem;font-size:1.25rem;font-weight:700;white-space:nowrap;
+  background:var(--solid);color:var(--solidfg);transition:opacity .3s var(--out),translate .4s var(--out)}
+.fn:hover .tip{opacity:1;translate:0 -50%}
+/* focus views dim everything that is not part of the chosen system */
+#win.cards.f-light .c:not(#lights):not(#bri):not(#blind):not(#scene),
+#win.cards.f-hvac .c:not(#dialc):not(#scene),
+#win.cards.f-sec .c:not(#cam){opacity:.22;filter:saturate(.3)}
+
+/* ---------- calendar view ---------- */
+.pv{display:none;position:absolute;left:2.2rem;top:1.8rem;right:2.2rem;bottom:1.8rem;gap:1.6rem;min-height:0}
+.pv.on{display:grid}
+#pv-cal{grid-template-columns:30rem minmax(0,1fr)}
+#win.vp .c{display:none}
+.cv{border-radius:2.8rem;background:var(--card);border:1px solid var(--cardb);padding:2rem;min-width:0;
+  display:flex;flex-direction:column;overflow:hidden}
+#calhd{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+#calnav{display:flex;align-items:center;gap:.4rem;flex:0 0 auto}
+#calnav button{height:3.4rem;min-width:3.4rem;padding:0 .9rem;border-radius:1.7rem;display:grid;place-items:center;
+  font-size:1.15rem;font-weight:700;background:var(--w08);border:1px solid var(--w12);transition:background .25s}
+#calnav button:hover{background:var(--w18)}
+#calnav svg{width:1.5rem;height:1.5rem;stroke:var(--txt);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#calhd b{display:block;font-size:2rem;font-weight:700;white-space:nowrap}
+#calhd{flex-wrap:wrap;row-gap:1rem}
+#calhd small{white-space:nowrap}
+#calhd small{display:block;font-size:1.25rem;color:var(--mut);font-weight:600}
+#calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:.3rem;margin-top:1.6rem}
+#calgrid span{font-size:1.1rem;font-weight:700;color:var(--mut);text-align:center;padding:.4rem 0}
+.cd{position:relative;aspect-ratio:1;border-radius:50%;font-size:1.3rem;font-weight:600;display:grid;place-items:center;
+  font-variant-numeric:tabular-nums;transition:background .25s}
+.cd:hover{background:var(--w12)}
+.cd.off{color:var(--mut);opacity:.6}
+.cd.has::after{content:'';position:absolute;bottom:.35rem;left:50%;translate:-50% 0;width:.4rem;height:.4rem;
+  border-radius:50%;background:var(--m3)}
+.cd.today{box-shadow:inset 0 0 0 1.5px var(--m3)}
+.cd.sel{background:var(--solid);color:var(--solidfg)}
+.cd.sel.has::after{background:var(--solidfg)}
+#calsum{margin-top:auto;padding-top:1.4rem;display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.cs{border-radius:1.6rem;background:var(--w08);border:1px solid var(--w12);padding:1.1rem 1.2rem}
+.cs b{display:block;font-size:2.4rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.cs small{font-size:1.1rem;font-weight:600;color:var(--mut)}
+.cs.wide{grid-column:1/-1}
+#callegend{display:flex;gap:1.2rem;flex-wrap:wrap;margin-top:1.2rem;font-size:1.1rem;font-weight:600;color:var(--mut)}
+#callegend i{display:inline-block;width:.9rem;height:.9rem;border-radius:.3rem;margin-right:.5rem;vertical-align:-.05rem}
+#calbar{display:flex;align-items:center;justify-content:space-between;gap:1.2rem;flex:0 0 auto}
+#caltitle b{display:block;font-size:2.2rem;font-weight:700}
+#caltitle small{font-size:1.25rem;color:var(--mut);font-weight:600}
+#calfl{display:flex;gap:.4rem;flex:0 0 auto}
+.cf{height:3.4rem;padding:0 1.3rem;border-radius:1.7rem;font-size:1.25rem;font-weight:700;
+  background:var(--w08);border:1px solid var(--w12);transition:background .3s}
+.cf:hover{background:var(--w16)}
+.cf.on{background:var(--solid);color:var(--solidfg);border-color:transparent}
+#calscroll{flex:1;min-height:0;overflow:auto;margin-top:1.4rem;scrollbar-width:thin}
+#calinner{min-width:58rem;position:relative;padding-right:1.4rem}
+#calhours{position:relative;height:2.4rem;margin-left:12.4rem}
+#calhours span{position:absolute;top:0;translate:-50% 0;font-size:1.1rem;font-weight:700;color:var(--mut);
+  font-variant-numeric:tabular-nums}
+.tr{display:flex;align-items:stretch;gap:1.2rem;margin-top:.7rem}
+.trn{width:11.2rem;flex:0 0 auto;display:flex;align-items:center;gap:.7rem;padding:0 .8rem;border-radius:1.2rem;
+  font-size:1.25rem;font-weight:700;text-align:left;transition:background .25s}
+.trn:hover{background:var(--w12)}
+.trn span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trn em{font-style:normal;font-size:1.05rem;color:var(--mut);font-weight:700;flex:0 0 auto}
+.trn .st{width:.7rem;height:.7rem;border-radius:50%;flex:0 0 auto;background:#a09c94}
+.trn .st.live{background:var(--m3)}
+.trn .st.soon{background:#ffb02e}
+.trk{position:relative;flex:1;border-radius:1.2rem;background:var(--w08);
+  background-image:repeating-linear-gradient(90deg,var(--w12) 0 1px,transparent 1px 10%)}
+.bk{position:absolute;top:.4rem;bottom:.4rem;border-radius:.9rem;padding:0 .8rem;overflow:hidden;text-align:left;
+  display:flex;flex-direction:column;justify-content:center;min-width:.6rem;
+  background:var(--w20);border:1px solid var(--w18);transition:filter .2s,transform .2s}
+.bk:hover{filter:brightness(1.12);transform:translateY(-1px);z-index:2}
+.bk b{font-size:1.15rem;font-weight:700;white-space:nowrap;line-height:1.3}
+.bk small{font-size:1rem;font-weight:600;white-space:nowrap;opacity:.8;line-height:1.3}
+.bk.live{background:var(--grad);color:var(--ong);border-color:rgba(255,255,255,.5)}
+.bk.soon{background:linear-gradient(135deg,#ffe58a,#f58a2e);color:#3a1c04;border-color:rgba(255,255,255,.5)}
+.bk.done{opacity:.45}
+#nowline{position:absolute;top:2rem;bottom:0;width:2px;background:#ff7a59;z-index:3;pointer-events:none;
+  margin-left:12.4rem}
+#nowline::before{content:attr(data-t);position:absolute;top:-1.9rem;left:50%;translate:-50% 0;
+  font-size:1.05rem;font-weight:700;color:#fff;background:#ff7a59;padding:.15rem .6rem;border-radius:.8rem}
+#calempty{padding:4rem 0;text-align:center;color:var(--mut);font-size:1.4rem;font-weight:600}
+
+/* ---------- window ---------- */
+#win{position:absolute;left:20.1rem;top:11.2rem;width:111.8rem;height:63.4rem;border-radius:4.2rem;z-index:4;
+  opacity:0;transform:translateY(3rem);
+  transition:opacity 1s var(--out),transform 1.4s var(--out)}
+#win.in{opacity:1;transform:none}
+#rail{box-shadow:var(--gsh)}
+#arcGlow{display:none}
+.c{position:absolute;border-radius:2.8rem;background:var(--card);border:1px solid var(--cardb);
+  overflow:hidden;opacity:0;transform:translateY(1.8rem);
+  transition:opacity .8s var(--out),transform .9s var(--out),filter .8s var(--out)}
+#win.cards .c{opacity:1;transform:none;filter:none}
+.c.dip{animation:dip .55s var(--ease)}
+@keyframes dip{0%{opacity:.35;transform:translateY(1rem)}100%{opacity:1;transform:none}}
+
+/* roll text */
+.roll{display:inline-block;overflow:hidden;vertical-align:bottom}
+.roll > i{display:block;font-style:normal;transition:transform .55s var(--out),opacity .4s}
+.roll.out > i{transform:translateY(-110%);opacity:0}
+
+/* ---------- camera ---------- */
+#cam{left:2.2rem;top:1.8rem;width:53.6rem;height:27rem;cursor:pointer;background:transparent;border:0;
+  transition:left .8s var(--ease),top .8s var(--ease),width .8s var(--ease),height .8s var(--ease),
+             opacity .8s var(--out),transform .9s var(--out),filter .8s var(--out);z-index:3}
+#cam.big{left:2.2rem;top:1.8rem;width:107.4rem;height:59.8rem;z-index:9}
+#camwrap{position:absolute;inset:0;overflow:hidden;border-radius:inherit;isolation:isolate;
+  -webkit-mask-image:-webkit-radial-gradient(white,black);background:#2a2c2f}
+#camimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+  transition:object-position .9s var(--out),filter .9s var(--out),transform 14s linear}
+#camimg.kb{transform:scale(1.14)}
+#scan{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.5;
+  background:repeating-linear-gradient(to bottom,var(--w14) 0 1px,transparent 1px 3px)}
+#camgrad{position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(to bottom,rgba(13,11,8,.62),transparent 30%,transparent 58%,rgba(8,10,6,.82))}
+#curtain{position:absolute;inset:0;background:#0b0d08;pointer-events:none;
+  clip-path:inset(0 0 100% 0);transition:clip-path .42s var(--ease)}
+#curtain.down{clip-path:inset(0 0 0 0)}
+.chip{position:absolute;display:flex;align-items:center;gap:.7rem;padding:.6rem 1.1rem;border-radius:2rem;
+  font-size:1.25rem;font-weight:600;letter-spacing:.03em;
+  background:rgba(30,33,28,.46);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid var(--w20)}
+#live{left:1.6rem;top:1.6rem}
+#livedot{width:.8rem;height:.8rem;border-radius:50%;background:var(--m2);animation:pulse 1.6s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+#rec{right:1.6rem;top:1.6rem;font-variant-numeric:tabular-nums;font-size:1.2rem}
+#camlabel{position:absolute;left:1.8rem;bottom:1.5rem}
+#camlabel b{display:block;font-size:1.7rem;font-weight:700}
+#camlabel small{font-size:1.25rem;color:var(--mut);font-weight:500}
+#camhint{position:absolute;right:1.8rem;bottom:1.6rem;font-size:1.15rem;color:var(--mut);font-weight:600}
+
+/* ---------- climate dial ---------- */
+#dialc{left:57.8rem;top:1.8rem;width:51.8rem;height:40.2rem;padding:2.4rem 2.6rem}
+.hd{display:flex;align-items:flex-start;justify-content:space-between;gap:1.2rem}
+#dialtitle{font-size:2.4rem;font-weight:600;line-height:1.1}
+#statchip{display:inline-flex;align-items:center;gap:.7rem;margin-top:.9rem;height:2.6rem;padding:0 1.1rem;
+  border-radius:2rem;background:var(--w10);border:1px solid var(--w14);
+  font-size:1.3rem;font-weight:600;color:var(--mut);line-height:1}
+#statdot{width:.8rem;height:.8rem;border-radius:50%;background:#ff9d4d}
+.hdr{display:flex;align-items:center;gap:1.1rem;flex:0 0 auto;padding-top:.4rem}
+#gear{width:4rem;height:4rem;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--w08);border:1px solid var(--w14);transition:transform .6s var(--out),background .3s}
+#gear:hover{transform:rotate(120deg);background:var(--w18)}
+#gear svg{width:1.9rem;height:1.9rem;stroke:var(--txt);stroke-width:1.5;fill:none}
+#ringwrap{position:absolute;left:50%;top:7.2rem;translate:-50% 0;width:23.4rem;height:23.4rem;
+  touch-action:none;cursor:grab}
+#ringwrap.drag{cursor:grabbing}
+#ring{width:100%;height:100%}
+#track{stroke:var(--trackc)}
+#knob{fill:var(--txt)}
+.tk{stroke:var(--tickoff)}
+.tk.on{stroke:var(--tickon)}
+#dialval{position:absolute;left:0;right:0;top:50%;translate:0 -50%;text-align:center;pointer-events:none}
+#bigval{font-size:4.4rem;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+#dialsub{font-size:1.3rem;color:var(--mut);font-weight:600;margin-top:.5rem}
+#steps{display:flex;align-items:center;justify-content:center;gap:1.4rem;margin-top:1rem;pointer-events:auto}
+.step{width:3.2rem;height:3.2rem;border-radius:50%;display:grid;place-items:center;
+  background:var(--w10);border:1px solid var(--w16);transition:background .25s,transform .2s}
+.step:hover{background:var(--w20);transform:scale(1.08)}
+.step svg{width:1.5rem;height:1.5rem;stroke:var(--txt);stroke-width:2.4;fill:none;stroke-linecap:round}
+#modes{position:absolute;left:2.6rem;right:2.6rem;bottom:2.4rem;height:5.6rem;display:flex;gap:.7rem}
+.md{flex:1;min-width:0;border-radius:1.6rem;background:var(--w08);border:1px solid var(--w12);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;
+  transition:background .3s,color .3s,border-color .3s}
+.md:hover{background:var(--w16)}
+.md svg{width:1.9rem;height:1.9rem;stroke:currentColor;stroke-width:1.6;fill:none;
+  stroke-linecap:round;stroke-linejoin:round}
+.md span{font-size:1.15rem;font-weight:700;letter-spacing:.02em}
+.md.on{background:var(--solid);color:var(--solidfg);border-color:transparent}
+#dialc.off #ringwrap{filter:grayscale(1);opacity:.4}
+#dialc.off #modes{opacity:.45;pointer-events:none}
+
+/* ---------- scene modes ---------- */
+#scene{left:2.2rem;top:30.6rem;width:53.6rem;height:7rem;border-radius:3.5rem;
+  display:flex;align-items:center;gap:1.2rem;padding:1rem;position:absolute}
+#sorb{width:5rem;height:5rem;border-radius:50%;background:var(--grad);display:grid;place-items:center;flex:0 0 auto}
+#sorb svg{width:2.6rem;height:2.6rem;stroke:var(--ong2);stroke-width:1.7;fill:none;stroke-linecap:round}
+#sorb.spin svg{animation:spin 2.4s var(--ease)}
+@keyframes spin{to{transform:rotate(720deg)}}
+#scenes{flex:1;display:flex;gap:.7rem;min-width:0}
+.sc{flex:1;min-width:0;height:5rem;border-radius:2.5rem;background:var(--w08);border:1px solid var(--w12);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:background .3s,color .3s,border-color .3s}
+.sc:hover{background:var(--w16)}
+.sc b{font-size:1.5rem;font-weight:700;line-height:1.2}
+.sc small{font-size:1.05rem;font-weight:600;color:var(--mut);line-height:1.2}
+.sc.on{background:var(--solid);color:var(--solidfg);border-color:transparent}
+.sc.on small{color:var(--solidfg);opacity:.72}
+.ripple{position:absolute;border-radius:50%;pointer-events:none;transform:translate(-50%,-50%) scale(0);
+  background:radial-gradient(circle,rgba(236,248,184,.6),rgba(126,232,208,0) 70%);
+  animation:rip .9s var(--out) forwards}
+@keyframes rip{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+
+/* ---------- curtain ---------- */
+.drow{display:flex;align-items:center;gap:1.1rem}
+.dico{width:4.2rem;height:4.2rem;border-radius:50%;background:var(--w10);flex:0 0 auto;
+  border:1px solid var(--w14);display:grid;place-items:center}
+.dico svg{width:2.1rem;height:2.1rem;stroke:var(--txt);stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tg{width:5rem;height:2.8rem;border-radius:1.4rem;background:var(--w20);
+  border:1px solid var(--w18);position:relative;flex:0 0 auto;transition:background .4s var(--out)}
+.tg i{position:absolute;top:.25rem;left:.25rem;width:2.1rem;height:2.1rem;border-radius:50%;background:var(--solid);box-shadow:none;
+  transition:transform .45s var(--spring)}
+.tg.on{background:var(--m3);border-color:transparent}
+.tg.on i{transform:translateX(2.2rem);background:#fff}
+body.light .tg.on{background:var(--m3)}
+
+#blind{left:2.2rem;top:39rem;width:26.2rem;height:22.6rem;padding:1.8rem}
+#ctico svg{transition:transform .4s var(--out)}
+#ctico.run svg{animation:sway 1.4s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:translateY(0)}50%{transform:translateY(.25rem)}}
+#cttx{flex:1;min-width:0;overflow:hidden}
+#ctname{font-size:1.65rem;font-weight:700;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctsub{font-size:1.15rem;color:var(--mut);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ctstat{font-size:1.5rem;font-weight:700;flex:0 0 auto;font-variant-numeric:tabular-nums}
+#ctwin{position:relative;height:8.8rem;margin:1.2rem 0;border-radius:1.6rem;overflow:hidden;
+  cursor:ns-resize;touch-action:none;border:1px solid var(--w18);
+  background:linear-gradient(180deg,rgba(246,246,240,.5) 0%,rgba(240,242,236,.34) 55%,rgba(232,236,228,.42) 100%),url(view.jpg) 50% 62%/cover no-repeat #dfe4de}
+#ctwin::after{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,transparent 48.6%,rgba(90,100,88,.3) 48.6% 51.4%,transparent 51.4%),
+             linear-gradient(180deg,transparent 46%,rgba(90,100,88,.22) 46% 48%,transparent 48%)}
+#ctshade{position:absolute;left:0;right:0;top:0;height:20%;
+  background:linear-gradient(180deg,var(--shade1),var(--shade2));
+  box-shadow:0 .4rem 1.2rem rgba(0,0,0,.28);transition:height .12s linear;z-index:2}
+#ctshade::after{content:'';position:absolute;left:0;right:0;bottom:0;height:.45rem;
+  background:var(--shade3);border-radius:0 0 .2rem .2rem}
+#ctshade::before{content:'';position:absolute;inset:0;opacity:.5;
+  background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 2px,transparent 2px 9px)}
+#cthint{position:absolute;left:0;right:0;bottom:.7rem;text-align:center;z-index:3;pointer-events:none;
+  font-size:1.05rem;font-weight:700;color:#2c3a30;opacity:.55}
+#ctbtns{display:flex;gap:.7rem;height:3.6rem}
+.ctb{flex:1;border-radius:1.8rem;background:var(--w08);border:1px solid var(--w12);
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  font-size:1.2rem;font-weight:700;transition:background .3s}
+.ctb:hover{background:var(--w20)}
+.ctb.act{background:var(--solid);color:var(--solidfg);border-color:transparent}
+.ctb svg{width:1.4rem;height:1.4rem;stroke:currentColor;stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.naov{display:none;position:absolute;left:1.8rem;right:1.8rem;top:7.2rem;bottom:1.8rem;z-index:4;
+  border-radius:1.6rem;border:1.5px dashed var(--w24);cursor:not-allowed;
+  background:repeating-linear-gradient(135deg,var(--w08) 0 .9rem,transparent .9rem 1.8rem);
+  flex-direction:column;align-items:center;justify-content:center;gap:.5rem;text-align:center;padding:1rem}
+.naov svg{width:3.4rem;height:3.4rem;stroke:var(--mut);stroke-width:1.6;fill:none;stroke-linecap:round;margin-bottom:.4rem}
+.naov b{font-size:1.5rem;font-weight:700}
+.naov small{font-size:1.15rem;font-weight:600;color:var(--mut);line-height:1.4}
+.c.dis .naov{display:flex}
+.c.dis .dico{opacity:.45}
+.c.dis #ctname{color:var(--mut)}
+#blind.dis #ctbtns,#blind.dis #ctwin{visibility:hidden}
+#blind.dis #ctstat{font-size:1.1rem;font-weight:700;padding:.35rem .9rem;border-radius:1.2rem;
+  background:var(--w12);color:var(--mut)}
+
+/* ---------- lights ---------- */
+#lights{left:30.2rem;top:39rem;width:25.6rem;height:14rem;padding:1.8rem;
+  transition:background .7s var(--out),color .7s var(--out),border-color .7s var(--out),
+             opacity .8s var(--out),transform .9s var(--out),filter .8s var(--out)}
+#lights.on{background:var(--grad);border-color:rgba(255,255,255,.55);color:var(--ong)}
+#lights.on #lstat,#lights.on #lsub{color:var(--ongm)}
+#lbulb{width:4.6rem;height:4.6rem;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--w12);transition:background .6s,box-shadow .6s}
+#lights.on #lbulb{background:rgba(255,255,255,.5)}
+#lbulb svg{width:2.3rem;height:2.3rem;stroke:currentColor;stroke-width:1.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#lstat{font-size:1.25rem;font-weight:700;color:var(--mut);flex:0 0 auto}
+#lbot{position:absolute;left:1.8rem;right:1.8rem;bottom:1.8rem;display:flex;align-items:flex-end;
+  justify-content:space-between;gap:1rem;overflow:hidden}
+#lname{font-size:1.8rem;font-weight:700;line-height:1.35}
+#lsub{font-size:1.2rem;color:var(--mut);font-weight:600;margin-top:.2rem}
+#lights.on .tg{background:var(--ongt)}
+#lights.on .tg.on,body.light #lights.on .tg.on{background:var(--ongd)}
+
+/* ---------- brightness ---------- */
+#bri{left:30.2rem;top:54.6rem;width:25.6rem;height:7rem;border-radius:3.5rem;touch-action:none;cursor:ew-resize}
+#brifill{position:absolute;left:0;top:0;bottom:0;width:72%;background:var(--grad);
+  border-radius:3.5rem;transition:width .25s var(--out)}
+#brirow{position:absolute;inset:0;display:flex;align-items:center;gap:1rem;padding:0 2rem;color:var(--txt)}
+#brisun,#brival{transition:color .25s linear}
+#brisun{width:2.6rem;height:2.6rem;flex:0 0 auto;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round}
+#brisun.turn{animation:spin3 1.1s linear infinite}
+@keyframes spin3{to{transform:rotate(360deg)}}
+#brival{font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+#bri.dis{filter:grayscale(1);opacity:.4;pointer-events:none}
+
+/* ---------- booking ---------- */
+#book{left:57.8rem;top:43.6rem;width:51.8rem;height:18.2rem;padding:1.6rem;display:flex;gap:1.8rem}
+#btile{width:15rem;height:15rem;border-radius:2rem;flex:0 0 auto;position:relative;overflow:hidden;
+  background:var(--w10);box-shadow:0 1.4rem 3rem -1rem rgba(0,0,0,.5)}
+.btl{position:absolute;inset:0;color:var(--txt);box-shadow:inset 0 0 0 1px rgba(255,255,255,.3);clip-path:inset(0 0 0 0);transition:clip-path .7s var(--ease);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:1rem}
+.btl b{font-size:4.2rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.btl b.sm{font-size:3rem}
+.btl small{font-size:1.25rem;font-weight:600;margin-top:.5rem;opacity:.98}
+.btl u{text-decoration:none;font-size:1.15rem;font-weight:700;letter-spacing:.1em;margin-top:1rem;
+  padding:.3rem .9rem;border-radius:1.2rem;opacity:1}
+#bright{flex:1;min-width:0;display:flex;flex-direction:column}
+#btop{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex:0 0 auto;height:2.8rem}
+#bchip{display:inline-flex;align-items:center;gap:.7rem;height:2.6rem;padding:0 1.1rem;border-radius:2rem;flex:0 0 auto;line-height:1;
+  background:var(--w10);border:1px solid var(--w16);font-size:1.2rem;font-weight:600}
+#bdot{width:.8rem;height:.8rem;border-radius:50%;background:var(--m2)}
+#bnow{display:flex;align-items:baseline;gap:.5rem;flex:0 0 auto;margin-right:auto}
+#bnow small{font-size:1.1rem;font-weight:700;color:var(--mut)}
+#bnow b{font-size:1.7rem;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.01em;line-height:1}
+#bcolon{font-style:normal;display:inline-block;width:.55em;text-align:center;transition:opacity .18s linear;
+  position:relative;top:-.06em}
+#bcolon.off{opacity:.12}
+#btime{font-size:1.25rem;color:var(--mut);font-weight:600;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#btitlewrap{margin-top:.7rem;height:2.8rem;overflow:hidden;flex:0 0 auto}
+#btitle{font-size:1.95rem;font-weight:700;line-height:2.8rem;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bsubrow{display:flex;align-items:center;gap:.8rem;margin-top:.3rem;min-width:0;flex:0 0 auto;height:2.4rem}
+#bav{width:2.4rem;height:2.4rem;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  background:var(--grad);color:var(--ong2);font-size:1.2rem;font-weight:700}
+#bsub{font-size:1.3rem;color:var(--mut);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bbar{height:.4rem;border-radius:.2rem;background:var(--w16);margin-top:auto;overflow:hidden;flex:0 0 auto}
+#bbar i{display:block;height:100%;width:0;border-radius:.2rem;background:var(--grad);transition:width .8s linear}
+#bctrl{display:flex;align-items:center;gap:.8rem;margin-top:.8rem;flex:0 0 auto;height:4.2rem}
+.bbtn{width:3.2rem;height:3.2rem;display:grid;place-items:center;border-radius:50%;flex:0 0 auto;
+  transition:background .3s,transform .25s}
+.bbtn:hover{background:var(--w14);transform:scale(1.08)}
+.bbtn svg{width:1.8rem;height:1.8rem;fill:var(--txt)}
+#bext{height:4.2rem;padding:0 1.5rem;border-radius:2.2rem;background:var(--solid);color:var(--solidfg);flex:0 0 auto;
+  font-size:1.4rem;font-weight:700;display:flex;align-items:center;gap:.6rem;transition:transform .25s}
+#bext:hover{transform:scale(1.04)}
+#bext svg{width:1.6rem;height:1.6rem;fill:none;stroke:var(--solidfg);stroke-width:2.4;stroke-linecap:round}
+#brel{margin-left:auto;padding:0 1.2rem;height:3.2rem;border-radius:1.6rem;flex:0 0 auto;
+  font-size:1.25rem;font-weight:700;color:var(--txt);border:1px solid var(--w18);
+  transition:color .3s,background .3s}
+#brel:hover{color:var(--txt);background:var(--w12)}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;left:50%;bottom:.9rem;translate:-50% 3rem;z-index:30;opacity:0;pointer-events:none;
+  display:flex;align-items:center;gap:1.1rem;padding:1.1rem 2rem 1.1rem 1.1rem;border-radius:3rem;
+  font-size:1.5rem;font-weight:600;transition:opacity .7s var(--out),translate .7s var(--out)}
+#toast.show{opacity:1;translate:-50% 0}
+#tdot{width:2.6rem;height:2.6rem;border-radius:50%;background:var(--grad);display:grid;place-items:center}
+#tdot svg{width:1.4rem;height:1.4rem;stroke:var(--ong2);stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- rec cursor ---------- */
+body.rec,body.rec *{cursor:none!important}
+#cur{position:fixed;width:52px;height:52px;border-radius:50%;z-index:99;pointer-events:none;display:none;
+  translate:-50% -50%;background:var(--w22);border:1px solid rgba(255,255,255,.5);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:background .2s,transform .2s,border-color .2s}
+body.rec #cur{display:block}
+#cur.hot{background:rgba(126,232,208,.34);border-color:rgba(126,232,208,.8)}
+#cur.down{transform:scale(.82)}
+
+/* ---------- responsive ---------- */
+/* desktop: menu + dashboard travel together as one 144 x 81rem block, centred, never wider than 1440px */
+html[data-layout="desk"] #ui{inset:auto;left:50%;top:50%;width:144rem;height:81rem;transform:translate(-50%,-50%)}
+
+/* ---------- responsive: tl = tablet landscape, tp = tablet portrait, ph = phone ---------- */
+#navclose svg{width:2.4rem;height:2.4rem;stroke:var(--txt);stroke-width:1.9;fill:none;stroke-linecap:round}
+#menubtn svg{width:2.3rem;height:2.3rem;stroke-width:1.9}
+html:not([data-layout="desk"]) #stage{perspective:none}
+html:not([data-layout="desk"]) #ui{transform-style:flat;display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+  grid-template-areas:"tabs tabs theme" "rail rail rail" "win win win";gap:1.6rem;padding:2.4rem;align-items:center}
+html:not([data-layout="desk"]) #tabs{grid-area:tabs;position:relative;left:auto;top:auto;transform:none;justify-self:center;
+  max-width:100%;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+html:not([data-layout="desk"]) #tabs::-webkit-scrollbar{display:none}
+html:not([data-layout="desk"]) .tab,html:not([data-layout="desk"]) #addtab{flex:0 0 auto}
+html:not([data-layout="desk"]) #theme{grid-area:theme;position:relative;right:auto;top:auto}
+html:not([data-layout="desk"]) #win{grid-area:win;position:relative;left:auto;top:auto;width:auto;transform:none!important;
+  height:auto;display:grid;gap:1.6rem;padding:1.8rem 2rem;min-height:0}
+html:not([data-layout="desk"]) .c{position:relative!important;left:auto!important;top:auto!important;width:auto!important;
+  height:auto!important;min-width:0}
+html:not([data-layout="desk"]) #rail{grid-area:rail;position:relative;left:auto;top:auto;transform:none;align-self:center}
+html:not([data-layout="desk"]) .pv{grid-area:cal;position:relative;left:auto;top:auto;right:auto;bottom:auto}
+html:not([data-layout="desk"]) #cam{grid-area:cam;cursor:default}
+html:not([data-layout="desk"]) #camhint{display:none}
+html:not([data-layout="desk"]) #scene{grid-area:scene}
+html:not([data-layout="desk"]) #dialc{grid-area:dial}
+html:not([data-layout="desk"]) #blind{grid-area:blind}
+html:not([data-layout="desk"]) #lights{grid-area:lights}
+html:not([data-layout="desk"]) #bri{grid-area:bri}
+html:not([data-layout="desk"]) #book{grid-area:book}
+
+/* tablet landscape: fits one screen, no scrolling (4:3 artboard 112 x 84rem) */
+html[data-layout="tl"]{font-size:min(calc(100vw/112),calc(100vh/84),12.857px)}
+html[data-layout="tl"] #ui{position:absolute;inset:auto;left:50%;top:50%;width:112rem;height:84rem;
+  transform:translate(-50%,-50%);grid-template-rows:6rem minmax(0,1fr);padding-bottom:7rem;
+  grid-template-areas:"tabs tabs theme" "rail win win";gap:2rem 1.6rem}
+html[data-layout="tl"] #win{height:100%;grid-template-columns:26fr 25.2fr 48.8fr;
+  grid-template-rows:minmax(0,1fr) 7rem 14rem 7rem;
+  grid-template-areas:"cam cam dial" "scene scene dial" "blind lights book" "blind bri book"}
+html[data-layout="tl"] #btile{width:12.6rem;height:12.6rem}
+html[data-layout="tl"] #book{gap:1.4rem}
+html[data-layout="tl"] #ctwin{height:7.4rem;margin:.9rem 0}
+html[data-layout="tl"] #ctbtns{height:3.3rem}
+html[data-layout="tl"] #bnow small,html[data-layout="ph"] #bnow small{display:none}
+html[data-layout="tl"] #win.vp{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);
+  grid-template-areas:"cal"}
+html[data-layout="tl"] #pv-cal{grid-template-columns:27rem minmax(0,1fr)}
+html[data-layout="tp"] #rail,html[data-layout="ph"] #rail{width:auto;height:auto;flex-direction:row;justify-content:space-between;
+  overflow-x:auto;scrollbar-width:none}
+html[data-layout="tp"] .fn.end,html[data-layout="ph"] .fn.end{margin-top:0}
+html[data-layout="tp"] .fn.end::before,html[data-layout="ph"] .fn.end::before,html[data-layout="tp"] #menubtn::after,html[data-layout="ph"] #menubtn::after{display:none}
+html[data-layout="tp"] #menubtn,html[data-layout="ph"] #menubtn{margin-bottom:0}
+html[data-layout="tp"] .fn .tip,html[data-layout="ph"] .fn .tip,html[data-layout="tl"] .fn .tip{display:none}
+html[data-layout="tp"] #win.vp,html[data-layout="ph"] #win.vp{grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto;grid-template-areas:"cal"}
+html[data-layout="ph"] #pv-cal{grid-template-columns:minmax(0,1fr)}
+html[data-layout="ph"] #calbar{flex-direction:column;align-items:flex-start}
+html[data-layout="ph"] #calfl{flex-wrap:wrap}
+html[data-layout="tp"] #pv-cal{grid-template-columns:26rem minmax(0,1fr)}
+html[data-layout="tp"] #calscroll,html[data-layout="ph"] #calscroll{overflow-y:visible;flex:none}
+html[data-layout="tl"] #ringwrap{top:7.2rem}
+html[data-layout="tl"] #btile{align-self:center}
+
+/* tablet portrait + phone: the page scrolls */
+html[data-layout="tp"] body,html[data-layout="ph"] body{height:auto;overflow-y:auto;overflow-x:hidden}
+html[data-layout="tp"] #stage,html[data-layout="ph"] #stage{position:relative;inset:auto;min-height:100vh;pointer-events:auto}
+html[data-layout="tp"] #ui,html[data-layout="ph"] #ui{position:relative;inset:auto;padding-bottom:8rem}
+html[data-layout="tp"] #cam,html[data-layout="ph"] #cam{aspect-ratio:16/9}
+
+html[data-layout="tp"]{font-size:calc(100vw/80)}
+html[data-layout="tp"] #win{grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:auto 7rem 22.6rem 16rem 7rem 18.2rem;
+  grid-template-areas:"cam cam" "scene scene" "dial blind" "dial lights" "bri bri" "book book"}
+
+html[data-layout="ph"]{font-size:calc(100vw/39)}
+html[data-layout="ph"] #ui{grid-template-areas:". . theme" "tabs tabs tabs" "rail rail rail" "win win win";padding:1.4rem;gap:1.2rem}
+html[data-layout="ph"] #theme{height:5.4rem;padding:.5rem}
+html[data-layout="ph"] .th{width:4.4rem;height:4.4rem}
+html[data-layout="ph"] #tabs{justify-self:stretch}
+html[data-layout="ph"] #win{grid-template-columns:minmax(0,1fr);gap:1.2rem;padding:1.2rem;border-radius:3rem;
+  grid-template-rows:auto 6.4rem 40.2rem 22.6rem 14rem 7rem auto;
+  grid-template-areas:"cam" "scene" "dial" "blind" "lights" "bri" "book"}
+html[data-layout="ph"] #scene{padding:.7rem}
+html[data-layout="ph"] #sorb{display:none}
+html[data-layout="ph"] .sc b{font-size:1.3rem}
+html[data-layout="ph"] .sc small{font-size:1rem}
+html[data-layout="ph"] #dialc{padding:2rem 1.8rem}
+html[data-layout="ph"] #dialtitle{font-size:1.9rem}
+html[data-layout="ph"] #gear{display:none}
+html[data-layout="ph"] #modes{left:1.8rem;right:1.8rem;gap:.5rem}
+html[data-layout="ph"] .md span{font-size:1.05rem}
+html[data-layout="ph"] #book{flex-direction:column;gap:1.2rem;padding:1.4rem}
+html[data-layout="ph"] #btile{width:100%;height:8rem}
+html[data-layout="ph"] .btl{flex-direction:row;gap:1.2rem}
+html[data-layout="ph"] .btl b{font-size:3.4rem}
+html[data-layout="ph"] .btl small,html[data-layout="ph"] .btl u{margin-top:0}
+html[data-layout="ph"] #bright{min-height:15rem}
+html[data-layout="ph"] #toast{bottom:2rem;font-size:1.3rem;max-width:92vw}
+
+/* async command toast */
+#toast.pend #tdot{background:none;border:.3rem solid var(--w24);border-top-color:var(--m3);
+  animation:spin3 .8s linear infinite}
+#toast.pend #tdot svg{display:none}
+#ttext{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+
+/* ---------- detail panels (lights / climate / blinds / security / energy) ---------- */
+:root{--s1:#3987e5;--s2:#d95926;--s3:#199e70;--s4:#c98500;--sn:#8d9188}
+body.light{--s1:#2a78d6;--s2:#eb6834;--s3:#1baf7a;--s4:#eda100;--sn:#9a9e94}
+.pv .cv{overflow:auto;scrollbar-width:thin}
+.pt b{display:block;font-size:2.2rem;font-weight:700;line-height:1.2}
+.pt small{font-size:1.25rem;color:var(--mut);font-weight:600}
+.ch{font-size:1.25rem;font-weight:700;color:var(--mut);margin-bottom:1rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+.ch em{font-style:normal;font-weight:700;color:var(--txt)}
+.big{font-size:5.4rem;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big small{font-size:1.6rem;font-weight:600;color:var(--mut);margin-left:.6rem;letter-spacing:0}
+.rowx{display:flex;align-items:center;gap:1rem;min-height:4.4rem}
+.rowx + .rowx{border-top:1px solid var(--w10)}
+.rowx > span{flex:1;min-width:0;font-size:1.35rem;font-weight:600}
+.rowx > span small{display:block;font-size:1.1rem;color:var(--mut);font-weight:600}
+.rowx > em{font-style:normal;font-size:1.2rem;font-weight:700;color:var(--mut);flex:0 0 auto}
+.seg{display:flex;gap:.5rem;flex-wrap:wrap}
+.sg{flex:1 1 auto;min-width:4.6rem;height:3.8rem;padding:0 1.1rem;border-radius:1.9rem;font-size:1.25rem;font-weight:700;
+  background:var(--w08);border:1px solid var(--w12);transition:background .3s,color .3s}
+.sg:hover{background:var(--w16)}
+.sg.on{background:var(--solid);color:var(--solidfg);border-color:transparent}
+.pbtn{height:4.2rem;padding:0 1.6rem;border-radius:2.1rem;font-size:1.3rem;font-weight:700;flex:1;
+  background:var(--w08);border:1px solid var(--w14);transition:background .3s}
+.pbtn:hover{background:var(--w18)}
+.pbtn.pri{background:var(--solid);color:var(--solidfg);border-color:transparent}
+.rg{-webkit-appearance:none;appearance:none;width:100%;height:1rem;border-radius:.5rem;outline:none;cursor:pointer;margin:0;
+  background:linear-gradient(90deg,var(--m3) var(--p,50%),var(--w16) var(--p,50%))}
+.rg::-webkit-slider-thumb{-webkit-appearance:none;width:2.2rem;height:2.2rem;border-radius:50%;background:var(--solid);
+  border:.3rem solid var(--m3);box-shadow:0 .2rem .6rem rgba(0,0,0,.25)}
+.rg::-moz-range-thumb{width:1.8rem;height:1.8rem;border-radius:50%;background:var(--solid);border:.3rem solid var(--m3)}
+.rg.warm{background:linear-gradient(90deg,#ffb86b,#fff3d6 55%,#cfe6ff)}
+.rg.warm::-webkit-slider-thumb{border-color:var(--w24)}
+.rg:disabled{opacity:.35;cursor:not-allowed}
+.stat2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-top:auto;padding-top:1.4rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(23rem,1fr));gap:1.4rem;align-content:start;
+  overflow:auto;min-height:0;scrollbar-width:thin;padding-right:.2rem}
+.dc{border-radius:2.4rem;background:var(--card);border:1px solid var(--cardb);padding:1.6rem;min-width:0;
+  transition:background .5s var(--out),border-color .5s}
+.dc.on{background:var(--dcon);border-color:var(--dconb)}
+.dc .drow{margin-bottom:1.2rem}
+.dc .dico svg{transition:stroke .3s}
+.dc.on .dico{background:var(--grad);border-color:transparent}
+.dc.on .dico svg{stroke:var(--ong)}
+.dn{flex:1;min-width:0}
+.dn b{display:block;font-size:1.5rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dn small{font-size:1.15rem;color:var(--mut);font-weight:600}
+.sl{display:flex;align-items:center;gap:1rem;margin-top:1rem}
+.sl small{font-size:1.1rem;font-weight:700;color:var(--mut);width:3.2rem;flex:0 0 auto}
+.sl em{font-style:normal;font-size:1.25rem;font-weight:700;width:5rem;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+#pv-light,#pv-blind{grid-template-columns:30rem minmax(0,1fr)}
+#pv-hvac{grid-template-columns:36rem minmax(0,1fr)}
+#hvgrid{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;min-height:0;overflow:auto;align-content:start}
+#hvgrid .cv{padding:1.8rem}
+.hvtemp{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin:2rem 0 1.4rem}
+.hvstep{width:5.4rem;height:5.4rem;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+  background:var(--w10);border:1px solid var(--w16);transition:background .25s,transform .2s}
+.hvstep:hover{background:var(--w20);transform:scale(1.06)}
+.hvstep svg{width:2.2rem;height:2.2rem;stroke:var(--txt);stroke-width:2.2;fill:none;stroke-linecap:round}
+.hvmodes{display:grid;grid-template-columns:repeat(5,1fr);gap:.6rem;margin-top:1.6rem}
+.hvmodes .md{height:6rem}
+.barx{height:.8rem;border-radius:.4rem;background:var(--w16);overflow:hidden;margin:.8rem 0}
+.barx i{display:block;height:100%;border-radius:.4rem;background:var(--grad)}
+.bwin{position:relative;height:9rem;border-radius:1.4rem;overflow:hidden;border:1px solid var(--w18);
+  background:linear-gradient(180deg,rgba(246,246,240,.5) 0%,rgba(240,242,236,.34) 55%,rgba(232,236,228,.42) 100%),url(view.jpg) 50% 62%/cover no-repeat #dfe4de}
+.bwin i{position:absolute;left:0;right:0;top:0;background:linear-gradient(180deg,var(--shade1),var(--shade2));
+  box-shadow:0 .4rem 1.2rem rgba(0,0,0,.28);transition:height .12s linear;border-bottom:.4rem solid var(--shade3)}
+.bbt{display:flex;gap:.6rem;margin-top:1.2rem}
+.bbt .ctb{height:3.4rem}
+#pv-sec{grid-template-columns:minmax(0,1fr) 50rem}
+#camgrid{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(0,1fr);gap:1.4rem;min-height:0}
+.camt{position:relative;border-radius:2.4rem;overflow:hidden;background:#0d0f0b;border:1px solid var(--cardb);min-height:16rem}
+.camt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.camt::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(13,11,8,.55),transparent 32%,transparent 60%,rgba(8,10,6,.8))}
+.camt .chip{left:1.2rem;top:1.2rem;z-index:2;background:rgba(20,23,18,.66);border-color:rgba(255,255,255,.36);color:#fff}
+.camt b{position:absolute;left:1.4rem;bottom:1.1rem;z-index:2;color:#fff;font-size:1.4rem;font-weight:700}
+.camt em{position:absolute;right:1.4rem;bottom:1.2rem;z-index:2;color:rgba(255,255,255,.85);font-style:normal;font-size:1.1rem;font-weight:700}
+#secside{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;min-height:0;overflow:auto;align-content:start}
+#secside .cv{padding:1.6rem 1.8rem}
+#secside .cv.w2{grid-column:1/-1}
+#secside .rowx{min-height:3.9rem}
+#secside .ev{padding:.4rem 0}
+.dotk{width:.8rem;height:.8rem;border-radius:50%;flex:0 0 auto;background:var(--s3)}
+.dotk.w{background:var(--s4)}
+.ev{display:flex;gap:1rem;font-size:1.2rem;font-weight:600;padding:.55rem 0}
+.ev time{color:var(--mut);font-variant-numeric:tabular-nums;flex:0 0 auto;width:4.4rem}
+#pv-energy{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:auto minmax(0,1fr) minmax(0,1.08fr)}
+#pv-energy .cv{padding:1.6rem 1.8rem}
+.k3{grid-column:span 3}.k4{grid-column:span 4}.k8{grid-column:span 8}
+.kpi b{display:block;font-size:3rem;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi b small{font-size:1.3rem;font-weight:600;color:var(--mut);margin-left:.4rem}
+.kpi > small{font-size:1.15rem;font-weight:600;color:var(--mut)}
+.kpi .ch{margin-bottom:.5rem}
+#entrend{flex:1;min-height:0;position:relative}
+#entrend svg{width:100%;height:100%;overflow:visible}
+#entip{position:absolute;pointer-events:none;z-index:5;padding:.6rem 1rem;border-radius:1rem;font-size:1.15rem;font-weight:700;
+  background:var(--solid);color:var(--solidfg);white-space:nowrap;opacity:0;transition:opacity .15s;translate:-50% -120%}
+.stk{display:flex;height:1.6rem;border-radius:.5rem;overflow:hidden;gap:2px;margin:.4rem 0 1rem}
+.stk i{display:block;height:100%}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:.5rem 1rem;font-size:1.15rem;font-weight:600}
+.lg span{display:flex;align-items:center;gap:.6rem;min-width:0}
+.lg i{width:1rem;height:1rem;border-radius:.3rem;flex:0 0 auto}
+.lg em{font-style:normal;margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.rk{display:flex;align-items:center;gap:1rem;font-size:1.2rem;font-weight:600;padding:.5rem 0}
+.rk span{width:10.5rem;flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk .barx{flex:1;margin:0;height:.9rem}
+.rk .barx i{background:var(--trend)}
+.rk em{font-style:normal;font-weight:700;width:6.2rem;text-align:right;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.al{display:flex;align-items:flex-start;gap:1rem;padding:.65rem 0}
+.al + .al{border-top:1px solid var(--w10)}
+.al div{flex:1;min-width:0;font-size:1.2rem;font-weight:600;line-height:1.4}
+.al div small{display:block;color:var(--mut);font-size:1.08rem}
+.al button{height:3.2rem;padding:0 1.1rem;border-radius:1.6rem;font-size:1.15rem;font-weight:700;flex:0 0 auto;
+  background:var(--solid);color:var(--solidfg)}
+.al button:disabled{background:var(--w12);color:var(--mut)}
+.al svg{width:2rem;height:2rem;flex:0 0 auto;stroke:var(--s4);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;margin-top:.2rem}
+.al.tip svg{stroke:var(--trend)}
+.pna{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;text-align:center;
+  border-radius:2.8rem;border:1.5px dashed var(--w24);
+  background:repeating-linear-gradient(135deg,var(--w08) 0 .9rem,transparent .9rem 1.8rem);min-height:30rem}
+.pna svg{width:5rem;height:5rem;stroke:var(--mut);stroke-width:1.5;fill:none;stroke-linecap:round}
+.pna b{font-size:2rem;font-weight:700}
+.pna small{font-size:1.3rem;color:var(--mut);font-weight:600}
+html[data-layout="tp"] .pv,html[data-layout="ph"] .pv{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:none!important}
+html[data-layout="tp"] .pv > *,html[data-layout="ph"] .pv > *,html[data-layout="tp"] #pv-energy > *,html[data-layout="ph"] #pv-energy > *{grid-column:auto!important}
+html[data-layout="tp"] .pv .cv,html[data-layout="ph"] .pv .cv,html[data-layout="tp"] .cards,html[data-layout="ph"] .cards,
+html[data-layout="tp"] #hvgrid,html[data-layout="ph"] #hvgrid,html[data-layout="tp"] #secside,html[data-layout="ph"] #secside{overflow:visible}
+html[data-layout="ph"] #hvgrid,html[data-layout="ph"] #camgrid,html[data-layout="ph"] #secside{grid-template-columns:minmax(0,1fr)}
+html[data-layout="tl"] #pv-sec{grid-template-columns:minmax(0,1fr) 46rem}
+html[data-layout="tl"] #pv-hvac{grid-template-columns:32rem minmax(0,1fr)}
+html[data-layout="tl"] #pv-light,html[data-layout="tl"] #pv-blind{grid-template-columns:27rem minmax(0,1fr)}
+html[data-layout="tp"] #entrend,html[data-layout="ph"] #entrend{height:24rem;flex:none}
+html[data-layout="tp"] #pv-energy{grid-template-columns:1fr 1fr!important}
+html[data-layout="tp"] #pv-energy > .k8{grid-column:1/-1!important}
+
+/* ---------- style 2 「未來極簡」: near-black hairline panels, monochrome photo, faint grid,
+   mono numerals, one signal colour (acid lime) used only for state; light version inverts emphasis to black ---------- */
+body.s2{
+  --sig:#c8f031;--sigfg:#0b0c0e;
+  --grad:linear-gradient(#f4f5f2,#f4f5f2);
+  --m1:#e4ff9a;--m2:#c8f031;--m3:#c8f031;
+  --ong:#0b0c0e;--ong2:#0b0c0e;--ongd:#0b0c0e;--ongm:rgba(11,12,14,.7);--ongt:rgba(11,12,14,.16);
+  --dcon:rgba(255,255,255,.07);--dconb:rgba(255,255,255,.22);
+  --txt:#f3f4f1;--mut:rgba(243,244,241,.66);
+  --glassbg:rgba(9,10,11,.74);--sheen1:transparent;--sheen2:transparent;
+  --gbd:rgba(255,255,255,.11);--ghl:inset 0 0 0 0 transparent;--gsh:0 2.4rem 6rem -2.4rem rgba(0,0,0,.7);
+  --card:rgba(255,255,255,.035);--cardb:rgba(255,255,255,.085);
+  --w08:rgba(255,255,255,.05);--w10:rgba(255,255,255,.065);--w12:rgba(255,255,255,.08);--w14:rgba(255,255,255,.1);
+  --w16:rgba(255,255,255,.12);--w18:rgba(255,255,255,.14);--w20:rgba(255,255,255,.17);--w22:rgba(255,255,255,.2);--w24:rgba(255,255,255,.24);
+  --solid:#f4f5f2;--solidfg:#0b0c0e;--ink:#0b0c0e;
+  --powerbg:rgba(0,0,0,.5);--trackc:rgba(255,255,255,.12);--tickon:#f3f4f1;--tickoff:rgba(255,255,255,.16);
+  --shade1:#3a3c40;--shade2:#2a2c30;--shade3:#1a1b1e;
+  --railbg:rgba(9,10,11,.8);--railbd:rgba(255,255,255,.11);--railfg:#f3f4f1;--railon:#f4f5f2;--railonfg:#0b0c0e;--railhv:rgba(255,255,255,.08);
+  --dlgbg:rgba(14,15,16,.97);--navbg:rgba(12,13,14,.97);--trend:#c8f031;
+  --mono:'JetBrains Mono','SF Mono',ui-monospace,Menlo,monospace;
+  background:#050506;
+}
+body.s2.light{
+  --grad:linear-gradient(#101113,#101113);
+  --m1:#c8f031;--m2:#101113;--m3:#101113;
+  --ong:#f4f5f2;--ong2:#f4f5f2;--ongd:#c8f031;--ongm:rgba(244,245,242,.72);--ongt:rgba(255,255,255,.2);
+  --dcon:rgba(255,255,255,.9);--dconb:rgba(16,17,19,.5);
+  --txt:#0b0c0e;--mut:rgba(11,12,14,.64);
+  --glassbg:rgba(246,247,244,.84);
+  --gbd:rgba(11,12,14,.1);--gsh:0 2.4rem 6rem -3rem rgba(20,22,26,.28);
+  --card:rgba(255,255,255,.55);--cardb:rgba(11,12,14,.09);
+  --w08:rgba(11,12,14,.04);--w10:rgba(11,12,14,.055);--w12:rgba(11,12,14,.07);--w14:rgba(11,12,14,.09);
+  --w16:rgba(11,12,14,.11);--w18:rgba(11,12,14,.14);--w20:rgba(11,12,14,.16);--w22:rgba(11,12,14,.2);--w24:rgba(11,12,14,.24);
+  --solid:#101113;--solidfg:#f4f5f2;--ink:#0b0c0e;
+  --powerbg:rgba(255,255,255,.9);--trackc:rgba(11,12,14,.12);--tickon:#0b0c0e;--tickoff:rgba(11,12,14,.16);
+  --shade1:#d4d6d2;--shade2:#bfc1bd;--shade3:#9c9e9a;
+  --railbg:rgba(246,247,244,.86);--railbd:rgba(11,12,14,.1);--railfg:#16171a;--railon:#101113;--railonfg:#f4f5f2;--railhv:rgba(11,12,14,.06);
+  --dlgbg:rgba(248,249,246,.98);--navbg:rgba(248,249,246,.98);--trend:#101113;
+  background:#e6e7e3;
+}
+/* backdrop: monochrome photo + faint measurement grid */
+body.s2 .rimg{filter:blur(6px) grayscale(1) brightness(.42) contrast(1.15)}
+body.s2.light .rimg{filter:blur(7px) grayscale(1) brightness(1.12) contrast(.9)}
+body.s2 #sun,body.s2 #grain{display:none}
+body.s2 #dim{opacity:0}
+body.s2 #wash{opacity:1;background-color:transparent;
+  background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);
+  background-size:4.8rem 4.8rem;background-position:-1px -1px}
+body.s2.light #wash{background-color:rgba(236,237,233,.55);
+  background-image:linear-gradient(rgba(11,12,14,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(11,12,14,.06) 1px,transparent 1px)}
+body.s2 #vig{opacity:.9}
+body.s2.light #vig{opacity:0}
+/* panels: flat, hairline, no grain or sheen */
+body.s2 .glass{background:var(--glassbg);-webkit-backdrop-filter:blur(28px) saturate(0);backdrop-filter:blur(28px) saturate(0)}
+body.s2 #win{border-radius:2.6rem}
+body.s2 .c,body.s2 .cv,body.s2 .dc,body.s2 .camt{border-radius:1.4rem}
+body.s2 #scene,body.s2 #bri,body.s2 #brifill{border-radius:1.2rem}
+body.s2 #btile,body.s2 .cs,body.s2 #ctwin,body.s2 .bwin{border-radius:1rem}
+body.s2 .sc,body.s2 .md,body.s2 .sg,body.s2 .pbtn,body.s2 .ctb,body.s2 .cf,body.s2 #bext,body.s2 #brel{border-radius:.9rem}
+body.s2 #dlgc{border-radius:1.8rem}
+body.s2 #dlgb button{border-radius:1rem}
+body.s2 .sty,body.s2 .sty .pvw{border-radius:1.2rem}
+body.s2.light #win .c,body.s2.light .cv,body.s2.light .dc{box-shadow:none}
+body.s2 #lights.on,body.s2 .bk.live,body.s2.light #lights.on{border-color:transparent}
+/* signal colour: only for state */
+body.s2 .tg{background:var(--w20);border-color:transparent}
+body.s2 .tg i{background:#f4f5f2}
+body.s2.light .tg i{background:#fff}
+body.s2 .tg.on,body.s2.light .tg.on,body.s2 #lights.on .tg.on,body.s2.light #lights.on .tg.on{background:var(--sig)}
+body.s2 .tg.on i{background:var(--sigfg)}
+body.s2 #lights.on .tg{background:var(--ongt)}
+body.s2 #addtab{background:var(--sig);border-color:transparent}
+body.s2 #addtab svg{stroke:var(--sigfg)}
+body.s2 .rm .st.live,body.s2 .trn .st.live{background:var(--sig)}
+body.s2.light .rm .st.live,body.s2.light .trn .st.live{background:#101113}
+body.s2 .flct.live{background:var(--sig);color:var(--sigfg)}
+body.s2 .barx i,body.s2 #bbar i{background:var(--sig)}
+body.s2.light .barx i,body.s2.light #bbar i{background:#101113}
+body.s2 .rg{--m3:var(--sig)}
+body.s2.light .rg{--m3:#101113}
+body.s2.light .rg::-webkit-slider-thumb{background:#fff}
+body.s2.light .rg::-moz-range-thumb{background:#fff}
+body.s2.light #livedot,body.s2.light .camt .chip i{background:var(--sig)!important}
+body.s2 #entrend path{fill:rgba(255,255,255,.22)}
+body.s2.light #entrend path{fill:rgba(11,12,14,.14)}
+body.s2 #entrend path[opacity="1"]{fill:var(--trend)}
+body.s2 .ripple{background:radial-gradient(circle,rgba(255,255,255,.3),rgba(255,255,255,0) 70%)}
+body.s2 .lg-back{opacity:.5}
+body.s2 .sty.on{border-color:var(--txt)}
+body.s2 .sty b u{background:var(--txt);color:var(--sigfg)}
+body.s2.light .sty b u{color:#f4f5f2}
+/* type: mono numerals, tighter weight */
+body.s2 .big,body.s2 #bigval,body.s2 .btl b,body.s2 .kpi b,body.s2 .cs b,body.s2 #bnow b,body.s2 #rec,body.s2 #btime,
+body.s2 .sl em,body.s2 .rk em,body.s2 .lg em,body.s2 #brival,body.s2 #ctstat,body.s2 .ev time,body.s2 #hvbig,body.s2 .flct
+  {font-family:var(--mono);font-weight:500;letter-spacing:-.03em}
+body.s2 #bigval,body.s2 .big{font-weight:400;letter-spacing:-.05em}
+
+/* ---------- settings panel ---------- */
+#pv-set{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-content:start}
+.stys{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;margin-top:1.6rem}
+.sty{border-radius:2rem;border:2px solid var(--w18);padding:1.2rem;text-align:left;background:var(--w08);
+  transition:border-color .3s,background .3s}
+.sty:hover{background:var(--w14)}
+.sty.on{border-color:var(--m3)}
+.sty .pvw{display:block;height:13rem;border-radius:1.3rem;position:relative;overflow:hidden;margin-bottom:1.2rem}
+.sty .pvw i{position:absolute;display:block}
+.sty b{display:flex;align-items:center;gap:.8rem;font-size:1.6rem;font-weight:700}
+.sty b u{text-decoration:none;font-size:1.05rem;font-weight:700;padding:.2rem .8rem;border-radius:1rem;background:var(--m3);color:#fff;display:none}
+.sty.on b u{display:inline-block}
+.sty small{display:block;font-size:1.2rem;font-weight:600;color:var(--mut);margin-top:.4rem;line-height:1.5}
+.pv1{background:linear-gradient(135deg,#6a6a6a,#333)}
+.pv1 i:nth-child(1){left:8%;top:14%;width:84%;height:72%;border-radius:1.6rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.4)}
+.pv1 i:nth-child(2){left:14%;top:24%;width:34%;height:26%;border-radius:1rem;background:linear-gradient(135deg,#ecf8b8,#8ef0d6,#3cc4b4)}
+.pv1 i:nth-child(3){left:52%;top:24%;width:34%;height:52%;border-radius:1rem;background:rgba(255,255,255,.22)}
+.pv1 i:nth-child(4){left:14%;top:56%;width:34%;height:20%;border-radius:2rem;background:#fff}
+.pv2{background:#050506;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:1.6rem 1.6rem}
+.pv2 i:nth-child(1){left:8%;top:12%;width:84%;height:76%;border-radius:.8rem;background:rgba(14,15,16,.9);border:1px solid rgba(255,255,255,.14)}
+.pv2 i:nth-child(2){left:14%;top:22%;width:34%;height:30%;border-radius:.5rem;background:#f4f5f2}
+.pv2 i:nth-child(3){left:52%;top:22%;width:34%;height:56%;border-radius:.5rem;border:1px solid rgba(255,255,255,.14)}
+.pv2 i:nth-child(4){left:14%;top:62%;width:14%;height:10%;border-radius:2rem;background:#c8f031}
+html[data-layout="ph"] .stys{grid-template-columns:minmax(0,1fr)}
+
+body:not(.light):not(.s2) .glass{-webkit-backdrop-filter:blur(44px) saturate(.25) brightness(.95);backdrop-filter:blur(44px) saturate(.25) brightness(.95)}
+
+/* focus ring: replace the browser's own ring (Safari draws it with its own, rounder radius)
+   with one that follows each control's shape; only shown for keyboard focus */
+button:focus,input:focus{outline:none}
+body.kbd button:focus-visible,body.kbd input:focus-visible{outline:2px solid var(--m3);outline-offset:2px}
+body.kbd .fn:focus-visible,body.kbd #addtab:focus-visible,body.kbd .th:focus-visible{outline-offset:-2px}
+
+/* ---------- confirm dialog ---------- */
+#dlg{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:2rem;
+  background:rgba(13,11,8,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+#dlg.on{opacity:1;pointer-events:auto}
+#dlgc{width:min(46rem,100%);border-radius:3.2rem;padding:2.8rem;background:var(--dlgbg);
+  transform:translateY(1.6rem);transition:transform .35s var(--out)}
+#dlg.on #dlgc{transform:none}
+#dlgic{width:5.6rem;height:5.6rem;border-radius:50%;display:grid;place-items:center;background:rgba(255,176,46,.16)}
+#dlgic svg{width:2.8rem;height:2.8rem;stroke:#ffb02e;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#dlg.danger #dlgic{background:rgba(255,92,72,.16)}
+#dlg.danger #dlgic svg{stroke:#ff6a55}
+#dlgt{font-size:2.2rem;font-weight:700;margin-top:1.6rem;line-height:1.3}
+#dlgd{font-size:1.4rem;font-weight:500;color:var(--mut);margin-top:.8rem;line-height:1.6}
+#dlgb{display:flex;gap:1rem;margin-top:2.4rem}
+#dlgb button{flex:1;height:5rem;border-radius:2.5rem;font-size:1.5rem;font-weight:700;transition:filter .2s,background .2s}
+#dlgno,#dlgalt{background:var(--w10);border:1px solid var(--w16)}
+#dlgalt[hidden]{display:none}
+#dlgno:hover{background:var(--w20)}
+#dlgok{background:var(--solid);color:var(--solidfg)}
+#dlg.danger #dlgok{background:#e5483a;color:#fff}
+#dlgok:hover{filter:brightness(1.1)}
+
+/* ---------- motion: quiet, layered entrances ---------- */
+@keyframes rise{from{opacity:0;transform:translateY(1.2rem)}to{opacity:1;transform:none}}
+.pv.enter > *{animation:rise .5s var(--out) both}
+.pv.enter > *:nth-child(2){animation-delay:0.040s}
+.pv.enter > *:nth-child(3){animation-delay:0.080s}
+.pv.enter > *:nth-child(4){animation-delay:0.120s}
+.pv.enter > *:nth-child(5){animation-delay:0.160s}
+.pv.enter > *:nth-child(6){animation-delay:0.200s}
+.pv.enter > *:nth-child(7){animation-delay:0.240s}
+.pv.enter > *:nth-child(8){animation-delay:0.280s}
+
+.pv.enter .cards > *,.pv.enter #hvgrid > *,.pv.enter #secside > *,.pv.enter #camgrid > *,.pv.enter #calrows > *{animation:rise .5s var(--out) both;animation-delay:.04s}
+.pv.enter .cards > *:nth-child(2){animation-delay:0.075s}
+.pv.enter .cards > *:nth-child(3){animation-delay:0.110s}
+.pv.enter .cards > *:nth-child(4){animation-delay:0.145s}
+.pv.enter .cards > *:nth-child(5){animation-delay:0.180s}
+.pv.enter .cards > *:nth-child(6){animation-delay:0.215s}
+.pv.enter .cards > *:nth-child(7){animation-delay:0.250s}
+.pv.enter .cards > *:nth-child(8){animation-delay:0.285s}
+.pv.enter #hvgrid > *:nth-child(2){animation-delay:0.075s}
+.pv.enter #hvgrid > *:nth-child(3){animation-delay:0.110s}
+.pv.enter #hvgrid > *:nth-child(4){animation-delay:0.145s}
+.pv.enter #hvgrid > *:nth-child(5){animation-delay:0.180s}
+.pv.enter #hvgrid > *:nth-child(6){animation-delay:0.215s}
+.pv.enter #hvgrid > *:nth-child(7){animation-delay:0.250s}
+.pv.enter #hvgrid > *:nth-child(8){animation-delay:0.285s}
+.pv.enter #secside > *:nth-child(2){animation-delay:0.075s}
+.pv.enter #secside > *:nth-child(3){animation-delay:0.110s}
+.pv.enter #secside > *:nth-child(4){animation-delay:0.145s}
+.pv.enter #secside > *:nth-child(5){animation-delay:0.180s}
+.pv.enter #secside > *:nth-child(6){animation-delay:0.215s}
+.pv.enter #secside > *:nth-child(7){animation-delay:0.250s}
+.pv.enter #secside > *:nth-child(8){animation-delay:0.285s}
+.pv.enter #camgrid > *:nth-child(2){animation-delay:0.075s}
+.pv.enter #camgrid > *:nth-child(3){animation-delay:0.110s}
+.pv.enter #camgrid > *:nth-child(4){animation-delay:0.145s}
+.pv.enter #camgrid > *:nth-child(5){animation-delay:0.180s}
+.pv.enter #camgrid > *:nth-child(6){animation-delay:0.215s}
+.pv.enter #camgrid > *:nth-child(7){animation-delay:0.250s}
+.pv.enter #camgrid > *:nth-child(8){animation-delay:0.285s}
+.pv.enter #calrows > *:nth-child(2){animation-delay:0.062s}
+.pv.enter #calrows > *:nth-child(3){animation-delay:0.084s}
+.pv.enter #calrows > *:nth-child(4){animation-delay:0.106s}
+.pv.enter #calrows > *:nth-child(5){animation-delay:0.128s}
+.pv.enter #calrows > *:nth-child(6){animation-delay:0.150s}
+.pv.enter #calrows > *:nth-child(7){animation-delay:0.172s}
+.pv.enter #calrows > *:nth-child(8){animation-delay:0.194s}
+.pv.enter #calrows > *:nth-child(9){animation-delay:0.216s}
+.pv.enter #calrows > *:nth-child(10){animation-delay:0.238s}
+.pv.enter #calrows > *:nth-child(11){animation-delay:0.260s}
+.pv.enter #calrows > *:nth-child(12){animation-delay:0.282s}
+
+#win.back .c{animation:rise .5s var(--out) both}
+#win.back #dialc{animation-delay:.035s}#win.back #scene{animation-delay:.07s}#win.back #book{animation-delay:.1s}
+#win.back #blind{animation-delay:.11s}#win.back #lights{animation-delay:.14s}#win.back #bri{animation-delay:.17s}
+body.navopen .fl,body.navopen #navhd{animation:rise .5s var(--out) both}
+body.navopen #navhd{animation-delay:.06s}
+body.navopen .fl:nth-child(1){animation-delay:0.12s}
+body.navopen .fl:nth-child(2){animation-delay:0.16s}
+body.navopen .fl:nth-child(3){animation-delay:0.20s}
+body.navopen .fl:nth-child(4){animation-delay:0.24s}
+
+@keyframes growx{from{transform:scaleX(0)}to{transform:none}}
+@keyframes growy{from{transform:scaleY(0)}to{transform:none}}
+.pv.enter .barx i,.pv.enter .stk i,.pv.enter .bk{animation:growx .8s var(--out) .15s both;transform-origin:left center}
+.pv.enter .stk i:nth-child(2){animation-delay:.22s}.pv.enter .stk i:nth-child(3){animation-delay:.29s}.pv.enter .stk i:nth-child(4){animation-delay:.36s}
+.pv.enter .rk:nth-child(3) .barx i{animation-delay:.21s}.pv.enter .rk:nth-child(4) .barx i{animation-delay:.27s}
+.pv.enter .rk:nth-child(5) .barx i{animation-delay:.33s}.pv.enter .rk:nth-child(6) .barx i{animation-delay:.39s}
+.pv.enter #entrend path,#entrend.grow path{animation:growy .7s var(--out) both;transform-origin:center bottom;transform-box:fill-box}
+.dc,.cs,.camt{transition:transform .4s var(--out),background .5s var(--out),border-color .5s,box-shadow .4s var(--out)}
+.dc:hover,.camt:hover{transform:translateY(-.25rem);box-shadow:0 1.4rem 3rem -1.6rem rgba(0,0,0,.45)}
+button{transition:transform .25s var(--out)}
+button:active{transform:scale(.97)}
+.fn:active,.th:active,.step:active,.hvstep:active{transform:scale(.9)}
+.fn{transition:background .35s var(--out),transform .25s var(--out)}
+.fn svg{transition:stroke .35s var(--out)}
+body.calm *,body.calm *::before,body.calm *::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
+}
+
+/* ---------- light / dark themes ---------- */
+body.light{
+  --txt:#0a0906;
+  --mut:rgba(26,23,18,.88);
+  --glassbg:rgba(253,252,249,.9);
+  --sheen1:rgba(255,255,255,.55);--sheen2:rgba(255,255,255,.18);
+  --gbd:rgba(255,255,255,.85);
+  --trend:#1baf7a;
+  --ghl:inset 0 1px 0 rgba(255,255,255,.95);
+  --gsh:0 2.4rem 6rem -2.4rem rgba(40,45,35,.28);
+  --card:rgba(255,255,255,.92);
+  --cardb:rgba(26,23,18,.1);
+  --w08:rgba(26,23,18,.045);--w10:rgba(26,23,18,.055);--w12:rgba(26,23,18,.07);
+  --w14:rgba(26,23,18,.11);--w16:rgba(26,23,18,.13);--w18:rgba(26,23,18,.16);
+  --w20:rgba(26,23,18,.18);--w22:rgba(255,255,255,.85);--w24:rgba(255,255,255,.9);
+  --solid:#1d1b18;--solidfg:#f9f7f2;
+  --powerbg:rgba(255,255,255,.88);
+  --trackc:rgba(26,23,18,.12);
+  --tickon:rgba(26,23,18,.88);--tickoff:rgba(26,23,18,.14);
+  --dlgbg:rgba(252,250,246,.94);--navbg:rgba(254,253,250,.95);
+  --shade1:#d9d6cc;--shade2:#c2beb2;--shade3:#a19c8f;
+  --railbg:rgba(27,25,21,.92);--railbd:rgba(255,255,255,.12);--railfg:#f6f4ee;--railon:#f6f4ee;--railonfg:#1d1b18;--railhv:rgba(255,255,255,.14);
+  background:#f0eee9;
+}
+body.light #vig{opacity:.4}
+body.light #grain{opacity:.14}
+body.light .tg{background:var(--w20)}
+body.light #npsum,body.light #navsum i{box-shadow:none}
+body.light #lights:not(.on) #lbulb{background:var(--w12)}
+body.light #bchip,body.light #statchip{background:var(--w10)}
+#wash{position:absolute;inset:0;pointer-events:none;background:#f8f6f1;opacity:0;
+  transition:opacity .6s var(--ease)}
+body.light #wash{opacity:.5}
+
+/* camera tile sits on photography — keep its overlays white in both themes */
+#scan{background:repeating-linear-gradient(to bottom,rgba(255,255,255,.14) 0 1px,transparent 1px 3px)}
+#cam .chip{background:rgba(20,23,18,.66);border-color:rgba(255,255,255,.36);color:#fff}
+#camlabel b{color:#fff}
+#camlabel small,#camhint{color:rgba(255,255,255,.88)}
+
+/* ---------- theme switch ---------- */
+#theme{position:absolute;right:12.1rem;top:3.2rem;height:6rem;padding:.6rem;border-radius:3rem;
+  display:flex;align-items:center;gap:.2rem;z-index:6;
+  opacity:0;translate:0 -4rem;transition:opacity .8s var(--out),translate .9s var(--spring),
+  background .5s var(--ease),border-color .5s var(--ease),box-shadow .5s var(--ease)}
+#theme.in{opacity:1;translate:0 0}
+.th{width:4.8rem;height:4.8rem;border-radius:50%;display:grid;place-items:center;
+  transition:background .35s var(--out)}
+.th svg{width:2.1rem;height:2.1rem;stroke:var(--txt);stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;opacity:.95;transition:stroke .3s,opacity .3s}
+.th:hover svg{opacity:1}
+.th.on{background:var(--solid)}
+.th.on svg{stroke:var(--solidfg);opacity:1}
+</style>
+<script src="shared.js"></script>
+<script>
+(function(){
+  function lay(){
+    var w=window.innerWidth,h=window.innerHeight,r=w/h,l;
+    if(w<700)l='ph';
+    else if(r<=1||w<=900||(h<560&&w<1000))l='tp';
+    else if(r<1.5)l='tl';
+    else l='desk';
+    document.documentElement.setAttribute('data-layout',l);
+  }
+  lay();window.addEventListener('resize',lay);
+})();
+</script>
+</head>
+<body>
+<div id="room">
+  <div id="roomwrap">
+    <img id="rimgA" class="rimg on" src="room-board.jpg" alt="">
+    <img id="rimgB" class="rimg" alt="">
+  </div>
+  <div id="sun"></div><div id="vig"></div><div id="dim"></div><div id="wash"></div><div id="grain"></div>
+</div>
+
+<div id="stage"><div id="ui">
+
+  <div id="tabs" class="glass"><div id="ind"></div></div>
+
+  <div id="theme" class="glass">
+    <button class="th on" data-t="dark" title="深色模式"><svg viewBox="0 0 24 24"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg></button>
+    <button class="th" data-t="light" title="淺色模式"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6m12.4 12.4 1.6 1.6M2.5 12h2.2m14.6 0h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button>
+  </div>
+
+  <div id="rail" class="glass">
+    <button class="fn" id="menubtn" aria-label="開啟樓層與空間選單"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg><span class="tip">樓層與空間</span></button>
+    <button class="fn on" data-v="home" aria-label="總覽"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span class="tip">總覽</span></button>
+    <button class="fn" data-v="cal" aria-label="行事曆與預約"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2.5M13.5 14H16M8 17h2.5"/></svg><span class="tip">行事曆與預約</span></button>
+    <button class="fn" data-v="light" aria-label="照明"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg><span class="tip">照明</span></button>
+    <button class="fn" data-v="hvac" aria-label="空調"><svg viewBox="0 0 24 24"><path d="M12 2v20M12 7l4-3M12 7 8 4m4 13 4 3m-4-3-4 3M2.6 7l17.3 10M2.6 17 19.9 7"/></svg><span class="tip">空調</span></button>
+    <button class="fn" data-v="blind" aria-label="窗簾"><svg viewBox="0 0 24 24"><path d="M3 4h18M5 4v16M19 4v16M9 4c0 6 0 10-2.5 16M15 4c0 6 0 10 2.5 16"/></svg><span class="tip">窗簾</span></button>
+    <button class="fn" data-v="sec" aria-label="安防"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 8.3 8 9 4.6-.7 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span class="tip">安防</span></button>
+    <button class="fn" data-v="energy" aria-label="能耗"><svg viewBox="0 0 24 24"><path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12z"/></svg><span class="tip">能耗</span></button>
+    <button class="fn end" data-v="set" aria-label="設定"><svg viewBox="0 0 24 24"><path d="M10.3 3.4a1.8 1.8 0 0 1 3.4 0l.3 1a1.8 1.8 0 0 0 2.5 1l.9-.5a1.8 1.8 0 0 1 2.4 2.4l-.5.9a1.8 1.8 0 0 0 1 2.5l1 .3a1.8 1.8 0 0 1 0 3.4l-1 .3a1.8 1.8 0 0 0-1 2.5l.5.9a1.8 1.8 0 0 1-2.4 2.4l-.9-.5a1.8 1.8 0 0 0-2.5 1l-.3 1a1.8 1.8 0 0 1-3.4 0l-.3-1a1.8 1.8 0 0 0-2.5-1l-.9.5a1.8 1.8 0 0 1-2.4-2.4l.5-.9a1.8 1.8 0 0 0-1-2.5l-1-.3a1.8 1.8 0 0 1 0-3.4l1-.3a1.8 1.8 0 0 0 1-2.5l-.5-.9a1.8 1.8 0 0 1 2.4-2.4l.9.5a1.8 1.8 0 0 0 2.5-1z"/><circle cx="12" cy="12" r="3.2"/></svg><span class="tip">設定</span></button>
+  </div>
+
+  <div id="win" class="glass">
+
+    <div class="pv" id="pv-light"></div>
+    <div class="pv" id="pv-hvac"></div>
+    <div class="pv" id="pv-blind"></div>
+    <div class="pv" id="pv-sec"></div>
+    <div class="pv" id="pv-energy"></div>
+    <div class="pv" id="pv-set"></div>
+    <div id="pv-cal" class="pv">
+      <div class="cv" id="calL">
+        <div id="calhd"><div><b id="calym">2026 年 11 月</b><small>今天 11 月 24 日 · 週二</small></div><div id="calnav"><button data-m="-1" aria-label="上個月"><svg viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button><button data-m="0" id="caltoday">今天</button><button data-m="1" aria-label="下個月"><svg viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button></div></div>
+        <div id="calgrid"></div>
+        <div id="callegend"><span><i style="background:var(--m3)"></i>使用中</span><span><i style="background:#ffb13d"></i>即將開始</span><span><i style="background:var(--w20);box-shadow:inset 0 0 0 1px var(--w24)"></i>已預約</span></div>
+        <div id="calsum"></div>
+      </div>
+      <div class="cv" id="calR">
+        <div id="calbar"><div id="caltitle"></div><div id="calfl"></div></div>
+        <div id="calscroll"><div id="calinner"><div id="calhours"></div><div id="calrows"></div><div id="nowline"></div></div></div>
+      </div>
+    </div>
+
+    <!-- camera -->
+    <div id="cam" class="c">
+      <div id="camwrap">
+        <img id="camimg" src="room-board.jpg" alt="">
+        <div id="scan"></div><div id="camgrad"></div><div id="curtain"></div>
+      </div>
+      <div id="live" class="chip"><i id="livedot"></i>LIVE</div>
+      <div id="rec" class="chip">REC · <span id="rectime">09:41:07</span></div>
+      <div id="camlabel"><b id="camroom">大會議室</b><small id="camdesc">CAM-01 · 即時影像</small></div>
+      <div id="camhint">點擊放大</div>
+    </div>
+
+    <!-- climate dial -->
+    <div id="dialc" class="c">
+      <div class="hd">
+        <div>
+          <div id="dialtitle">恆溫空調 · 22°</div>
+          <div id="statchip"><i id="statdot"></i><span id="stattext">製冷中</span></div>
+        </div>
+        <div class="hdr">
+          <button class="tg on" id="pwr"><i></i></button>
+          <button id="gear"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1V21a2 2 0 1 1-4 0v-.1A1.6 1.6 0 0 0 7.9 19.4l-.1.1A2 2 0 1 1 5 16.7l.1-.1A1.6 1.6 0 0 0 4 13.9H3a2 2 0 1 1 0-4h.1A1.6 1.6 0 0 0 4.6 7.9l-.1-.1A2 2 0 1 1 7.3 5l.1.1A1.6 1.6 0 0 0 10 4V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1A2 2 0 1 1 19.6 7l-.1.1a1.6 1.6 0 0 0 1.1 2.7H21a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1.1z"/></svg></button>
+        </div>
+      </div>
+      <div id="ringwrap">
+        <svg id="ring" viewBox="0 0 260 260">
+          <defs>
+            <linearGradient id="arcg" gradientUnits="userSpaceOnUse" x1="30" y1="130" x2="230" y2="130" gradientTransform="rotate(-135 130 130)">
+              <stop offset="0" stop-color="#2f8fe6"/><stop offset=".36" stop-color="#8fc9dc"/><stop offset=".64" stop-color="#f5c88e"/><stop offset="1" stop-color="#f47a2c"/>
+            </linearGradient>
+            <linearGradient id="arcf" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" style="stop-color:var(--m3)"/><stop offset="55%" style="stop-color:var(--m2)"/><stop offset="1" style="stop-color:var(--m1)"/>
+            </linearGradient>
+            <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+          </defs>
+          <circle cx="130" cy="130" r="104" fill="none" stroke="rgba(40,42,38,.45)" stroke-width="22" stroke-linecap="round" id="track"/>
+          <circle cx="130" cy="130" r="104" fill="none" stroke="url(#arcg)" stroke-width="22" stroke-linecap="round" id="arcGlow" filter="url(#glow)" opacity=".75"/>
+          <circle cx="130" cy="130" r="104" fill="none" stroke="url(#arcg)" stroke-width="22" stroke-linecap="round" id="arc"/>
+          <g id="ticks"></g>
+          <circle id="knob" cx="130" cy="26" r="7"/>
+        </svg>
+        <div id="dialval">
+          <div id="bigval">22°</div>
+          <div id="dialsub">目標溫度</div>
+          <div id="steps">
+            <button class="step" id="sdown"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>
+            <button class="step" id="sup"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <div id="modes">
+        <button class="md on" data-m="auto"><svg viewBox="0 0 24 24"><path d="M5 18 9.5 7l4.5 11M6.6 14.4h5.9"/><path d="M16.5 18V7m0 0 3 3m-3-3-3 3"/></svg><span>自動</span></button>
+        <button class="md" data-m="cool"><svg viewBox="0 0 24 24"><path d="M12 2.5v19M3.3 7.2l17.4 9.6M3.3 16.8 20.7 7.2M12 6.6 9.2 4.4M12 6.6l2.8-2.2M12 17.4l-2.8 2.2M12 17.4l2.8 2.2"/></svg><span>冷氣</span></button>
+        <button class="md" data-m="heat"><svg viewBox="0 0 24 24"><path d="M12 21c3.3 0 5.5-2.2 5.5-5 0-3.6-3-5.2-3-8.6C14.5 4.6 12.8 3 12 3S9.5 4.6 9.5 7.4c0 3.4-3 5-3 8.6 0 2.8 2.2 5 5.5 5z"/></svg><span>暖氣</span></button>
+        <button class="md" data-m="dry"><svg viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h14a3 3 0 1 1-3 3M3 16h8"/></svg><span>送風</span></button>
+        <button class="md" data-m="fan"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c0-3.8 1.5-6.3 4-6.3 1.9 0 2.9 2.3 1.3 4.4M9.8 12c-3.8 0-6.3-1.5-6.3-4 0-1.9 2.3-2.9 4.4-1.3M12 14.2c0 3.8-1.5 6.3-4 6.3-1.9 0-2.9-2.3-1.3-4.4M14.2 12c3.8 0 6.3 1.5 6.3 4 0 1.9-2.3 2.9-4.4 1.3"/></svg><span>風扇</span></button>
+      </div>
+    </div>
+
+    <!-- scene modes -->
+    <div id="scene" class="c">
+      <div id="sorb"><svg viewBox="0 0 24 24" id="sorbsvg"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6m12.4 12.4 1.6 1.6M2.5 12h2.2m14.6 0h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></div>
+      <div id="scenes"></div>
+    </div>
+
+    <!-- curtain -->
+    <div id="blind" class="c">
+      <div class="drow">
+        <div class="dico" id="ctico"><svg viewBox="0 0 24 24"><path d="M3 4h18M5 4v16M19 4v16M9 4c0 6 0 10-2.5 16M15 4c0 6 0 10 2.5 16"/></svg></div>
+        <div id="cttx"><div id="ctname">電動窗簾</div><div id="ctsub">遮蔽 20%</div></div>
+        <div id="ctstat">20%</div>
+      </div>
+      <div class="naov" id="ctna">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></svg>
+        <b>此裝置無法使用</b>
+        <small id="ctnatx">此空間未配置電動窗簾</small>
+      </div>
+      <div id="ctwin">
+        <div id="ctshade"></div>
+        <div id="cthint">拖曳可調整遮蔽</div>
+      </div>
+      <div id="ctbtns">
+        <button class="ctb" data-ct="0"><svg viewBox="0 0 24 24"><path d="m6 14 6-6 6 6"/></svg>全開</button>
+        <button class="ctb" data-ct="stop"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>停止</button>
+        <button class="ctb" data-ct="100"><svg viewBox="0 0 24 24"><path d="m6 10 6 6 6-6"/></svg>全關</button>
+      </div>
+    </div>
+
+    <!-- lights -->
+    <div id="lights" class="c on">
+      <div class="drow">
+        <div id="lbulb"><svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg></div>
+        <div style="flex:1"></div>
+        <div id="lstat">開啟</div>
+      </div>
+      <div id="lbot">
+        <div><div id="lname">天花板照明</div><div id="lsub">開啟 · 72%</div></div>
+        <button class="tg on" id="ltg"><i></i></button>
+      </div>
+    </div>
+
+    <!-- brightness -->
+    <div id="bri" class="c">
+      <div id="brifill"></div>
+      <div id="brirow">
+        <svg id="brisun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6m12.4 12.4 1.6 1.6M2.5 12h2.2m14.6 0h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg>
+        <span id="brival">72%</span>
+      </div>
+    </div>
+
+    <!-- booking -->
+    <div id="book" class="c">
+      <div id="btile"></div>
+      <div id="bright">
+        <div id="btop">
+          <div id="bchip"><i id="bdot"></i><span id="bstat">使用中</span></div>
+          <div id="bnow" aria-label="現在時刻"><small>現在</small><b><span id="bh">09</span><i id="bcolon">:</i><span id="bm">41</span></b></div>
+          <div id="btime">09:00 – 10:30</div>
+        </div>
+        <div id="btitlewrap"><div id="btitle">Q4 營運檢討會議</div></div>
+        <div id="bsubrow"><span id="bav">陳</span><span id="bsub">陳怡君 · 營運處 · 12 人</span></div>
+        <div id="bbar"><i id="bfill"></i></div>
+        <div id="bctrl">
+          <button class="bbtn" id="bprev" title="上一場"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zm12 0v14l-9-7z"/></svg></button>
+          <button id="bext"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg>延長 15 分</button>
+          <button class="bbtn" id="bnext" title="下一場"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM6 5v14l9-7z"/></svg></button>
+          <button id="brel">釋放空間</button>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+</div></div>
+
+<div id="scrim"></div>
+<div id="nav" class="glass">
+  <button id="navclose" aria-label="關閉選單"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <div id="navhd">
+    <div id="logo" aria-label="SpaceMe 智慧空間管理">
+      <svg viewBox="0 0 40 44" aria-hidden="true">
+        <rect class="lg-back" x="2" y="4.5" width="22" height="35" rx="3"/>
+        <path class="lg-door" fill-rule="evenodd" d="M12.3 2 34 5a2.5 2.5 0 0 1 2.2 2.5v29A2.5 2.5 0 0 1 34 39l-21.7 3A2 2 0 0 1 10 40V4a2 2 0 0 1 2.3-2zM15.6 20.6a1.9 1.9 0 1 0 0 3.8 1.9 1.9 0 0 0 0-3.8z"/>
+      </svg>
+      <span><em>SpaceMe</em><strong>智慧空間管理</strong></span>
+    </div>
+    <b>台北南港總部</b>
+    <div id="navsum"><i></i>12 個空間</div>
+    <div id="admin"><span id="adav">王</span><span id="adtx"><b>王建成</b><small>系統管理員 · 全棟權限</small></span></div>
+  </div>
+  <div id="floors"></div>
+</div>
+
+
+<div id="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgt"><div id="dlgc" class="glass">
+  <div id="dlgic"><svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg></div>
+  <div id="dlgt"></div><div id="dlgd"></div>
+  <div id="dlgb"><button id="dlgno">取消</button><button id="dlgalt" hidden></button><button id="dlgok">確認</button></div>
+</div></div>
+<div id="toast" class="glass"><span id="tdot"><svg viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></svg></span><span id="ttext"></span></div>
+<div id="cur"></div>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var LAY=function(){return document.documentElement.getAttribute('data-layout')||'desk'};
+var mobile=function(){return LAY()!=='desk'};
+var scrolls=function(){var l=LAY();return l==='tp'||l==='ph'};
+var clamp=function(v,a,b){return v<a?a:v>b?b:v};
+
+/* ---------------- data ---------------- */
+var ICON={
+ heart:'<path d="M12 20s-7-4.6-7-9.3A4 4 0 0 1 12 8a4 4 0 0 1 7 2.7C19 15.4 12 20 12 20z"/>',
+ meet:'<rect x="3" y="7" width="13" height="10" rx="2"/><path d="m16 11 5-3v8l-5-3"/>',
+ desk:'<path d="M3 7h18M5 7v10M19 7v10M9 11h6M9 14h6"/>',
+ cup:'<path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 9h2.5a2.5 2.5 0 0 1 0 5H16"/><path d="M7 2.5V5m4-2.5V5"/>',
+ book:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v16H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v4H6.5A2.5 2.5 0 0 1 4 20.5z"/>',
+ pod:'<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M12 3v18"/><circle cx="9.4" cy="12" r=".9"/>'
+};
+var DEVICON={
+ air:'<rect x="5" y="3" width="14" height="18" rx="4"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+ bot:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v3"/>',
+ vent:'<circle cx="12" cy="12" r="2.4"/><path d="M12 9.6c0-4 1.6-6.6 4.2-6.6 2 0 3 2.4 1.4 4.6M9.6 12c-4 0-6.6-1.6-6.6-4.2C3 5.8 5.4 4.8 7.6 6.4M12 14.4c0 4-1.6 6.6-4.2 6.6-2 0-3-2.4-1.4-4.6M14.4 12c4 0 6.6 1.6 6.6 4.2 0 2-2.4 3-4.6 1.4"/>',
+ dish:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 8h18"/><circle cx="12" cy="14.5" r="4"/>',
+ wave:'<path d="M2 12h2.5M19.5 12H22"/><path d="M7 7v10M12 3.5v17M17 7v10"/>',
+ blind:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 7.5h18M3 11h18M3 14.5h18"/><path d="M12 18v2.5"/>'
+};
+var TYPE={
+ meet:{ic:'meet',bg:'room-board.jpg',bgpos:'50% 52%',pos:'50% 48%',sc:1.02,
+   fx:'contrast(1.1) saturate(1.05)',
+   dial:{t:'恆溫空調',min:16,max:30,st:'cool',sub:'目標溫度'},scene:'會議模式',
+   dev:{n:'清潔機器人',i:'停靠中',b:'清掃中',s:'已停靠 · 電量 92%',ic:'bot'},light:'天花板照明'},
+ open:{ic:'desk',bg:'room-open.jpg',bgpos:'50% 58%',pos:'58% 58%',sc:1.28,
+   fx:'brightness(1.04) saturate(.95)',
+   dial:{t:'恆溫空調',min:16,max:30,st:'cool',sub:'目標溫度'},scene:'日光模式',
+   dev:{n:'新風系統',i:'待機',b:'換氣中',s:'CO₂ · 612 ppm',ic:'vent'},light:'線性燈帶'},
+ read:{ic:'book',bg:'room-read.jpg',bgpos:'54% 50%',pos:'60% 52%',sc:1.22,
+   fx:'brightness(.98) contrast(1.06)',
+   dial:{t:'恆溫空調',min:16,max:30,st:'cool',sub:'目標溫度'},scene:'閱讀模式',
+   dev:{n:'電動窗簾',i:'已收合',b:'下降中',s:'日照 · 遮蔽 0%',ic:'blind'},light:'檯面燈帶'},
+ pod:{ic:'pod',bg:'room-pod.jpg',bgpos:'46% 50%',pos:'40% 48%',sc:1.2,
+   fx:'brightness(1.02) saturate(1.04)',
+   dial:{t:'艙內恆溫',min:16,max:30,st:'cool',sub:'目標溫度'},scene:'通話模式',
+   dev:{n:'主動降噪',i:'待機',b:'降噪中',s:'環境噪音 · 38 dB',ic:'wave'},light:'艙內燈環'}
+};
+TYPE.meet.mode='cool';TYPE.meet.ct=20;
+TYPE.open.mode='auto';TYPE.open.ct=0;
+TYPE.read.mode='auto';TYPE.read.ct=35;
+TYPE.pod.mode='cool';TYPE.pod.ct=0;TYPE.pod.curtain=false;
+/* lamps: [name, on, brightness, colour temp K or null, watts] · blinds: names · units: indoor AC units */
+TYPE.meet.lamps=[['天花板主燈',1,80,4000,96],['投影區燈',1,45,null,48],['間接燈帶',1,75,3000,36],['白板洗牆燈',1,90,null,40],['入口嵌燈',1,70,null,24],['窗邊筒燈',0,50,null,32]];
+TYPE.open.lamps=[['A 區線性燈',1,80,4000,180],['B 區線性燈',1,80,4000,180],['走道筒燈',1,60,null,64],['討論區吊燈',1,70,3000,48],['窗邊燈帶',0,40,null,40]];
+TYPE.read.lamps=[['檯面燈帶',1,80,3500,18],['天花板燈',1,65,4000,36],['閱讀立燈',0,60,2700,12]];
+TYPE.pod.lamps=[['艙內燈環',1,75,4000,14],['桌面燈',1,70,null,8]];
+TYPE.meet.blinds=['東側捲簾','南側捲簾','投影遮光簾'];
+TYPE.open.blinds=['東側百葉','南側百葉','西側捲簾','討論區捲簾'];
+TYPE.read.blinds=['窗戶捲簾'];
+TYPE.pod.blinds=[];
+TYPE.meet.units=['室內機 A（前區）','室內機 B（後區）'];
+TYPE.open.units=['A 區風管機','B 區風管機','C 區風管機'];
+TYPE.read.units=['壁掛室內機'];
+TYPE.pod.units=['艙內循環機'];
+function mkDev(t,ct){
+  return {lamps:t.lamps.map(function(l){return{n:l[0],on:!!l[1],b:l[2],k:l[3],w:l[4]}}),
+          blinds:t.blinds.map(function(n){return{n:n,ct:ct,t:ct}}),
+          units:t.units.map(function(n){return{n:n,on:true}}),
+          hv:{spd:'auto',sv:true,sh:false,eco:false,sleep:false,lock:false,timer:0}};
+}
+var FLOORS=[
+ {f:'18F',n:'主管層',rooms:[
+   {id:'18-board',n:'董事會議室',t:'meet',v:22,c:'CAM-18-01'},
+   {id:'18-lounge',n:'貴賓接待區',t:'open',v:24,c:'CAM-18-02'},
+   {id:'18-pod',n:'靜音艙 C',t:'pod',v:22,c:'CAM-18-03'}]},
+ {f:'12F',n:'營運層',rooms:[
+   {id:'12-board',n:'大會議室',t:'meet',v:22,c:'CAM-12-01'},
+   {id:'12-open',n:'開放辦公區',t:'open',v:24,c:'CAM-12-02'},
+   {id:'12-read',n:'個人閱覽室',t:'read',v:23,c:'CAM-12-03'},
+   {id:'12-pod',n:'靜音艙 A',t:'pod',v:22,c:'CAM-12-04'}]},
+ {f:'9F',n:'研發層',rooms:[
+   {id:'9-board',n:'專案會議室',t:'meet',v:21,c:'CAM-09-01'},
+   {id:'9-open',n:'工程開放區',t:'open',v:24,c:'CAM-09-02'},
+   {id:'9-read',n:'專注閱覽室',t:'read',v:23,c:'CAM-09-03'}]},
+ {f:'B1',n:'共用層',rooms:[
+   {id:'b1-train',n:'訓練教室',t:'meet',v:23,c:'CAM-B1-01'},
+   {id:'b1-rest',n:'員工休憩區',t:'open',v:25,c:'CAM-B1-02'}]}
+];
+var ROOMS=[{id:'fav',tab:'我的最愛',ic:'heart',fl:-1,bg:'room-open.jpg',bgpos:'50% 54%',
+  cam:'全棟總覽',camd:'CAM-00 · 自動輪播',pos:'50% 50%',sc:1.05,fx:'saturate(1.08) contrast(1.04)',
+  dial:{t:'全棟恆溫',u:'°',v:23,min:16,max:30,st:'cool',sub:'平均目標溫度'},
+  mode:'auto',ct:20,curtain:true,_t:'meet',
+  dev:{n:'空氣清淨機',i:'待機',b:'淨化中',s:'PM2.5 · 12 μg/m³',ic:'air'},
+  light:'全棟照明'}];
+FLOORS.forEach(function(f,fi){f.rooms.forEach(function(r){
+  var t=TYPE[r.t];
+  ROOMS.push({id:r.id,tab:r.n,ic:t.ic,fl:fi,bg:t.bg,bgpos:t.bgpos,
+    cam:f.f+' · '+r.n,camd:r.c+' · 即時影像',pos:t.pos,sc:t.sc,fx:t.fx,
+    dial:{t:t.dial.t,u:'°',v:r.v,min:t.dial.min,max:t.dial.max,st:t.dial.st,sub:t.dial.sub},
+    mode:t.mode||'cool',ct:t.ct||0,curtain:t.curtain!==false,_t:r.t,
+    dev:{n:t.dev.n,i:t.dev.i,b:t.dev.b,s:t.dev.s,ic:t.dev.ic},light:t.light});
+})});
+ROOMS.forEach(function(r){
+  var d=mkDev(TYPE[r._t],r.ct);r.lamps=d.lamps;r.blinds=d.blinds;r.units=d.units;r.hv=d.hv;
+  r.curtain=r.blinds.length>0;
+});
+function idxOf(id){for(var i=0;i<ROOMS.length;i++){if(ROOMS[i].id===id)return i}return 0}
+var MODE={
+ auto:{n:'自動',t:'自動調節',c:'var(--m2)'},
+ cool:{n:'冷氣',t:'製冷中',c:'var(--m2)'},
+ heat:{n:'暖氣',t:'加熱中',c:'#ff9d4d'},
+ dry:{n:'送風',t:'送風中',c:'#9fd8ff'},
+ fan:{n:'風扇',t:'循環中',c:'#cfd6c6'}
+};
+var SCENES=[
+ {k:'meet',n:'會議模式',d:'簡報就緒',bri:86,mode:'cool',temp:22,ct:40},
+ {k:'idle',n:'閒置模式',d:'節能待命',bri:24,mode:'auto',temp:26,ct:0},
+ {k:'cine',n:'劇院模式',d:'投影觀看',bri:8,mode:'cool',temp:23,ct:100}
+];
+
+
+/* ---------------- state ---------------- */
+var S={room:4,fl:1,bri:72,lights:true,power:true,val:22,
+       bk:0,expanded:false,view:'home',mode:'cool',fan:3,ct:20,ctT:20,scene:'meet'};
+function isFan(){return S.mode==='dry'||S.mode==='fan'}
+function curDial(){
+  var d=ROOMS[S.room].dial;
+  return isFan()?{t:d.t,u:' 級',min:1,max:5,sub:'風量（1–5 級）'}:d;
+}
+var frac=function(){var d=curDial();return (S.val-d.min)/(d.max-d.min)};
+
+/* ---------------- toast ---------------- */
+var tTimer;
+function toast(msg,pending){
+  $('#ttext').textContent=msg;
+  $('#toast').classList.toggle('pend',!!pending);$('#toast').classList.add('show');
+  clearTimeout(tTimer);
+  tTimer=setTimeout(function(){$('#toast').classList.remove('show')},pending?9000:2400);
+}
+/* Double-check for actions that are hard to undo or that affect people in the room. */
+var dlgFn=null;
+function ask(o,fn){
+  $('#dlgt').textContent=o.t;$('#dlgd').textContent=o.d||'';
+  $('#dlgok').textContent=o.ok||'確認';var al=$('#dlgalt');al.hidden=!o.alt;al.textContent=o.alt||'';
+  $('#dlg').classList.toggle('danger',!!o.danger);
+  dlgFn=fn;$('#dlg').classList.add('on');
+  setTimeout(function(){$('#dlgno').focus()},60);       // safe choice gets the focus
+}
+function dlgClose(run){
+  var f=dlgFn;dlgFn=null;$('#dlg').classList.remove('on');
+  if(run&&f)f();
+}
+$('#dlgno').addEventListener('click',function(){dlgClose(false)});
+$('#dlgalt').addEventListener('click',function(){dlgClose(false);var b=curList()[S.bk];SM.audit('核身與進出','核身失敗：非預約者刷證，拒絕釋放',"卡號 ••"+(1000+SM.h32(b.n)%9000),ROOMS[S.room].tab,'R-04','系統','IoT 面板');SM.save();toast('卡片不是預約人 '+b.o+' 的，無法釋放')});
+$('#dlgok').addEventListener('click',function(){dlgClose(true)});
+$('#dlg').addEventListener('click',function(e){if(e.target===this)dlgClose(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&dlgFn)dlgClose(false)});
+function occupied(){return roomState(ROOMS[S.room].id).k==='live'}
+function whoNow(){
+  var l=BOOK[ROOMS[S.room].id]||[];
+  for(var i=0;i<l.length;i++){if(bstatus(l[i]).k==='live')return '「'+l[i].n+'」進行中（'+l[i].o+(l[i].p?'，'+l[i].p+' 人':'')+'）'}
+  return '';
+}
+/* Devices sit on different buses and answer at different speeds. The control updates at once,
+   the toast shows "syncing", and the confirmation appears only when the device reports back. */
+var PROTO={hvac:{n:'BACnet/IP',a:700,b:1500},light:{n:'DALI-2',a:250,b:650},blind:{n:'Modbus RTU',a:450,b:900}};
+var cmdSeq={};
+function cmd(kind,what,done,delay){
+  var p=PROTO[kind],my=(cmdSeq[kind]=(cmdSeq[kind]||0)+1);
+  toast(what+' · '+p.n+' 同步中…',true);
+  setTimeout(function(){
+    if(cmdSeq[kind]!==my)return;              // a newer command of this kind replaced it
+    toast(typeof done==='function'?done():done);
+  },delay!=null?delay:Math.round(p.a+Math.random()*(p.b-p.a)));
+}
+/* roll text */
+function roll(el,txt,delay){
+  setTimeout(function(){
+    el.style.transition='transform .4s cubic-bezier(.16,1,.3,1),opacity .3s';
+    el.style.transform='translateY(-70%)';el.style.opacity='0';
+    setTimeout(function(){
+      el.textContent=txt;el.style.transition='none';el.style.transform='translateY(70%)';
+      requestAnimationFrame(function(){
+        el.style.transition='transform .55s cubic-bezier(.16,1,.3,1),opacity .4s';
+        el.style.transform='none';el.style.opacity='1';
+      });
+    },260);
+  },delay||0);
+}
+
+/* ---------------- tabs ---------------- */
+var tabsEl=$('#tabs'),ind=$('#ind');
+function buildTabs(){
+  Array.prototype.slice.call(tabsEl.querySelectorAll('.tab,#addtab')).forEach(function(e){e.remove()});
+  var list=[0];
+  ROOMS.forEach(function(r,i){if(r.fl===S.fl)list.push(i)});
+  list.forEach(function(i){
+    var r=ROOMS[i],b=document.createElement('button');
+    b.className='tab'+(i===S.room?' on':'');b.dataset.i=i;
+    b.innerHTML='<svg viewBox="0 0 24 24">'+ICON[r.ic]+'</svg><span>'+r.tab+'</span>';
+    b.addEventListener('click',function(){go(i)});
+    tabsEl.appendChild(b);
+  });
+  var a=document.createElement('button');
+  a.id='addtab';a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>';
+  a.addEventListener('click',function(){toast('新增空間 · 需由管理員先完成裝置配對')});
+  tabsEl.appendChild(a);
+  moveInd();
+  var on=tabsEl.querySelector('.tab.on');
+  if(on&&tabsEl.scrollWidth>tabsEl.clientWidth)
+    tabsEl.scrollLeft=on.offsetLeft-(tabsEl.clientWidth-on.offsetWidth)/2;
+}
+function navOpen(v){document.body.classList.toggle('navopen',!!v)}
+$('#menubtn').addEventListener('click',function(){navOpen(true)});
+$('#scrim').addEventListener('click',function(){navOpen(false)});
+$('#navclose').addEventListener('click',function(){navOpen(false)});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')navOpen(false);if(e.key==='Tab')document.body.classList.add('kbd')});
+document.addEventListener('pointerdown',function(){document.body.classList.remove('kbd')},true);
+function buildNav(){
+  var h='';
+  FLOORS.forEach(function(f,fi){
+    h+='<div class="fl'+(fi===S.fl?' open':'')+'">'+
+       '<button class="flhd" data-f="'+fi+'"><span class="flno">'+f.f+'</span>'+
+       '<span class="flnm">'+f.n+'</span><span class="flct" data-c="'+fi+'">'+f.rooms.length+'</span>'+
+       '<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><div class="flrooms">';
+    f.rooms.forEach(function(r){
+      h+='<button class="rm" data-i="'+idxOf(r.id)+'"><i class="st"></i>'+
+         '<span>'+r.n+'</span><em></em></button>';
+    });
+    h+='</div></div>';
+  });
+  $('#floors').innerHTML=h;
+  $('#floors').querySelectorAll('.flhd').forEach(function(b){
+    b.addEventListener('click',function(){
+      var el=b.parentNode;
+      if(el.classList.contains('open')){el.classList.remove('open');return}
+      $('#floors').querySelectorAll('.fl').forEach(function(x){x.classList.remove('open')});
+      el.classList.add('open');
+    });
+  });
+  $('#floors').querySelectorAll('.rm').forEach(function(b){
+    b.addEventListener('click',function(){
+      var i=+b.dataset.i,was=S.view;
+      if(was!=='home')setView('home',true);       // picking a space from the floor menu lands on its overview
+      if(i===S.room){navOpen(false);if(was!=='home')enterAnim();return}
+      go(i);
+    });
+  });
+}
+function roomState(id){
+  var l=BOOK[id]||[];
+  for(var j=0;j<l.length;j++){
+    var st=bstatus(l[j]);
+    if(st.k==='live')return{k:'live',t:'使用中'};
+    if(st.k==='soon')return{k:'soon',t:st.r+' 分後'};
+  }
+  return{k:'idle',t:'空閒'};
+}
+function paintNav(){
+  var live=0;
+  ROOMS.forEach(function(r,i){
+    if(r.fl<0)return;
+    var st=roomState(r.id);
+    if(st.k==='live')live++;
+    var b=$('#floors').querySelector('.rm[data-i="'+i+'"]');
+    if(!b)return;
+    b.classList.toggle('on',i===S.room);
+    b.querySelector('.st').className='st'+(st.k==='idle'?'':' '+st.k);
+    b.querySelector('em').textContent=st.t;
+  });
+  FLOORS.forEach(function(f,fi){
+    var c=0;
+    f.rooms.forEach(function(r){if(roomState(r.id).k==='live')c++});
+    var e=$('#floors').querySelector('.flct[data-c="'+fi+'"]');
+    if(e){e.textContent=c?(c+' / '+f.rooms.length):f.rooms.length;e.classList.toggle('live',c>0)}
+  });
+  $('#navsum').innerHTML='<i></i>'+(ROOMS.length-1)+' 個空間 · '+live+' 間使用中';
+}
+function moveInd(){
+  var t=tabsEl.querySelector('.tab.on');if(!t)return;
+  ind.style.left=t.offsetLeft+'px';ind.style.width=t.offsetWidth+'px';
+}
+window.addEventListener('resize',moveInd);
+
+/* ---------------- ring ---------------- */
+var R=104,C=2*Math.PI*R,SW=.75;
+['#track','#arc','#arcGlow'].forEach(function(s){
+  var e=$(s);e.style.transform='rotate(135deg)';e.style.transformOrigin='130px 130px';
+  e.setAttribute('stroke-dasharray',C);
+});
+$('#track').setAttribute('stroke-dashoffset',C*(1-SW));
+var ticksG=$('#ticks'),tickEls=[];
+for(var i=0;i<31;i++){
+  var a=(-135+i*9)*Math.PI/180,lng=i%5===0;
+  var r1=lng?74:81,r2=88;
+  var ln=document.createElementNS('http://www.w3.org/2000/svg','line');
+  ln.setAttribute('x1',130+r1*Math.sin(a));ln.setAttribute('y1',130-r1*Math.cos(a));
+  ln.setAttribute('x2',130+r2*Math.sin(a));ln.setAttribute('y2',130-r2*Math.cos(a));
+  ln.setAttribute('stroke-width',lng?2.2:1.4);ln.setAttribute('stroke-linecap','round');
+  ln.setAttribute('class','tk');
+  ticksG.appendChild(ln);tickEls.push(ln);
+}
+function paintRing(){
+  var f=clamp(frac(),0,1);
+  var gr=isFan()?'url(#arcf)':'url(#arcg)';      // temperature reads cool→warm; fan level keeps the brand tint
+  $('#arc').setAttribute('stroke',gr);$('#arcGlow').setAttribute('stroke',gr);
+  $('#arc').setAttribute('stroke-dashoffset',C-f*SW*C);
+  $('#arcGlow').setAttribute('stroke-dashoffset',C-f*SW*C);
+  var a=(-135+f*270)*Math.PI/180;
+  $('#knob').setAttribute('cx',130+R*Math.sin(a));
+  $('#knob').setAttribute('cy',130-R*Math.cos(a));
+  tickEls.forEach(function(e,i){
+    e.setAttribute('class',(i/30)<=f+.001?'tk on':'tk');
+  });
+  var d=curDial();
+  $('#bigval').textContent=Math.round(S.val)+d.u;
+  var hb=$('#hvbig');if(hb)hb.firstChild.nodeValue=Math.round(S.val)+d.u.trim();
+  $('#dialtitle').textContent=d.t+' · '+MODE[S.mode].n;
+}
+var animId;
+function animTo(target,ms){
+  cancelAnimationFrame(animId);
+  var from=S.val,t0=performance.now(),dur=ms||700;
+  (function step(now){
+    var p=clamp((now-t0)/dur,0,1),e=1-Math.pow(1-p,3);
+    S.val=from+(target-from)*e;paintRing();
+    if(p<1)animId=requestAnimationFrame(step);else{S.val=target;paintRing();}
+  })(t0);
+}
+/* drag */
+var rw=$('#ringwrap');
+rw.addEventListener('pointerdown',function(e){
+  if(!S.power)return;
+  rw.setPointerCapture(e.pointerId);rw.classList.add('drag');
+  cancelAnimationFrame(animId);setFromPointer(e);
+});
+rw.addEventListener('pointermove',function(e){
+  if(rw.hasPointerCapture&&rw.hasPointerCapture(e.pointerId))setFromPointer(e);
+});
+rw.addEventListener('pointerup',function(e){
+  if(!rw.classList.contains('drag'))return;
+  rw.classList.remove('drag');
+  var d=curDial();S.val=Math.round(S.val);storeVal();paintRing();
+  ackDial();
+});
+function setFromPointer(e){
+  var b=rw.getBoundingClientRect();
+  var dx=e.clientX-(b.left+b.width/2),dy=e.clientY-(b.top+b.height/2);
+  var a=Math.atan2(dx,-dy)*180/Math.PI;
+  a=clamp(a,-135,135);
+  var d=curDial();
+  S.val=d.min+((a+135)/270)*(d.max-d.min);
+  paintRing();
+}
+function ackDial(){
+  cmd('hvac',isFan()?'風量設定':'溫度設定',function(){
+    var d=curDial();return (isFan()?'風量已設定為 ':d.t+' 已設定為 ')+Math.round(S.val)+d.u});
+}
+var stepT;
+function storeVal(){
+  if(isFan())S.fan=Math.round(S.val); else ROOMS[S.room].dial.v=Math.round(S.val);
+}
+function powerSet(){
+  S.power=!S.power;
+  $('#pwr').classList.toggle('on',S.power);
+  $('#dialc').classList.toggle('off',!S.power);
+  setStat();if(S.view==='hvac')paintHv();
+  cmd('hvac',ROOMS[S.room].dial.t+(S.power?' 啟動':' 關閉'),function(){return ROOMS[S.room].dial.t+(S.power?' 已啟動':' 已關閉')});
+}
+function powerToggle(){
+  if(S.power&&occupied())ask({t:'確定要關閉空調？',d:rname()+' '+whoNow()+'。關閉後室內機會全部停止。',ok:'關閉空調'},powerSet);
+  else powerSet();
+}
+$('#pwr').addEventListener('click',powerToggle);
+function setStat(){
+  var m=S.power?MODE[S.mode]:{t:'已關閉',c:'#a09c94'};
+  $('#stattext').textContent=m.t;
+  $('#statdot').style.background=m.c;
+}
+function setMode(m,silent){
+  if(m===S.mode)return;
+  storeVal();
+  S.mode=m;
+  document.querySelectorAll('.md').forEach(function(x){x.classList.toggle('on',x.dataset.m===m)});
+  $('#dialsub').textContent=curDial().sub;
+  animTo(isFan()?S.fan:ROOMS[S.room].dial.v,700);
+  setStat();
+  if(!silent)cmd('hvac','切換'+MODE[m].n+'模式',function(){return ROOMS[S.room].dial.t+' 已切換為'+MODE[S.mode].n+(isFan()?('，風量 '+S.fan+' 級'):('，目標 '+ROOMS[S.room].dial.v+'°'))});
+}
+document.querySelectorAll('.md').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(!S.power){toast('空調已關閉，請先啟動');return}
+    setMode(b.dataset.m);
+  });
+});
+function stepBy(n){
+  if(!S.power){toast('空調已關閉，請先啟動');return}
+  var d=curDial();
+  S.val=clamp(Math.round(S.val)+n,d.min,d.max);storeVal();paintRing();
+  clearTimeout(stepT);stepT=setTimeout(ackDial,500);   // send once the taps settle
+}
+$('#sup').addEventListener('click',function(e){e.stopPropagation();stepBy(1)});
+$('#sdown').addEventListener('click',function(e){e.stopPropagation();stepBy(-1)});
+['pointerdown','pointerup','pointermove'].forEach(function(ev){
+  $('#steps').addEventListener(ev,function(e){e.stopPropagation()});
+});
+$('#gear').addEventListener('click',function(){toast('空調排程 · 平日 08:00–19:00 自動啟動')});
+
+/* ---------------- brightness + room dim ---------------- */
+function isLight(){return document.body.classList.contains('light')}
+function applyTheme(t,quiet){
+  document.body.classList.toggle('light',t==='light');
+  document.querySelectorAll('.th').forEach(function(x){x.classList.toggle('on',x.dataset.t===t)});
+  paintRoom();
+  try{localStorage.setItem('spaceme-theme',t)}catch(e){}
+  if(!quiet)toast(t==='light'?'已切換為淺色模式':'已切換為深色模式');
+}
+function paintRoom(){
+  var on=S.lights,b=S.bri,lt=isLight();
+  var k=lt?0.30:0.50,off=lt?0.38:0.58;
+  var ct=(ROOMS[S.room].curtain?S.ct:0)/100;
+  var base=on?((100-b)/100*k):off;
+  $('#dim').style.opacity=Math.min(.84,base+ct*0.22).toFixed(3);
+  $('#sun').style.opacity=((on?((lt?0.35:0.2)+b/100*0.8):0.08)*(1-ct*0.85)).toFixed(3);
+  $('#brifill').style.width=Math.max(18,b)+'%';
+  $('#brival').textContent=b+'%';
+  $('#brival').style.color=b>30?'var(--ong)':'';
+  $('#brisun').style.color=b>24?'var(--ong)':'';
+  $('#bri').classList.toggle('dis',!on);
+  $('#lsub').textContent=on?('開啟 · '+b+'%'):'關閉';
+  $('#lstat').textContent=on?'開啟':'關閉';
+  $('#lights').classList.toggle('on',on);
+  $('#ltg').classList.toggle('on',on);
+}
+function lampsSync(){            // derive the master state from the individual lamps
+  var on=ROOMS[S.room].lamps.filter(function(l){return l.on});
+  S.lights=on.length>0;
+  if(on.length){var t=0;on.forEach(function(l){t+=l.b});S.bri=Math.round(t/on.length)}
+}
+function lampsAll(on,b){
+  ROOMS[S.room].lamps.forEach(function(l){if(on!=null)l.on=on;if(b!=null&&l.on)l.b=b});
+}
+var briEl=$('#bri');
+function briFromPointer(e){
+  var b=briEl.getBoundingClientRect();
+  S.bri=clamp(Math.round((e.clientX-b.left)/b.width*100),1,100);lampsAll(null,S.bri);paintRoom();
+}
+briEl.addEventListener('pointerdown',function(e){
+  if(!S.lights)return;
+  briEl.setPointerCapture(e.pointerId);$('#brisun').classList.add('turn');briFromPointer(e);
+});
+briEl.addEventListener('pointermove',function(e){
+  if(briEl.hasPointerCapture&&briEl.hasPointerCapture(e.pointerId))briFromPointer(e);
+});
+briEl.addEventListener('pointerup',function(){
+  $('#brisun').classList.remove('turn');
+  cmd('light','亮度調整',function(){return ROOMS[S.room].light+' 亮度已設定為 '+S.bri+'%'});
+});
+function lightsSet(){
+  S.lights=!S.lights;lampsAll(S.lights);if(S.lights)lampsSync();paintRoom();
+  cmd('light',ROOMS[S.room].light+(S.lights?' 開啟':' 關閉'),function(){return ROOMS[S.room].light+(S.lights?' 已開啟':' 已關閉')});
+}
+$('#ltg').addEventListener('click',function(){
+  if(S.lights&&occupied())ask({t:'確定要關閉全部燈光？',d:rname()+' '+whoNow()+'。'+ROOMS[S.room].lamps.length+' 盞燈會同時熄滅。',ok:'全部關閉'},lightsSet);
+  else lightsSet();
+});
+
+/* ---------------- scene ---------------- */
+function buildScenes(){
+  var h='';
+  SCENES.forEach(function(sc){
+    h+='<button class="sc'+(sc.k===S.scene?' on':'')+'" data-k="'+sc.k+'">'+
+       '<b>'+sc.n+'</b><small>'+sc.d+'</small></button>';
+  });
+  $('#scenes').innerHTML=h;
+  $('#scenes').querySelectorAll('.sc').forEach(function(b){
+    b.addEventListener('click',function(e){
+      var k=b.dataset.k,sc=null;SCENES.forEach(function(x){if(x.k===k)sc=x});
+      var ev={clientX:e.clientX,clientY:e.clientY};
+      if(occupied()&&k!==S.scene)ask({t:'切換為'+sc.n+'？',
+        d:rname()+' '+whoNow()+'。將同時調整燈光至 '+sc.bri+'%、空調 '+MODE[sc.mode].n+' '+sc.temp+'°'+(ROOMS[S.room].curtain?'、窗簾 '+(sc.ct>=100?'全關':sc.ct<=0?'全開':sc.ct+'%'):'')+'。',
+        ok:'套用情境'},function(){applyScene(k,ev)});
+      else applyScene(k,e);
+    });
+  });
+}
+function applyScene(k,e){
+  var sc=null;
+  SCENES.forEach(function(x){if(x.k===k)sc=x});
+  if(!sc)return;
+  S.scene=k;
+  $('#scenes').querySelectorAll('.sc').forEach(function(x){x.classList.toggle('on',x.dataset.k===k)});
+  if(e){
+    var el=$('#scene'),bx=el.getBoundingClientRect();
+    var rip=document.createElement('span');rip.className='ripple';
+    var sz=Math.max(bx.width,bx.height)*2.2;
+    rip.style.width=rip.style.height=sz+'px';
+    rip.style.left=(e.clientX-bx.left)+'px';rip.style.top=(e.clientY-bx.top)+'px';
+    el.appendChild(rip);setTimeout(function(){rip.remove()},900);
+  }
+  $('#sorb').classList.add('spin');setTimeout(function(){$('#sorb').classList.remove('spin')},2400);
+
+  S.lights=true;lampsAll(true,sc.bri);
+  var from=S.bri,t0=performance.now();
+  (function st(n){var p=clamp((n-t0)/900,0,1),e2=1-Math.pow(1-p,3);
+    S.bri=Math.round(from+(sc.bri-from)*e2);paintRoom();if(p<1)requestAnimationFrame(st);})(t0);
+
+  if(!S.power){S.power=true;$('#pwr').classList.add('on');$('#dialc').classList.remove('off')}
+  ROOMS[S.room].dial.v=sc.temp;
+  if(S.mode!==sc.mode){setMode(sc.mode,true)}else{animTo(sc.temp,900)}
+  setStat();
+
+  if(ROOMS[S.room].curtain)curtainTo(sc.ct,true);
+
+  var hasCt=ROOMS[S.room].curtain;
+  var doneMsg=sc.n+' 已套用 · 燈光 '+sc.bri+'%、'+MODE[sc.mode].n+' '+sc.temp+'°'+
+        (hasCt?('、窗簾 '+(sc.ct>=100?'全關':sc.ct<=0?'全開':sc.ct+'%')):'');
+  cmdSeq.hvac=(cmdSeq.hvac||0)+1;cmdSeq.light=(cmdSeq.light||0)+1;   // scene supersedes single acks
+  toast(sc.n+' 套用中 · '+(hasCt?3:2)+' 台裝置同步中…',true);
+  if(blMoving()){ctDone=doneMsg}
+  else{var sq=(cmdSeq.scene=(cmdSeq.scene||0)+1);
+    setTimeout(function(){if(cmdSeq.scene===sq)toast(doneMsg)},1500)}
+}
+
+/* ---------------- blinds (several per room; the overview card drives all of them) ---------------- */
+var ctTimer=null,ctDone=null;
+function bl(){return ROOMS[S.room].blinds}
+function blAvg(k){var b=bl();if(!b.length)return 0;var t=0;b.forEach(function(x){t+=x[k]});return Math.round(t/b.length)}
+function blMoving(){return bl().some(function(x){return x.ct!==x.t})}
+function blTick(){
+  var room=S.room;
+  clearInterval(ctTimer);
+  ctTimer=setInterval(function(){
+    if(room!==S.room){clearInterval(ctTimer);ctTimer=null;return}
+    bl().forEach(function(x){var d=x.t-x.ct;if(d)x.ct+=Math.abs(d)<=2?d:(d>0?2:-2)});
+    S.ct=blAvg('ct');S.ctT=blAvg('t');
+    if(!blMoving()){clearInterval(ctTimer);ctTimer=null;
+      if(ctDone){var m=ctDone;ctDone=null;setTimeout(function(){toast(typeof m==='function'?m():m)},350)}}
+    paintCurtain();paintRoom();if(S.view==='blind')paintBl();
+  },55);
+}
+function curtainTo(target,silent,idx){
+  var r=ROOMS[S.room];
+  if(!r.curtain){if(!silent)toast(r.tab+' 未配置電動窗簾');return}
+  target=clamp(Math.round(target),0,100);
+  bl().forEach(function(x,i){if(idx==null||idx===i)x.t=target});
+  S.ctT=blAvg('t');
+  if(!blMoving()){paintCurtain();return}
+  blTick();
+  if(!silent){
+    var nm=idx==null?'窗簾':bl()[idx].n;
+    ctDone=nm+'已'+(target>=100?'全關':target<=0?'全開':('移動至 '+target+'%'));
+    toast(nm+(target>=100?'關閉':target<=0?'開啟':'移動')+'中 · '+PROTO.blind.n+' 同步中…',true);
+  }
+}
+function curtainStop(idx){
+  var any=false;
+  bl().forEach(function(x,i){if((idx==null||idx===i)&&x.ct!==x.t){x.t=x.ct;any=true}});
+  S.ct=blAvg('ct');S.ctT=blAvg('t');
+  if(any){ctDone=null;paintCurtain();if(S.view==='blind')paintBl();
+    cmd('blind',(idx==null?'窗簾':bl()[idx].n)+'停止',function(){return (idx==null?'窗簾':bl()[idx].n)+'已停止於 '+(idx==null?S.ct:bl()[idx].ct)+'%'})}
+  else toast('窗簾目前靜止');
+}
+function paintCurtain(){
+  var r=ROOMS[S.room],has=!!r.curtain,mv=has&&blMoving(),n=r.blinds.length;
+  $('#blind').classList.toggle('dis',!has);
+  $('#ctshade').style.height=(has?S.ct:0)+'%';
+  $('#ctico').classList.toggle('run',mv);
+  $('#cthint').style.opacity=(!has||S.ct>70)?0:'';
+  $('#ctname').textContent='電動窗簾'+(n>1?' · '+n+' 組':'');
+  $('#ctstat').textContent=!has?'未配置':(S.ct<=0?'全開':S.ct>=100?'全關':S.ct+'%');
+  $('#ctnatx').textContent=r.tab+' 未配置電動窗簾';
+  $('#ctsub').textContent=!has?'無對外窗 · 不適用':mv?('移動中 · 目標 '+S.ctT+'%'):
+    (S.ct<=0?'完全收合':S.ct>=100?'完全放下':((n>1?'平均遮蔽 ':'遮蔽 ')+S.ct+'%'));
+  document.querySelectorAll('#ctbtns .ctb').forEach(function(b){
+    var k=b.dataset.ct;
+    b.classList.toggle('act',has&&!mv&&((k==='0'&&S.ct<=0)||(k==='100'&&S.ct>=100)));
+  });
+}
+$('#ctna').addEventListener('click',function(){toast(ROOMS[S.room].tab+' 未配置電動窗簾，無法操作')});
+var ctw=$('#ctwin');
+function ctFromPointer(e){
+  var b=ctw.getBoundingClientRect();
+  var v=clamp(Math.round((e.clientY-b.top)/b.height*100),0,100);
+  bl().forEach(function(x){x.ct=v;x.t=v});
+  S.ct=v;S.ctT=v;paintCurtain();paintRoom();
+}
+ctw.addEventListener('pointerdown',function(e){
+  if(!ROOMS[S.room].curtain)return;
+  clearInterval(ctTimer);ctTimer=null;ctDone=null;
+  ctw.setPointerCapture(e.pointerId);ctw.classList.add('drag');ctFromPointer(e);
+});
+ctw.addEventListener('pointermove',function(e){
+  if(ctw.hasPointerCapture&&ctw.hasPointerCapture(e.pointerId))ctFromPointer(e);
+});
+ctw.addEventListener('pointerup',function(){
+  if(!ctw.classList.contains('drag'))return;
+  ctw.classList.remove('drag');
+  cmd('blind','窗簾定位',function(){return '窗簾已'+(S.ct<=0?'全開':S.ct>=100?'全關':('設定為遮蔽 '+S.ct+'%'))});
+});
+document.querySelectorAll('#ctbtns .ctb').forEach(function(b){
+  b.addEventListener('click',function(){
+    if(b.dataset.ct==='stop')curtainStop(); else curtainTo(+b.dataset.ct);
+  });
+});
+
+/* ---------------- camera ---------------- */
+var camImg=$('#camimg');
+var bgA=$('#rimgA'),bgB=$('#rimgB'),bgTop=bgA;
+var bgSeq=0;
+function setBg(src,pos){
+  var my=++bgSeq;
+  if(bgTop.getAttribute('src')===src){bgTop.style.objectPosition=pos;return}
+  var other=(bgTop===bgA)?bgB:bgA;
+  other.style.objectPosition=pos;
+  var done=false;
+  var swap=function(){if(done||my!==bgSeq)return;done=true;
+    other.onload=other.onerror=null;
+    other.classList.add('on');bgTop.classList.remove('on');bgTop=other};
+  if(other.getAttribute('src')===src){swap();return}
+  other.onload=swap;other.onerror=swap;
+  other.setAttribute('src',src);
+  if(other.complete&&other.naturalWidth)swap();
+  setTimeout(swap,1500);
+}
+function paintCam(instant){
+  var r=ROOMS[S.room];
+  if(camImg.getAttribute('src')!==r.bg)camImg.setAttribute('src',r.bg);
+  camImg.style.objectPosition=r.pos;
+  camImg.style.filter=r.fx;
+  camImg.style.transition='none';
+  camImg.style.transform='scale('+r.sc+')';
+  $('#camroom').textContent=r.cam;$('#camdesc').textContent=r.camd;
+  requestAnimationFrame(function(){
+    camImg.style.transition='transform 16s linear';
+    camImg.style.transform='scale('+(r.sc*1.1).toFixed(3)+')';
+  });
+}
+$('#cam').addEventListener('click',function(){
+  if(mobile())return;
+  S.expanded=!S.expanded;
+  $('#cam').classList.toggle('big',S.expanded);
+  $('#camhint').textContent=S.expanded?'點擊縮小':'點擊放大';
+});
+var t0rec=new Date(2026,0,1,9,41,7);
+setInterval(function(){
+  t0rec=new Date(t0rec.getTime()+1000);
+  var p=function(n){return String(n).padStart(2,'0')};
+  $('#rectime').textContent=p(t0rec.getHours())+':'+p(t0rec.getMinutes())+':'+p(t0rec.getSeconds());
+},1000);
+
+/* ---------------- booking ---------------- */
+var BOOK={
+ fav:[
+  {s:'09:00',e:'11:00',n:'董事會',o:'周文彬',d:'董事長室',p:9,l:'18F 董事會議室'},
+  {s:'09:00',e:'10:30',n:'Q4 營運檢討會議',o:'陳怡君',d:'營運處',p:12,l:'12F 大會議室'},
+  {s:'09:30',e:'12:00',n:'新人職前訓練',o:'黃雅婷',d:'人資部',p:24,l:'B1 訓練教室'},
+  {s:'09:40',e:'10:40',n:'Sprint 規劃',o:'蔡宇辰',d:'工程部',p:7,l:'9F 專案會議室'},
+  {s:'10:45',e:'11:30',n:'供應商季度對談',o:'林柏宏',d:'採購部',p:6,l:'12F 大會議室'}
+ ],
+ '18-board':[
+  {s:'09:00',e:'11:00',n:'董事會',o:'周文彬',d:'董事長室',p:9},
+  {s:'14:00',e:'15:30',n:'投資案審議',o:'周文彬',d:'董事長室',p:7}
+ ],
+ '18-lounge':[
+  {s:'10:30',e:'11:00',n:'客戶來訪接待',o:'高敏慧',d:'公關室',p:4},
+  {s:'15:00',e:'16:00',n:'媒體採訪',o:'高敏慧',d:'公關室',p:6}
+ ],
+ '18-pod':[
+  {s:'11:00',e:'11:20',n:'機密通話',o:'周文彬',d:'董事長室',p:1},
+  {s:'16:00',e:'16:30',n:'海外董事連線',o:'周文彬',d:'董事長室',p:1}
+ ],
+ '12-board':[
+  {s:'09:00',e:'10:30',n:'Q4 營運檢討會議',o:'陳怡君',d:'營運處',p:12},
+  {s:'10:45',e:'11:30',n:'供應商季度對談',o:'林柏宏',d:'採購部',p:6},
+  {s:'13:30',e:'15:00',n:'產品藍圖共識會',o:'吳孟潔',d:'產品部',p:9},
+  {s:'16:00',e:'17:00',n:'新人入職說明會',o:'黃雅婷',d:'人資部',p:18}
+ ],
+ '12-open':[
+  {s:'09:30',e:'10:00',n:'工程站立會議',o:'張哲維',d:'工程部',p:8},
+  {s:'11:00',e:'12:00',n:'設計走查',o:'蘇宜蓁',d:'設計部',p:5},
+  {s:'14:00',e:'16:00',n:'專案協作時段',o:'鄭凱文',d:'專案辦公室',p:11}
+ ],
+ '12-read':[
+  {s:'09:15',e:'10:15',n:'專案資料研讀',o:'王思涵',d:'法務部',p:1},
+  {s:'11:00',e:'12:00',n:'線上課程',o:'陳柏翰',d:'財務部',p:1},
+  {s:'14:00',e:'15:30',n:'合約書面審查',o:'王思涵',d:'法務部',p:1}
+ ],
+ '12-pod':[
+  {s:'09:35',e:'09:50',n:'客戶電話',o:'許雅文',d:'業務部',p:1},
+  {s:'10:00',e:'10:30',n:'遠端面試',o:'周品妍',d:'人資部',p:2},
+  {s:'11:15',e:'11:45',n:'海外視訊會議',o:'郭承遠',d:'業務部',p:1}
+ ],
+ '9-board':[
+  {s:'09:40',e:'10:40',n:'Sprint 規劃',o:'蔡宇辰',d:'工程部',p:7},
+  {s:'11:00',e:'12:00',n:'架構評審',o:'蔡宇辰',d:'工程部',p:5},
+  {s:'15:00',e:'16:00',n:'跨部門同步',o:'鄭凱文',d:'專案辦公室',p:8}
+ ],
+ '9-open':[
+  {s:'10:00',e:'10:15',n:'每日同步',o:'工程部',d:'全員',p:14},
+  {s:'13:30',e:'15:00',n:'結對開發時段',o:'張哲維',d:'工程部',p:9}
+ ],
+ '9-read':[
+  {s:'11:00',e:'13:00',n:'技術論文研讀',o:'何承叡',d:'研發部',p:1},
+  {s:'15:00',e:'16:30',n:'專利文件撰寫',o:'何承叡',d:'研發部',p:1}
+ ],
+ 'b1-train':[
+  {s:'09:30',e:'12:00',n:'新人職前訓練',o:'黃雅婷',d:'人資部',p:24},
+  {s:'14:00',e:'17:00',n:'資安教育訓練',o:'吳啟銘',d:'資訊部',p:22}
+ ],
+ 'b1-rest':[
+  {s:'12:00',e:'13:30',n:'午休時段',o:'行政部',d:'全體開放',p:0},
+  {s:'16:30',e:'17:00',n:'下午茶',o:'行政部',d:'全體開放',p:0}
+ ]
+};
+function pm(t){var a=t.split(':');return (+a[0])*60+(+a[1])}
+function fm(m){m=((m%1440)+1440)%1440;
+  return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')}
+function nowMin(){return t0rec.getHours()*60+t0rec.getMinutes()}
+function curList(){return BOOK[ROOMS[S.room].id]||BOOK.fav}
+function bstatus(b){
+  var n=nowMin(),st=pm(b.s),en=pm(b.e);
+  if(n>=st&&n<en)return{k:'live',l:'使用中',c:'var(--m2)',r:en-n,p:(n-st)/Math.max(1,en-st)};
+  if(n<st){var d=st-n;return{k:d<=30?'soon':'idle',l:d<=30?'即將開始':'尚未開始',
+    c:d<=30?'#ffb02e':'#a09c94',r:d,p:0}}
+  return{k:'done',l:'已結束',c:'#a09c94',r:0,p:1};
+}
+function autoIdx(){
+  var l=curList();
+  for(var i=0;i<l.length;i++){if(bstatus(l[i]).k!=='done')return i}
+  return l.length-1;
+}
+var tileEl=$('#btile');
+function paintTile(st,b,wipe){
+  var bg,big,sm,u,col,ub,small=false;
+  if(st.k==='live'){
+    bg='var(--grad)';col='var(--ong)';ub='rgba(255,255,255,.52)';
+    big=st.r;sm='分鐘後結束';u='進行中';
+  }else if(st.k==='soon'){
+    bg='linear-gradient(135deg,#ffe58a 0%,#ffb13d 50%,#f47b2a 100%)';
+    col='#3a1c04';ub='rgba(255,255,255,.52)';
+    big=st.r;sm='分鐘後開始';u='即將開始';
+  }else if(st.k==='idle'){
+    bg='linear-gradient(135deg,var(--w16),var(--w08))';col='';ub='var(--w14)';
+    big=b.s;sm='開始';u='目前空閒';small=true;
+  }else{
+    bg='linear-gradient(135deg,var(--w12),var(--w08))';col='';ub='var(--w14)';
+    big='—';sm='本場已結束';u='可預約';
+  }
+  var html='<b'+(small?' class="sm"':'')+'>'+big+'</b><small>'+sm+'</small>'+
+           '<u style="background:'+ub+'">'+u+'</u>';
+  var last=tileEl.lastElementChild;
+  if(wipe||!last){
+    var lay=document.createElement('div');
+    lay.className='btl';lay.style.background=bg;lay.style.color=col;lay.innerHTML=html;
+    if(wipe&&last){
+      lay.style.clipPath='inset(0 0 0 100%)';tileEl.appendChild(lay);
+      requestAnimationFrame(function(){lay.style.clipPath='inset(0 0 0 0)'});
+      setTimeout(function(){while(tileEl.children.length>1)tileEl.removeChild(tileEl.firstChild)},760);
+    }else{tileEl.innerHTML='';tileEl.appendChild(lay)}
+  }else{
+    last.style.background=bg;last.style.color=col;last.innerHTML=html;
+  }
+}
+function paintClock(){
+  var p2=function(n){return String(n).padStart(2,'0')};
+  $('#bh').textContent=p2(t0rec.getHours());$('#bm').textContent=p2(t0rec.getMinutes());
+  $('#bcolon').classList.toggle('off',t0rec.getSeconds()%2===1);   // colon ticks with the seconds
+}
+function paintBook(mode){
+  var l=curList(),b=l[S.bk]||l[0],st=bstatus(b);
+  $('#bstat').textContent=st.l;
+  $('#bdot').style.background=st.c;
+  $('#bdot').style.animation=st.k==='live'?'pulse 1.6s infinite':'none';
+  $('#btime').textContent=b.s+' – '+b.e+(b.l?(' · '+b.l):'')+'　'+(S.bk+1)+'/'+l.length;
+  $('#bav').textContent=b.o.slice(0,1);
+  $('#bsub').textContent=b.o+' · '+b.d+(b.p?(' · '+b.p+' 人出席'):'');
+  $('#bfill').style.width=(st.p*100).toFixed(1)+'%';
+  paintTile(st,b,mode==='wipe');
+  if(mode==='wipe')roll($('#btitle'),b.n);
+  else if(mode==='init')$('#btitle').textContent=b.n;
+}
+$('#bprev').addEventListener('click',function(){
+  if(S.bk<=0){toast('已是今日第一場預約');return}
+  S.bk--;paintBook('wipe');
+});
+$('#bnext').addEventListener('click',function(){
+  var l=curList();
+  if(S.bk>=l.length-1){toast('今日已無更晚的預約');return}
+  S.bk++;paintBook('wipe');
+});
+$('#bext').addEventListener('click',function(){
+  var l=curList(),b=l[S.bk],st=bstatus(b);
+  if(st.k!=='live'){toast('此時段沒有進行中的會議，無法延長');return}
+  var nx=l[S.bk+1],R=SM.d.rules,ext=R.ext,mx=SM.maxH('room');
+  if(nowMin()<pm(b.e)-R.extWin){toast('結束前 '+R.extWin+' 分鐘內才能延長（'+fm(pm(b.e)-R.extWin)+' 起）');return}
+  if(pm(b.e)+ext-pm(b.s)>mx){toast('已達單次上限 '+(mx/60)+' 小時，無法再延長');return}
+  if(nx&&pm(b.e)+ext>pm(nx.s)){
+    toast('延長失敗 · '+nx.s+' 已被「'+nx.n+'」預約');return;
+  }
+  b.e=fm(pm(b.e)+ext);paintBook();SM.audit('預約異動','會議室平板延長 '+ext+' 分至 '+b.e+'（未驗證身分，來源：面板）',b.o,ROOMS[S.room].tab,'R-08','現場使用者','IoT 面板');SM.save();
+  toast('已延長 '+ext+' 分鐘，結束時間 '+b.e);
+});
+$('#brel').addEventListener('click',function(){
+  var l=curList(),b=l[S.bk],st=bstatus(b);
+  if(st.k!=='live'){toast('此時段本來就沒有人使用');return}
+  ask({t:'請預約人刷證確認',d:'釋放會立即結束「'+b.n+'」（'+b.s+'–'+b.e+'）並依規則關閉照明與空調。為避免他人誤按，需由預約人 '+b.o+' 在面板下方讀卡區刷證。',ok:'模擬：預約人刷證',danger:true,alt:'模擬：其他人刷證'},function(){
+    b.e=fm(nowMin());SM.audit('核身與進出','預約人刷證後於會議室平板釋放空間',b.o,ROOMS[S.room].tab,'R-04',b.o,'IoT 面板');SM.save();
+    var nx=l[S.bk+1];
+    S.bk=autoIdx();paintBook('wipe');
+    toast(ROOMS[S.room].tab+' 已釋放'+(nx?(' · 下一場 '+nx.s+' '+nx.n):' · 今日已無預約'));
+  });
+});
+setInterval(function(){
+  var l=curList();
+  if(bstatus(l[S.bk]).k==='done'&&S.bk<l.length-1){S.bk++;paintBook('wipe')}
+  else paintBook();
+  paintClock();
+  paintNav();
+  if(S.view==='cal'&&CAL.min!==nowMin())paintCal();
+  if(S.view==='energy'&&CAL.min!==nowMin()){CAL.min=nowMin();paintEn()}
+},1000);
+
+/* ---------------- room switching ---------------- */
+function go(i){
+  if(i===S.room)return;
+  S.room=i;
+  storeVal();ROOMS[S.room].mode=S.mode;
+  navOpen(false);ctDone=null;
+  var r=ROOMS[i];
+  if(r.fl>=0&&r.fl!==S.fl){
+    S.fl=r.fl;
+    $('#floors').querySelectorAll('.fl').forEach(function(x,k){x.classList.toggle('open',k===S.fl)});
+  }
+  buildTabs();paintNav();
+  setBg(r.bg,r.bgpos);
+  $('#curtain').classList.add('down');
+  setTimeout(function(){paintCam();$('#curtain').classList.remove('down')},440);
+  roll($('#lname'),r.light,220);
+  document.querySelectorAll('#win .c').forEach(function(c,k){
+    c.classList.remove('dip');void c.offsetWidth;
+    setTimeout(function(){c.classList.add('dip')},k*45);
+  });
+  clearInterval(ctTimer);ctTimer=null;
+  S.ct=blAvg('ct');S.ctT=blAvg('t');paintCurtain();if(blMoving())blTick();
+  lampsSync();
+  S.mode=r.mode;
+  document.querySelectorAll('.md').forEach(function(x){x.classList.toggle('on',x.dataset.m===S.mode)});
+  S.bk=autoIdx();setTimeout(function(){paintBook('wipe')},60);
+  setStat();
+  animTo(isFan()?S.fan:r.dial.v,800);
+  $('#dialsub').textContent=curDial().sub;
+  paintRoom();
+  if(S.view!=='home'&&PANEL[S.view]){if(S.view==='cal')CAL.fl=r.fl;PANEL[S.view]();enterAnim()}
+  setTimeout(function(){toast('已切換至 '+(r.fl>=0?FLOORS[r.fl].f+' ':'')+r.tab)},300);
+}
+
+/* ---------------- parallax ---------------- */
+var tx=0,ty=0,cx2=0,cy2=0;
+window.addEventListener('pointermove',function(e){
+  tx=(e.clientX/window.innerWidth-.5)*2;ty=(e.clientY/window.innerHeight-.5)*2;
+  if(document.body.classList.contains('rec')){
+    $('#cur').style.left=e.clientX+'px';$('#cur').style.top=e.clientY+'px';
+  }
+});
+(function loop(){
+  requestAnimationFrame(loop);
+  if(scrolls())return;
+  if(typeof PREF!=='undefined'&&!PREF.para){tx=0;ty=0}
+  cx2+=(tx-cx2)*.05;cy2+=(ty-cy2)*.05;
+  $('#roomwrap').style.transform='scale(1.04) translate('+(cx2*18).toFixed(2)+'px,'+(cy2*12).toFixed(2)+'px)';
+})();
+
+/* rail */
+document.querySelectorAll('.th').forEach(function(b){
+  b.addEventListener('click',function(){applyTheme(b.dataset.t)});
+});
+/* ---------------- views: overview + one detail panel per system ---------------- */
+var PANEL={cal:paintCal,light:paintLt,hvac:paintHv,blind:paintBl,sec:paintSec,energy:paintEn,set:paintSet};
+function setView(v,silent){
+  if(!v)return;
+  S.view=v;
+  document.querySelectorAll('.fn[data-v]').forEach(function(x){x.classList.toggle('on',x.dataset.v===v)});
+  $('#win').classList.toggle('vp',v!=='home');
+  document.querySelectorAll('.pv').forEach(function(x){x.classList.toggle('on',x.id==='pv-'+v)});
+  if(v==='cal')CAL.fl=ROOMS[S.room].fl;
+  if(PANEL[v])PANEL[v]();
+  enterAnim();
+}
+/* numbers count up from zero when a panel opens */
+function countUp(root,sel){
+  if(!root||(typeof PREF!=='undefined'&&PREF.calm))return;
+  root.querySelectorAll(sel||'.kpi b,.big,.cs b,.rk em,.lg em').forEach(function(el){
+    if(el.id==='hvbig'||el.id==='blavg')return;            // these are driven live by the controls
+    var t=el.firstChild;if(!t||t.nodeType!==3)return;
+    var m=/^(\D*?)(\d[\d,]*(?:\.\d+)?)([\s\S]*)$/.exec(t.nodeValue);if(!m)return;
+    var end=parseFloat(m[2].replace(/,/g,'')),dec=(m[2].split('.')[1]||'').length,comma=m[2].indexOf(',')>-1,t0=performance.now(),full=t.nodeValue;
+    (function f(now){
+      var p=Math.min(1,(now-t0)/800),e=1-Math.pow(1-p,3),v=(end*e).toFixed(dec);
+      if(comma)v=Number(v).toLocaleString();
+      t.nodeValue=p<1?(m[1]+v+m[3]):full;
+      if(p<1&&el.isConnected)requestAnimationFrame(f);
+    })(t0);
+  });
+}
+function enterAnim(){
+  var w=$('#win'),el=S.view==='home'?w:$('#pv-'+S.view),cls=S.view==='home'?'back':'enter';
+  if(!el)return;
+  el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);
+  clearTimeout(el._an);el._an=setTimeout(function(){el.classList.remove(cls)},1300);
+  if(S.view!=='home')countUp(el);
+}
+document.querySelectorAll('.fn[data-v]').forEach(function(b){
+  b.addEventListener('click',function(){setView(b.dataset.v)});
+});
+function rname(){var r=ROOMS[S.room];return (r.fl>=0?FLOORS[r.fl].f+' ':'')+r.tab}
+var NA='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></svg>';
+var BULB='<svg viewBox="0 0 24 24"><path d="M9 18h6m-5 3h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>';
+var BLI='<svg viewBox="0 0 24 24"><path d="M3 4h18M5 4v16M19 4v16M9 4c0 6 0 10-2.5 16M15 4c0 6 0 10 2.5 16"/></svg>';
+function tg(on,a,i){return '<button class="tg'+(on?' on':'')+'" data-a="'+a+'"'+(i!=null?' data-i="'+i+'"':'')+'><i></i></button>'}
+function seg(list,cur,a){return '<div class="seg">'+list.map(function(x){
+  return '<button class="sg'+(x[0]===cur?' on':'')+'" data-a="'+a+'" data-k="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div>'}
+
+/* ----- settings: interface style, appearance, motion ----- */
+var PREF={style:'s1',calm:false,para:true};
+try{var _p=JSON.parse(localStorage.getItem('spaceme-pref')||'null');if(_p){PREF.style=_p.style||'s1';PREF.calm=!!_p.calm;PREF.para=_p.para!==false}}catch(e){}
+function applyPref(save){
+  document.body.classList.toggle('s2',PREF.style==='s2');
+  document.body.classList.toggle('calm',PREF.calm);
+  if(save){try{localStorage.setItem('spaceme-pref',JSON.stringify(PREF))}catch(e){}}
+}
+applyPref(false);
+function paintSet(){
+  var sty=function(k,cls,n,d){return '<button class="sty'+(PREF.style===k?' on':'')+'" data-a="style" data-k="'+k+'">'+
+    '<span class="pvw '+cls+'"><i></i><i></i><i></i><i></i></span><b>'+n+'<u>使用中</u></b><small>'+d+'</small></button>'};
+  var h='<div class="cv"><div class="pt"><b>介面風格</b><small>套用到所有空間與面板，可隨時切換</small></div><div class="stys">'+
+      sty('s1','pv1','晨霧玻璃','透明毛玻璃、薄荷主色、大圓角。看得到背後的空間。')+
+      sty('s2','pv2','未來極簡','近黑髮絲線面板、單色背景與細網格、等寬數字，螢光萊姆色只標示狀態。淺色版以黑色區塊為重點。')+'</div></div>'+
+    '<div style="display:grid;gap:1.6rem;align-content:start;min-width:0">'+
+    '<div class="cv"><div class="ch">外觀</div>'+seg([['dark','深色'],['light','淺色']],isLight()?'light':'dark','theme')+'</div>'+
+    '<div class="cv"><div class="ch">動態效果</div>'+
+      '<div class="rowx"><span>減少動態<small>關閉進場與過場動畫</small></span>'+tg(PREF.calm,'calm')+'</div>'+
+      '<div class="rowx"><span>背景視差<small>背景隨游標輕微移動</small></span>'+tg(PREF.para,'para')+'</div></div>'+
+    '<div class="cv"><div class="ch">關於</div>'+
+      '<div class="rowx"><span>台北南港總部</span><em>4 個樓層 · 12 個空間</em></div>'+
+      '<div class="rowx"><span>管理者</span><em>王建成 · 全棟權限</em></div>'+
+      '<div class="rowx"><span>資料來源</span><em>示意資料</em></div></div></div>';
+  $('#pv-set').innerHTML=h;
+}
+$('#pv-set').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a;
+  if(a==='style'){if(PREF.style===b.dataset.k)return;PREF.style=b.dataset.k;applyPref(true);
+    if(PREF.style==='s2'&&isLight())applyTheme('dark',true);        // this style is designed dark-first
+    paintSet();paintRoom();
+    toast('介面風格已切換為「'+(PREF.style==='s2'?'未來極簡':'晨霧玻璃')+'」')}
+  if(a==='theme'){applyTheme(b.dataset.k);paintSet()}
+  if(a==='calm'){PREF.calm=!PREF.calm;applyPref(true);paintSet();toast(PREF.calm?'已減少動態效果':'已恢復動態效果')}
+  if(a==='para'){PREF.para=!PREF.para;applyPref(true);paintSet();toast('背景視差'+(PREF.para?'已開啟':'已關閉'))}
+});
+
+/* ----- lights: every lamp on its own ----- */
+function lampW(l){return l.on?Math.round(l.w*l.b/100):0}
+function paintLt(){
+  var r=ROOMS[S.room],L=r.lamps,on=L.filter(function(l){return l.on}).length,w=0;
+  L.forEach(function(l){w+=lampW(l)});
+  var h='<div class="cv"><div class="pt"><b>照明</b><small>'+esc(rname())+' · '+L.length+' 盞燈具</small></div>'+
+    '<div class="big" style="margin-top:2rem">'+on+'<small>/ '+L.length+' 盞開啟</small></div>'+
+    '<div class="sl" style="margin-top:2rem"><small>全部</small><input class="rg" type="range" min="1" max="100" value="'+S.bri+'" style="--p:'+S.bri+'%" data-a="mb"'+(on?'':' disabled')+'><em>'+(on?S.bri+'%':'關閉')+'</em></div>'+
+    '<div class="rowx" style="margin-top:1.4rem;gap:.7rem"><button class="pbtn pri" data-a="allon">全部開啟</button><button class="pbtn" data-a="alloff">全部關閉</button></div>'+
+    '<div class="ch" style="margin-top:2rem">快速情境</div>'+
+    '<div class="seg"><button class="sg" data-a="pre" data-k="100">全亮</button><button class="sg" data-a="pre" data-k="35">簡報</button><button class="sg" data-a="pre" data-k="60">討論</button><button class="sg" data-a="pre" data-k="15">夜間</button></div>'+
+    '<div class="stat2"><div class="cs"><b>'+w+' W</b><small>照明即時功率</small></div><div class="cs"><b>'+(L.reduce(function(t,l){return t+l.w},0))+' W</b><small>全開額定功率</small></div></div></div>';
+  h+='<div class="cards">';
+  L.forEach(function(l,i){
+    h+='<div class="dc'+(l.on?' on':'')+'"><div class="drow"><div class="dico">'+BULB+'</div>'+
+       '<div class="dn"><b>'+esc(l.n)+'</b><small>'+(l.on?('開啟 · '+lampW(l)+' W'):'關閉')+'</small></div>'+tg(l.on,'lt',i)+'</div>'+
+       '<div class="sl"><small>亮度</small><input class="rg" type="range" min="1" max="100" value="'+l.b+'" style="--p:'+l.b+'%" data-a="lb" data-i="'+i+'"'+(l.on?'':' disabled')+'><em>'+l.b+'%</em></div>'+
+       (l.k?'<div class="sl"><small>色溫</small><input class="rg warm" type="range" min="2700" max="6500" step="100" value="'+l.k+'" data-a="lk" data-i="'+i+'"'+(l.on?'':' disabled')+'><em>'+l.k+'K</em></div>':'')+
+       '</div>';
+  });
+  $('#pv-light').innerHTML=h+'</div>';
+}
+function ltAfter(){lampsSync();paintRoom()}
+$('#pv-light').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
+  var a=b.dataset.a,r=ROOMS[S.room];
+  if(a==='lt'){var l=r.lamps[+b.dataset.i];l.on=!l.on;ltAfter();paintLt();
+    cmd('light',l.n+(l.on?' 開啟':' 關閉'),function(){return l.n+(l.on?' 已開啟':' 已關閉')})}
+  if(a==='allon'||a==='alloff'){
+    var doAll=function(){lampsAll(a==='allon');ltAfter();paintLt();
+      cmd('light',r.lamps.length+' 盞燈'+(a==='allon'?'開啟':'關閉'),'全部燈具已'+(a==='allon'?'開啟':'關閉'))};
+    if(a==='alloff'&&occupied())ask({t:'確定要關閉全部燈光？',d:rname()+' '+whoNow()+'。'+r.lamps.length+' 盞燈會同時熄滅。',ok:'全部關閉'},doAll);
+    else doAll();
+  }
+  if(a==='pre'){lampsAll(true,+b.dataset.k);ltAfter();paintLt();
+    cmd('light',b.textContent+'情境','照明已套用「'+b.textContent+'」· '+b.dataset.k+'%')}
+});
+$('#pv-light').addEventListener('input',function(e){
+  var t=e.target,a=t.dataset.a,r=ROOMS[S.room];if(!a)return;
+  if(a==='lb'){var l=r.lamps[+t.dataset.i];l.b=+t.value;t.style.setProperty('--p',t.value+'%');t.nextElementSibling.textContent=t.value+'%';ltAfter()}
+  if(a==='lk'){r.lamps[+t.dataset.i].k=+t.value;t.nextElementSibling.textContent=t.value+'K'}
+  if(a==='mb'){lampsAll(null,+t.value);S.bri=+t.value;t.style.setProperty('--p',t.value+'%');t.nextElementSibling.textContent=t.value+'%';paintRoom()}
+});
+$('#pv-light').addEventListener('change',function(e){
+  var t=e.target,a=t.dataset.a,r=ROOMS[S.room];if(!a)return;
+  paintLt();
+  if(a==='mb')cmd('light','整體亮度','全部燈具亮度已設定為 '+t.value+'%');
+  else{var l=r.lamps[+t.dataset.i];
+    cmd('light',l.n+(a==='lk'?' 色溫':' 亮度'),l.n+(a==='lk'?' 色溫已設定為 '+l.k+'K':' 亮度已設定為 '+l.b+'%'))}
+});
+
+/* ----- climate: detailed AC control ----- */
+var SPD=[['auto','自動'],['low','低'],['mid','中'],['high','高'],['turbo','強']];
+var TMR=[[0,'關'],[30,'30 分'],[60,'1 時'],[120,'2 時'],[240,'4 時']];
+function paintHv(){
+  var r=ROOMS[S.room],d=curDial(),hv=r.hv,m=S.power?MODE[S.mode]:{t:'已關閉',c:'#a09c94'};
+  var mods='';
+  Object.keys(MODE).forEach(function(k){
+    var src=document.querySelector('#modes .md[data-m="'+k+'"] svg');
+    mods+='<button class="md'+(k===S.mode?' on':'')+'" data-a="mode" data-k="'+k+'">'+(src?src.outerHTML:'')+'<span>'+MODE[k].n+'</span></button>';
+  });
+  var h='<div class="cv"><div class="hd"><div class="pt"><b>'+esc(r.dial.t)+'</b><small>'+esc(rname())+'</small></div>'+tg(S.power,'pwr')+'</div>'+
+    '<div id="statchip" style="align-self:flex-start"><i id="statdot" style="background:'+m.c+'"></i><span>'+m.t+'</span></div>'+
+    '<div class="hvtemp"><button class="hvstep" data-a="dn"><svg viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button>'+
+    '<div style="text-align:center"><div class="big" id="hvbig">'+Math.round(S.val)+d.u.trim()+'<small></small></div><small style="font-size:1.3rem;color:var(--mut);font-weight:600">'+d.sub+'</small></div>'+
+    '<button class="hvstep" data-a="up"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></button></div>'+
+    '<div class="stat2" style="margin-top:0;padding-top:0"><div class="cs"><b>24.6°</b><small>目前室溫</small></div><div class="cs"><b>58%</b><small>相對濕度</small></div></div>'+
+    '<div class="hvmodes">'+mods+'</div></div>';
+  h+='<div id="hvgrid">'+
+    '<div class="cv"><div class="ch">風速</div>'+seg(SPD,hv.spd,'spd')+'</div>'+
+    '<div class="cv"><div class="ch">定時關機</div>'+seg(TMR,hv.timer,'tmr')+'</div>'+
+    '<div class="cv"><div class="ch">風向</div>'+
+      '<div class="rowx"><span>上下擺動</span>'+tg(hv.sv,'sv')+'</div><div class="rowx"><span>左右擺動</span>'+tg(hv.sh,'sh')+'</div></div>'+
+    '<div class="cv"><div class="ch">進階</div>'+
+      '<div class="rowx"><span>節能 ECO<small>壓縮機降載，設定溫度 ±1°</small></span>'+tg(hv.eco,'eco')+'</div>'+
+      '<div class="rowx"><span>靜音／睡眠</span>'+tg(hv.sleep,'sleep')+'</div>'+
+      '<div class="rowx"><span>面板鎖定<small>現場面板無法調整</small></span>'+tg(hv.lock,'lock')+'</div></div>'+
+    '<div class="cv"><div class="ch">室內機 <em>'+r.units.filter(function(u){return u.on}).length+' / '+r.units.length+' 運轉</em></div>'+
+      r.units.map(function(u,i){return '<div class="rowx"><span>'+esc(u.n)+'<small>'+(u.on&&S.power?'回風 24.6° · 運轉中':'停止')+'</small></span>'+tg(u.on,'unit',i)+'</div>'}).join('')+'</div>'+
+    '<div class="cv"><div class="ch">濾網與運轉 <em>82%</em></div><div class="barx"><i style="width:82%"></i></div>'+
+      '<div class="rowx"><span>濾網剩餘壽命<small>預估 46 天後需清潔</small></span><button class="sg" data-a="filter" style="flex:0 0 auto">重置</button></div>'+
+      '<div class="rowx"><span>今日運轉</span><em>3 時 20 分 · 4.2 kWh</em></div></div>'+
+    '</div>';
+  $('#pv-hvac').innerHTML=h;
+}
+$('#pv-hvac').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  var a=b.dataset.a,r=ROOMS[S.room],hv=r.hv,k=b.dataset.k;
+  var need=function(){if(!S.power){toast('空調已關閉，請先啟動');return false}return true};
+  if(a==='pwr'){powerToggle();return}
+  if(a==='up'||a==='dn'){stepBy(a==='up'?1:-1);return}
+  if(a==='mode'){if(need()){setMode(k);paintHv()}return}
+  if(!need())return;
+  var lab={sv:'上下擺動',sh:'左右擺動',eco:'節能 ECO',sleep:'靜音／睡眠',lock:'面板鎖定'};
+  if(lab[a]){hv[a]=!hv[a];paintHv();cmd('hvac',lab[a],lab[a]+(hv[a]?' 已開啟':' 已關閉'));return}
+  if(a==='spd'){hv.spd=k;paintHv();cmd('hvac','風速調整','風速已設定為「'+b.textContent+'」');return}
+  if(a==='tmr'){hv.timer=+k;paintHv();cmd('hvac','定時設定',+k?('將於 '+b.textContent+'後關機'):'已取消定時關機');return}
+  if(a==='unit'){var u=r.units[+b.dataset.i];u.on=!u.on;paintHv();cmd('hvac',u.n,u.n+(u.on?' 已啟動':' 已停止'));return}
+  if(a==='filter'){ask({t:'重置濾網計時？',d:'請確認濾網已實際清潔或更換。重置後剩餘壽命會回到 100%，無法復原。',ok:'重置'},function(){toast('濾網計時已重置')})}
+});
+
+/* ----- blinds: every blind on its own ----- */
+function paintBl(){
+  var r=ROOMS[S.room],B=r.blinds,box=$('#pv-blind');
+  if(!B.length){
+    box.innerHTML='<div class="pna">'+NA+'<b>此裝置無法使用</b><small>'+esc(rname())+' 未配置電動窗簾</small></div>';return}
+  if(box.dataset.room===String(S.room)&&box.querySelector('.bwin')&&box.dataset.n===String(B.length)){   // live update, keep sliders in place
+    B.forEach(function(x,i){
+      var c=box.querySelector('.dc[data-i="'+i+'"]');if(!c)return;
+      c.querySelector('.bwin i').style.height=x.ct+'%';
+      c.querySelector('.dn small').textContent=x.ct!==x.t?('移動中 · 目標 '+x.t+'%'):(x.ct<=0?'全開':x.ct>=100?'全關':'遮蔽 '+x.ct+'%');
+      var rg=c.querySelector('.rg');if(document.activeElement!==rg){rg.value=x.t;rg.style.setProperty('--p',x.t+'%')}
+      c.querySelector('.sl em').textContent=x.ct+'%';
+    });
+    box.querySelector('#blavg').firstChild.nodeValue=S.ct+'%';
+    return;
+  }
+  box.dataset.room=S.room;box.dataset.n=B.length;
+  var h='<div class="cv"><div class="pt"><b>電動窗簾</b><small>'+esc(rname())+' · '+B.length+' 組</small></div>'+
+    '<div class="big" id="blavg" style="margin-top:2rem">'+S.ct+'%<small>平均遮蔽</small></div>'+
+    '<div class="ch" style="margin-top:2.2rem">全部窗簾</div>'+
+    '<div class="bbt" style="margin-top:0"><button class="ctb" data-a="all" data-k="0">全開</button><button class="ctb" data-a="all" data-k="stop">停止</button><button class="ctb" data-a="all" data-k="100">全關</button></div>'+
+    '<div class="ch" style="margin-top:2rem">自動化</div>'+
+    '<div class="rowx"><span>日照自動遮陽<small>照度超過 800 lux 時降至 60%</small></span>'+tg(r.sunAuto,'sun')+'</div>'+
+    '<div class="rowx"><span>下班自動全關<small>平日 19:30</small></span>'+tg(r.closeAuto!==false,'close')+'</div>'+
+    '<div class="stat2"><div class="cs"><b>620 lux</b><small>窗邊照度</small></div><div class="cs"><b>東南</b><small>主要受光面</small></div></div></div><div class="cards">';
+  B.forEach(function(x,i){
+    h+='<div class="dc" data-i="'+i+'"><div class="drow"><div class="dico">'+BLI+'</div><div class="dn"><b>'+esc(x.n)+'</b><small>'+
+       (x.ct<=0?'全開':x.ct>=100?'全關':'遮蔽 '+x.ct+'%')+'</small></div></div>'+
+       '<div class="bwin"><i style="height:'+x.ct+'%"></i></div>'+
+       '<div class="sl"><small>位置</small><input class="rg" type="range" min="0" max="100" value="'+x.t+'" style="--p:'+x.t+'%" data-a="bp" data-i="'+i+'"><em>'+x.ct+'%</em></div>'+
+       '<div class="bbt"><button class="ctb" data-a="one" data-i="'+i+'" data-k="0">全開</button><button class="ctb" data-a="one" data-i="'+i+'" data-k="stop">停止</button><button class="ctb" data-a="one" data-i="'+i+'" data-k="100">全關</button></div></div>';
+  });
+  box.innerHTML=h+'</div>';
+}
+$('#pv-blind').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b||b.tagName==='INPUT')return;
+  var a=b.dataset.a,k=b.dataset.k,r=ROOMS[S.room],i=b.dataset.i!=null?+b.dataset.i:null;
+  if(a==='all'||a==='one'){if(k==='stop')curtainStop(a==='one'?i:null);else curtainTo(+k,false,a==='one'?i:null);paintBl();return}
+  if(a==='sun'){r.sunAuto=!r.sunAuto;b.classList.toggle('on',r.sunAuto);toast('日照自動遮陽'+(r.sunAuto?'已啟用':'已停用'))}
+  if(a==='close'){r.closeAuto=!(r.closeAuto!==false);b.classList.toggle('on',r.closeAuto);toast('下班自動全關'+(r.closeAuto?'已啟用':'已停用'))}
+});
+$('#pv-blind').addEventListener('input',function(e){
+  var t=e.target;if(t.dataset.a!=='bp')return;t.style.setProperty('--p',t.value+'%');
+});
+$('#pv-blind').addEventListener('change',function(e){
+  var t=e.target;if(t.dataset.a!=='bp')return;t.blur();curtainTo(+t.value,false,+t.dataset.i);
+});
+
+/* ----- security ----- */
+var SEC={mode:'home',locks:[['主入口門禁',true],['側門',true],['機房門',true]]};
+function paintSec(){
+  var r=ROOMS[S.room],fl=r.fl>=0?r.fl:1,list=[];
+  ROOMS.forEach(function(x){if(x.fl===fl&&list.length<4)list.push(x)});
+  var k=0;while(list.length<4){list.push(ROOMS[1+((k++)*3)%12])}
+  var h='<div id="camgrid">'+list.map(function(x){
+    return '<div class="camt"><img src="'+x.bg+'" alt="" style="object-position:'+x.pos+'"><div class="chip"><i id="livedot" style="width:.8rem;height:.8rem;border-radius:50%;background:var(--m2)"></i>LIVE</div><b>'+esc(FLOORS[x.fl].f+' · '+x.tab)+'</b><em>'+esc(x.camd.split(' ')[0])+'</em></div>'}).join('')+'</div>';
+  h+='<div id="secside"><div class="cv w2"><div class="pt"><b>安防</b><small>'+FLOORS[fl].f+' '+FLOORS[fl].n+' · 4 路影像</small></div>'+
+    '<div class="ch" style="margin-top:1.4rem">保全模式</div>'+seg([['off','解除'],['home','在席'],['away','外出'],['night','夜間']],SEC.mode,'mode')+'</div>'+
+    '<div class="cv"><div class="ch">門禁 <em>'+SEC.locks.filter(function(l){return l[1]}).length+' / '+SEC.locks.length+' 已上鎖</em></div>'+
+      SEC.locks.map(function(l,i){return '<div class="rowx"><span>'+l[0]+'<small>'+(l[1]?'已上鎖':'未上鎖')+'</small></span>'+tg(l[1],'lock',i)+'</div>'}).join('')+'</div>'+
+    '<div class="cv"><div class="ch">感測器</div>'+
+      [['門磁','正常',0],['煙霧偵測','正常',0],['人體感測','偵測到 '+(roomState(r.id).k==='live'?'人員活動':'無人'),0],['漏水偵測','正常',0],['機房溫度','27.8° 偏高',1]].map(function(x){
+        return '<div class="rowx"><i class="dotk'+(x[2]?' w':'')+'"></i><span>'+x[0]+'</span><em>'+x[1]+'</em></div>'}).join('')+'</div>'+
+    '<div class="cv w2"><div class="ch">今日事件</div>'+
+      [['09:38','許雅文 刷卡進入 靜音艙 A'],['09:02','主入口 訪客登記 2 人'],['08:47','機房門 開啟 38 秒'],['08:15','保全模式 外出 → 在席']].map(function(x){
+        return '<div class="ev"><time>'+x[0]+'</time><span>'+x[1]+'</span></div>'}).join('')+'</div></div>';
+  $('#pv-sec').innerHTML=h;
+}
+$('#pv-sec').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='mode'){
+    var k=b.dataset.k,nm=b.textContent,setM=function(){SEC.mode=k;paintSec();toast('保全模式已切換為「'+nm+'」')};
+    if(k===SEC.mode)return;
+    if(k==='off')ask({t:'解除保全？',d:'解除後門磁、人體感測與入侵警報都不會觸發通知。',ok:'解除保全',danger:true},setM);
+    else if(k==='away'||k==='night')ask({t:'切換為「'+nm+'」模式？',d:'啟動後偵測到人員活動會發出警報，請確認樓層已淨空。',ok:'啟動'},setM);
+    else setM();
+  }
+  if(b.dataset.a==='lock'){
+    var l=SEC.locks[+b.dataset.i],setL=function(){l[1]=!l[1];paintSec();toast(l[0]+(l[1]?' 已上鎖':' 已解鎖'))};
+    if(l[1])ask({t:'遠端解鎖「'+l[0]+'」？',d:'解鎖後任何人都可以進出，直到你重新上鎖。此操作會記錄在事件紀錄。',ok:'解鎖',danger:true},setL);
+    else setL();
+  }
+});
+
+/* ----- energy (structure follows mainstream IoT energy dashboards: live power, trend, mix, ranking, tariff, alerts, actions) ----- */
+var EN={tab:'day',done:{}};
+var EN_DAY=[6.2,5.8,5.6,5.5,5.6,6.1,8.4,13.6,19.8,21.4,22.6,23.1,20.2,22.8,24.0,23.6,22.1,19.4,14.2,10.8,8.6,7.4,6.8,6.4];
+var EN_WEEK=[['一',338],['二',126],['三',0],['四',0],['五',0],['六',0],['日',0]];
+var EN_MONTH=[312,298,0,0,321,335,340,329,318,0,0,326,331,344,338,322,0,0,330,341,336,329,338,126];
+var RATE=4.2,CO2=0.494;
+function paintEn(){
+  var now=nowMin(),hr=Math.floor(now/60),today=0;
+  for(var i=0;i<hr;i++)today+=EN_DAY[i];today+=EN_DAY[hr]*(now%60)/60;
+  var live=EN_DAY[hr]*(0.96+Math.random()*0.08),month=EN_MONTH.reduce(function(a,b){return a+b},0)-126+today;
+  var mix=[['空調',52,'--s1'],['照明',21,'--s4'],['插座設備',18,'--s2'],['其他',9,'--sn']];
+  var rank=[['12F 開放辦公區',31.4],['B1 訓練教室',22.8],['12F 大會議室',18.6],['9F 工程開放區',17.2],['18F 董事會議室',12.1]];
+  var al=[['a1','9F 專注閱覽室 無人但空調運轉','已持續 42 分鐘 · 約 0.9 kWh','關閉空調'],
+          ['a2','B1 員工休憩區 待機耗電偏高','夜間基載 0.8 kW，高於同類空間 2 倍','排程斷電'],
+          ['a3','18F 靜音艙 C 燈具未關','今日尚無預約','關燈']];
+  var tip=[['t1','午休 12:00–13:00 開放辦公區照明降至 40%','預估每日省 3.2 kWh','套用'],
+           ['t2','會議結束 10 分鐘後自動回到閒置模式','依預約行事曆觸發 · 預估每月省 86 kWh','套用'],
+           ['t3','尖峰時段空調設定溫度 +1°','預估尖峰需量降 6%','套用']];
+  var row=function(x,cls,ic){var d=EN.done[x[0]];return '<div class="al '+cls+'">'+ic+'<div>'+x[1]+'<small>'+x[2]+'</small></div><button data-a="act" data-k="'+x[0]+'" data-m="'+x[3]+'"'+(d?' disabled':'')+'>'+(d?'已執行':x[3])+'</button></div>'};
+  var WARN='<svg viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.4v.1"/></svg>';
+  var LEAF='<svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19c2-4 5-7 9-9"/></svg>';
+  var h='<div class="cv kpi k3"><div class="ch">即時功率</div><b>'+live.toFixed(1)+'<small>kW</small></b><small>契約容量 60 kW · 使用 '+Math.round(live/60*100)+'%</small></div>'+
+    '<div class="cv kpi k3"><div class="ch">今日用電</div><b>'+today.toFixed(1)+'<small>kWh</small></b><small>較昨日同時段 −8%</small></div>'+
+    '<div class="cv kpi k3"><div class="ch">本月電費</div><b>NT$ '+Math.round(month*RATE).toLocaleString()+'</b><small>預估月底 NT$ '+Math.round((month/24*30)*RATE).toLocaleString()+'</small></div>'+
+    '<div class="cv kpi k3"><div class="ch">今日碳排</div><b>'+(today*CO2).toFixed(1)+'<small>kgCO₂e</small></b><small>係數 '+CO2+' kg/kWh</small></div>'+
+    '<div class="cv k8"><div class="ch">用電趨勢（kWh）'+seg([['day','今日'],['week','本週'],['month','本月']],EN.tab,'tab')+'</div><div id="entrend"><div id="entip"></div></div></div>'+
+    '<div class="cv k4"><div class="ch">用電結構 <em>今日</em></div><div class="stk">'+mix.map(function(m){return '<i style="width:'+m[1]+'%;background:var('+m[2]+')" title="'+m[0]+' '+m[1]+'%"></i>'}).join('')+'</div>'+
+      '<div class="lg">'+mix.map(function(m){return '<span><i style="background:var('+m[2]+')"></i>'+m[0]+'<em>'+m[1]+'%</em></span>'}).join('')+'</div>'+
+      '<div class="ch" style="margin-top:1.8rem">時間電價分佈 <em>本月</em></div><div class="stk"><i style="width:38%;background:var(--s2)"></i><i style="width:27%;background:var(--s4)"></i><i style="width:35%;background:var(--s3)"></i></div>'+
+      '<div class="lg" style="grid-template-columns:1fr 1fr 1fr"><span><i style="background:var(--s2)"></i>尖峰<em>38%</em></span><span><i style="background:var(--s4)"></i>半尖峰<em>27%</em></span><span><i style="background:var(--s3)"></i>離峰<em>35%</em></span></div></div>'+
+    '<div class="cv k4"><div class="ch">空間用電排行 <em>今日 kWh</em></div>'+rank.map(function(x){return '<div class="rk"><span>'+x[0]+'</span><div class="barx"><i style="width:'+(x[1]/rank[0][1]*100)+'%"></i></div><em>'+x[1].toFixed(1)+'</em></div>'}).join('')+'</div>'+
+    '<div class="cv k4"><div class="ch">異常與待機 <em>'+al.filter(function(x){return !EN.done[x[0]]}).length+' 項</em></div>'+al.map(function(x){return row(x,'',WARN)}).join('')+'</div>'+
+    '<div class="cv k4"><div class="ch">節能建議</div>'+tip.map(function(x){return row(x,'tip',LEAF)}).join('')+'</div>';
+  $('#pv-energy').innerHTML=h;
+  drawTrend();
+}
+function drawTrend(){
+  var box=$('#entrend');if(!box)return;
+  var W=box.clientWidth||600,H=box.clientHeight||220,pl=34,pb=22,pt=8,now=nowMin(),hr=Math.floor(now/60);
+  var data,labels,cur,band=null;
+  if(EN.tab==='day'){data=EN_DAY.map(function(v,i){return i<hr?v:i===hr?v*(now%60)/60:0});labels=data.map(function(_,i){return i%3===0?String(i).padStart(2,'0'):''});cur=hr;band=[13,17]}
+  else if(EN.tab==='week'){data=EN_WEEK.map(function(x){return x[1]});labels=EN_WEEK.map(function(x){return '週'+x[0]});cur=1}
+  else{data=EN_MONTH.slice();labels=data.map(function(_,i){return (i+1)%5===0||i===0?String(i+1):''});cur=23}
+  var max=Math.max.apply(null,data)*1.15||1,n=data.length,bw=(W-pl)/n,svg='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">';
+  var niceStep=max>200?100:max>40?20:max>12?5:2;
+  for(var g=0;g<=max;g+=niceStep){var y=H-pb-(g/max)*(H-pb-pt);
+    svg+='<line x1="'+pl+'" x2="'+W+'" y1="'+y+'" y2="'+y+'" stroke="var(--w14)" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" font-weight="600" fill="var(--mut)">'+g+'</text>'}
+  if(band){var bx=pl+band[0]*bw,bw2=(band[1]-band[0])*bw;
+    svg+='<rect x="'+bx+'" y="'+pt+'" width="'+bw2+'" height="'+(H-pb-pt)+'" fill="var(--s2)" opacity=".1"/><text x="'+(bx+6)+'" y="'+(pt+13)+'" font-size="11" font-weight="700" fill="var(--mut)">尖峰時段</text>'}
+  data.forEach(function(v,i){
+    var bh=(v/max)*(H-pb-pt),x=pl+i*bw+bw*0.18,w=bw*0.64,y=H-pb-bh;
+    if(v>0)svg+='<path d="M'+x+' '+(H-pb)+'V'+(y+3)+'a3 3 0 0 1 3-3h'+(w-6)+'a3 3 0 0 1 3 3V'+(H-pb)+'z" fill="var(--trend)" opacity="'+(i===cur?1:.62)+'" style="animation-delay:'+(120+i*(n>12?16:45))+'ms"/>';
+    svg+='<rect class="hit" data-i="'+i+'" x="'+(pl+i*bw)+'" y="'+pt+'" width="'+bw+'" height="'+(H-pb-pt)+'" fill="transparent"/>';
+    if(labels[i])svg+='<text x="'+(pl+i*bw+bw/2)+'" y="'+(H-5)+'" text-anchor="middle" font-size="11" font-weight="600" fill="var(--mut)">'+labels[i]+'</text>';
+  });
+  box.innerHTML=svg+'</svg><div id="entip"></div>';
+  var tipEl=box.querySelector('#entip');
+  box.querySelectorAll('.hit').forEach(function(r){
+    r.addEventListener('pointerenter',function(){
+      var i=+r.dataset.i,v=data[i],nm=EN.tab==='day'?(String(i).padStart(2,'0')+':00–'+String(i+1).padStart(2,'0')+':00'):EN.tab==='week'?labels[i]:('11 月 '+(i+1)+' 日');
+      tipEl.textContent=nm+' · '+(v?v.toFixed(1)+' kWh'+(i===cur?'（累計中）':''):'尚無資料');
+      tipEl.style.left=(pl+i*bw+bw/2)+'px';tipEl.style.top=(H-pb-(v/max)*(H-pb-pt))+'px';tipEl.style.opacity=1;
+    });
+    r.addEventListener('pointerleave',function(){tipEl.style.opacity=0});
+  });
+}
+$('#pv-energy').addEventListener('click',function(e){
+  var b=e.target.closest('[data-a]');if(!b)return;
+  if(b.dataset.a==='tab'){EN.tab=b.dataset.k;paintEn();$('#entrend').classList.add('grow');countUp($('#pv-energy'),'.kpi b');return}
+  if(b.dataset.a==='act'){var k=b.dataset.k,m=b.dataset.m,isA=k.charAt(0)==='a';
+    var tx=b.parentNode.querySelector('div').firstChild.nodeValue;
+    ask({t:(isA?'執行「':'建立規則「')+m+'」？',d:tx+(isA?'。這會遠端操作其他空間的設備。':'。規則建立後會自動執行，可在設定中停用。'),ok:isA?m:'建立規則'},function(){
+    b.disabled=true;b.textContent='執行中…';
+    toast(m+' · 指令同步中…',true);
+    setTimeout(function(){EN.done[k]=1;if(S.view==='energy')paintEn();toast(k.charAt(0)==='a'?('已執行「'+m+'」，異常已排除'):'節能規則已建立並啟用')},1200);});}
+});
+window.addEventListener('resize',function(){if(S.view==='energy')drawTrend()});
+
+/* ---------------- calendar ---------------- */
+document.querySelectorAll('#calnav button').forEach(function(b){
+  b.addEventListener('click',function(){
+    var k=+b.dataset.m;
+    if(k===0){CAL.y=2026;CAL.m=10;CAL.day=24}
+    else{var d=new Date(CAL.y,CAL.m+k,1);CAL.y=d.getFullYear();CAL.m=d.getMonth();
+      CAL.day=(CAL.y===2026&&CAL.m===10)?24:1}
+    paintCal();
+  });
+});
+var TODAY=24,H0=480,H1=1080;               // Nov 2026, timeline 08:00–18:00
+var CAL={day:TODAY,fl:1,min:-1,y:2026,m:10};        // m is 0-based: 10 = November
+var WD=['日','一','二','三','四','五','六'];
+function dow(d){return new Date(CAL.y,CAL.m,d).getDay()}
+function isT(d){return CAL.y===2026&&CAL.m===10&&d===TODAY}
+function dkey(d){return CAL.y*10000+CAL.m*100+d}
+function dayHas(d){var w=dow(d);return w>0&&w<6}
+function dayStatus(b,d){
+  if(dkey(d)<20261000+TODAY)return{k:'done'};
+  if(dkey(d)>20261000+TODAY)return{k:'idle'};
+  return bstatus(b);
+}
+function calRooms(){
+  var out=[];
+  ROOMS.forEach(function(r,i){if(r.fl>=0&&(CAL.fl<0||r.fl===CAL.fl))out.push(i)});
+  return out;
+}
+function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function paintCal(){
+  CAL.min=nowMin();
+  /* month grid */
+  var g='';WD.forEach(function(w){g+='<span>'+w+'</span>'});
+  var dim=new Date(CAL.y,CAL.m+1,0).getDate();
+  for(var z=0;z<dow(1);z++)g+='<i></i>';
+  $('#calym').textContent=CAL.y+' 年 '+(CAL.m+1)+' 月';
+  for(var d=1;d<=dim;d++){
+    g+='<button class="cd'+(dayHas(d)?' has':' off')+(isT(d)?' today':'')+(d===CAL.day?' sel':'')+
+       '" data-d="'+d+'"'+(d===1?'':'')+'>'+d+'</button>';
+  }
+  $('#calgrid').innerHTML=g;
+  $('#calgrid').querySelectorAll('.cd').forEach(function(b){
+    b.addEventListener('click',function(){CAL.day=+b.dataset.d;paintCal()});
+  });
+  /* floor filter */
+  var f='<button class="cf'+(CAL.fl<0?' on':'')+'" data-f="-1">全棟</button>';
+  FLOORS.forEach(function(x,i){f+='<button class="cf'+(CAL.fl===i?' on':'')+'" data-f="'+i+'">'+x.f+'</button>'});
+  $('#calfl').innerHTML=f;
+  $('#calfl').querySelectorAll('.cf').forEach(function(b){
+    b.addEventListener('click',function(){CAL.fl=+b.dataset.f;paintCal()});
+  });
+  $('#caltitle').innerHTML='<b>'+(CAL.m+1)+' 月 '+CAL.day+' 日 週'+WD[dow(CAL.day)]+(isT(CAL.day)?' · 今天':'')+'</b>'+
+    '<small>'+(CAL.fl<0?'全棟 12 個空間':FLOORS[CAL.fl].f+' '+FLOORS[CAL.fl].n)+' · 08:00–18:00</small>';
+  /* hours */
+  var h='';for(var k=0;k<=10;k++)h+='<span style="left:'+(k*10)+'%">'+String(8+k).padStart(2,'0')+'</span>';
+  $('#calhours').innerHTML=h;
+  /* rows */
+  var rooms=calRooms(),has=dayHas(CAL.day),rows='',total=0,live=0,mins=0;
+  var dense=rooms.length>6;
+  rooms.forEach(function(i){
+    var r=ROOMS[i],l=has?(BOOK[r.id]||[]):[],st=isT(CAL.day)?roomState(r.id):{k:'idle',t:''};
+    rows+='<div class="tr" style="height:'+(dense?3.1:5.6)+'rem'+(dense?';margin-top:.5rem':'')+'"><button class="trn" data-i="'+i+'">'+
+          '<i class="st'+(st.k==='idle'?'':' '+st.k)+'"></i><span>'+esc(r.tab)+'</span>'+
+          (CAL.fl<0?'<em>'+FLOORS[r.fl].f+'</em>':'')+'</button><div class="trk">';
+    l.forEach(function(b,j){
+      var a=pm(b.s),e=pm(b.e);if(e<=H0||a>=H1)return;
+      var x=(Math.max(a,H0)-H0)/(H1-H0)*100,w=(Math.min(e,H1)-Math.max(a,H0))/(H1-H0)*100;
+      var k=dayStatus(b,CAL.day).k;total++;mins+=Math.min(e,H1)-Math.max(a,H0);if(k==='live')live++;
+      rows+='<button class="bk '+k+'" data-i="'+i+'" data-j="'+j+'" style="left:'+x.toFixed(2)+'%;width:calc('+w.toFixed(2)+'% - 2px)" '+
+            'title="'+esc(b.n)+' '+b.s+'–'+b.e+'"><b>'+esc(b.n)+'</b>'+(dense?'':'<small>'+b.s+'–'+b.e+' · '+esc(b.o)+'</small>')+'</button>';
+    });
+    rows+='</div></div>';
+  });
+  if(!has)rows+='<div id="calempty">週末無預約</div>';
+  $('#calrows').innerHTML=rows;
+  $('#calrows').querySelectorAll('.bk').forEach(function(b){
+    b.addEventListener('click',function(){
+      var r=ROOMS[+b.dataset.i],x=BOOK[r.id][+b.dataset.j];
+      toast(x.n+' · '+x.s+'–'+x.e+' · '+x.o+'／'+x.d+(x.p?' · '+x.p+' 人':''));
+    });
+  });
+  $('#calrows').querySelectorAll('.trn').forEach(function(b){
+    b.addEventListener('click',function(){var i=+b.dataset.i;setView('home',true);go(i)});
+  });
+  /* now line */
+  var nl=$('#nowline'),n=nowMin();
+  if(isT(CAL.day)&&n>=H0&&n<=H1){
+    nl.style.display='';nl.setAttribute('data-t',fm(n));
+    nl.style.left='calc((100% - 13.8rem) * '+((n-H0)/(H1-H0)).toFixed(4)+')';
+  }else nl.style.display='none';
+  /* summary */
+  var util=rooms.length?Math.round(mins/(rooms.length*(H1-H0))*100):0;
+  $('#calsum').innerHTML='<div class="cs"><b>'+total+'</b><small>預約場次</small></div>'+
+    '<div class="cs"><b>'+(isT(CAL.day)?live:'—')+'</b><small>進行中</small></div>'+
+    '<div class="cs wide"><b>'+util+'%</b><small>時段使用率（'+rooms.length+' 個空間 · 10 小時）</small></div>';
+}
+
+/* rec cursor */
+if(location.search.indexOf('rec')>-1){
+  document.body.classList.add('rec');
+  document.addEventListener('pointerdown',function(){$('#cur').classList.add('down')});
+  document.addEventListener('pointerup',function(){$('#cur').classList.remove('down')});
+  document.addEventListener('pointerover',function(e){
+    var t=e.target;
+    $('#cur').classList.toggle('hot',!!(t.closest&&t.closest('button,#bri,#ringwrap,#cam,#mprog')));
+  });
+}
+
+/* ---------------- intro ---------------- */
+var r0=ROOMS[S.room];
+S.mode=r0.mode;S.ct=blAvg('ct');S.ctT=S.ct;lampsSync();var BRI0=S.bri;
+document.querySelectorAll('.md').forEach(function(x){x.classList.toggle('on',x.dataset.m===S.mode)});
+$('#dialsub').textContent=curDial().sub;
+setStat();buildScenes();paintCurtain();
+(function(){
+  var t=null;
+  try{t=localStorage.getItem('spaceme-theme')}catch(e){}
+  if(!t)t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark';
+  applyTheme(t,true);
+})();
+buildNav();buildTabs();paintNav();
+S.bk=autoIdx();paintBook('init');paintCam();
+bgA.setAttribute('src',r0.bg);
+bgA.style.objectPosition=r0.bgpos;
+ROOMS.forEach(function(r){var im=new Image();im.src=r.bg});
+S.val=r0.dial.min;S.bri=20;paintRing();paintRoom();
+
+setTimeout(function(){$('#room').classList.add('in')},80);
+setTimeout(function(){$('#win').classList.add('in')},260);
+setTimeout(function(){$('#tabs').classList.add('in');$('#theme').classList.add('in');moveInd()},700);
+setTimeout(function(){$('#rail').classList.add('in')},950);
+setTimeout(function(){$('#win').classList.add('cards')},1250);
+setTimeout(function(){
+  animTo(r0.dial.v,1100);
+  var t0=performance.now();
+  (function st(n){var p=clamp((n-t0)/1100,0,1),e=1-Math.pow(1-p,3);
+    S.bri=Math.round(20+(BRI0-20)*e);paintRoom();if(p<1)requestAnimationFrame(st);})(t0);
+},1650);
+setTimeout(function(){toast('SpaceMe 已連線 · 4 個樓層、12 個空間')},2800);
+window.addEventListener('load',moveInd);
+})();
+</script>
+</body>
+</html>

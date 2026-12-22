@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceMe 概念雛形改版說明</title>
+<meta name="claude:search" content="SpaceMe 空間預約系統概念雛形的改版說明與功能架構網頁（淺色為預設，可切換深色）。首頁是從預約、報到、使用、釋放、例外到管理的流程圖，點節點可看各角色的操作畫面與功能說明；另有功能地圖、預約狀態機與流程圖、逐條規則邏輯檢查與建議規則表。深色毛玻璃與薄荷漸層風格，類似產品規格與使用者旅程圖。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<script>(function(){var t;try{t=localStorage.getItem("spaceme-theme")}catch(e){}document.documentElement.dataset.theme=t==="dark"?"dark":"light"})()</script>
+<style>
+/* SpaceMe 晨霧玻璃（深色）：毛玻璃面板、膠囊控制項、薄荷漸層。tokens 取自 IoT 控制面板與中控台 */
+:root{color-scheme:dark;--grad:linear-gradient(135deg,#ecf8b8 0%,#8ef0d6 45%,#3cc4b4 100%);--m1:#ecf8b8;--m2:#7ee8d0;--m3:#3cc4b4;--ong:#143e37;
+--amb:#ffb13d;--red:#ff6a55;--blu:#7fb2ff;--txt:#fff;--mut:rgba(255,255,255,.74);--dim:rgba(255,255,255,.52);
+--glass:rgba(12,12,11,.56);--gbd:rgba(255,255,255,.2);--ghl:inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(255,255,255,.06),inset 0 -1px 0 rgba(0,0,0,.12);
+--gsh:0 3rem 8rem -3rem rgba(0,0,0,.6);--card:rgba(255,255,255,.07);--cardb:rgba(255,255,255,.13);--solid:#fff;--solidfg:#1d1b18;--rail:rgba(250,248,243,.94);
+--font:"Manrope","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;--out:cubic-bezier(.16,1,.3,1);--fg:255,255,255;--nodebg:rgba(18,18,16,.66);--pillbg:rgba(20,20,18,.92);--redt:#ff8f7d;--onmint:#1d1b18;--pressedsub:rgba(29,27,24,.6);--bgover:linear-gradient(rgba(10,10,9,.35),rgba(10,10,9,.6))}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:96px}
+body{margin:0;color:var(--txt);font:16px/1.6 var(--font);background:#141311 url(img/bg.webp) center/cover fixed;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(1200px 700px at 70% -10%,rgba(126,232,208,.10),transparent 60%),var(--bgover);pointer-events:none;z-index:-1}
+.glass{background:linear-gradient(160deg,rgba(var(--fg),.08),rgba(var(--fg),.02)),var(--glass);border:1px solid var(--gbd);box-shadow:var(--ghl),var(--gsh);backdrop-filter:blur(28px) saturate(1.3);-webkit-backdrop-filter:blur(28px) saturate(1.3)}
+button{font:inherit;color:inherit;cursor:pointer}a{color:inherit}
+:focus-visible{outline:2px solid var(--m2);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid rgba(var(--fg),.1)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;color:var(--dim);font-size:12px;font-weight:600}.stack td:empty{display:none}}
+
+/* 晨霧玻璃（淺色） */
+html[data-theme=light]{color-scheme:light;--fg:29,27,24;--txt:#1d1b18;--mut:rgba(29,27,24,.74);--dim:rgba(29,27,24,.56);
+--glass:rgba(255,255,255,.66);--gbd:rgba(29,27,24,.10);--ghl:inset 0 1px 0 rgba(255,255,255,.95),inset 0 0 0 1px rgba(255,255,255,.35);
+--gsh:0 2.4rem 6rem -3rem rgba(70,60,40,.28);--card:rgba(29,27,24,.04);--cardb:rgba(29,27,24,.12);--solid:#1d1b18;--solidfg:#fff;
+--nodebg:rgba(255,255,255,.80);--pillbg:rgba(255,255,255,.96);--m2:#17977f;--m3:#0f7d6c;--amb:#b8740a;--red:#d24a35;--redt:#c0402b;--blu:#2f6fd6;
+--pressedsub:rgba(255,255,255,.68);--bgover:linear-gradient(rgba(247,245,240,.80),rgba(247,245,240,.92))}
+html[data-theme=light] body{background-color:#f4f2ed}
+html[data-theme=light] .glass{background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(255,255,255,.35)),var(--glass)}
+html[data-theme=light] .node{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.6)),var(--nodebg)}
+html[data-theme=light] .node.key{background:var(--grad)}
+html[data-theme=light] .gp .imp{color:color-mix(in srgb,var(--c) 62%,#1d1b18);border-color:color-mix(in srgb,var(--c) 70%,#1d1b18)}
+html[data-theme=light] .wl.br{border-color:rgba(23,151,127,.45)}
+html[data-theme=light] img{box-shadow:0 1px 0 rgba(29,27,24,.06)}
+.thm{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--gbd);flex:none}
+.thm svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8}
+.thm .sun{display:none}html[data-theme=light] .thm .sun{display:block}html[data-theme=light] .thm .moon{display:none}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:rgba(var(--fg),.7)" stroke-width="1.6"/></marker><marker id="ahb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--m2)" stroke-width="1.6"/></marker><marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" style="stroke:var(--red)" stroke-width="1.6"/></marker></defs></svg>
+
+<style>
+.top{position:sticky;top:14px;z-index:20;max-width:1320px;margin:14px auto 0;padding:0 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px;padding:8px 20px 8px 8px;border-radius:99px;text-decoration:none}
+.brand i{width:40px;height:40px;border-radius:50%;background:var(--solid);display:grid;place-items:center;flex:none}
+.brand i svg{width:20px;height:20px;stroke:var(--solidfg);fill:none;stroke-width:2}
+.brand small{display:block;font-size:12px;color:var(--mut);line-height:1.2}.brand b{font-size:15px;line-height:1.25}
+.nav{display:flex;gap:4px;padding:6px;border-radius:99px}
+.nav a{padding:9px 18px;border-radius:99px;text-decoration:none;font-size:14px;font-weight:600;color:var(--mut);white-space:nowrap}
+.nav a[aria-current=true]{background:var(--solid);color:var(--solidfg)}
+@media(max-width:860px){.brand small{display:none}.brand{padding-right:14px}.nav{overflow-x:auto;scrollbar-width:none}.nav a{padding:9px 12px}}
+@media(max-width:560px){.brand span{display:none}.brand{padding:6px}.top{gap:8px}}
+</style>
+<header class="top">
+  <a class="brand glass" href="#flow"><i><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v18M15 12h1"/></svg></i><span><small>SpaceMe · 概念雛形</small><b>改版說明</b></span></a>
+  <nav class="nav glass" aria-label="頁面">
+    <a href="#flow" data-nav="flow">改版流程</a>
+    <a href="#map" data-nav="map">功能地圖</a>
+    <a href="#process" data-nav="process">狀態與流程</a>
+    <a href="#logic" data-nav="logic">邏輯檢查</a>
+  </nav>
+  <button type="button" class="thm glass" id="thm" aria-label="切換深淺色"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.5M12 19.5V22M4.2 4.2l1.8 1.8M18 18l1.8 1.8M2 12h2.5M19.5 12H22M4.2 19.8 6 18M18 6l1.8-1.8"/></svg></button>
+</header>
+
+<style>
+main{max-width:1320px;margin:0 auto;padding:28px 16px 80px}
+.view[hidden]{display:none}
+h1,h2,h3{margin:0;letter-spacing:-.01em}
+h1{font-size:clamp(30px,4.2vw,48px);line-height:1.08;font-weight:800}
+h2{font-size:clamp(24px,2.8vw,34px);line-height:1.12;font-weight:800}
+.lead{color:var(--mut);font-size:17px;max-width:62ch;margin:12px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;margin:18px 0 22px}
+.roles{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:99px;border:1px solid var(--cardb);background:var(--card);font-size:14px;font-weight:600;min-height:40px}
+.chip::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.chip small{color:var(--dim);font-weight:500;font-size:12px}
+button.chip[aria-pressed=true]{background:var(--solid);color:var(--solidfg);border-color:transparent}
+button.chip[aria-pressed=true] small{color:var(--pressedsub)}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.roles{justify-content:flex-start}}
+</style>
+<main>
+
+<section class="view" id="v-flow">
+  <div class="hero">
+    <div>
+      <h1>四個獨立雛形，串成一條完整流程</h1>
+      <p class="lead">從預約、到場報到、使用、離場，到逾時處分與後台治理。點流程節點，看每個角色在那一步的畫面與功能。</p>
+    </div>
+    <div>
+      <div class="roles" id="roleFilter" role="group" aria-label="依角色篩選"></div>
+    </div>
+  </div>
+
+<style>
+.board{position:relative;border-radius:36px;padding:34px}
+.flow{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:auto auto auto;column-gap:92px;row-gap:78px}
+.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.wires path{fill:none;stroke:rgba(var(--fg),.5);stroke-width:1.6}
+.wires path.dash{stroke-dasharray:5 6;stroke:rgba(var(--fg),.34)}
+.wires path.br{stroke:var(--m2)}.wires path.bad{stroke:var(--red)}
+.wl{position:absolute;transform:translate(-50%,-50%);font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--pillbg);border:1px solid var(--cardb);color:var(--mut);white-space:nowrap;pointer-events:none}
+.wl.br{color:var(--m2);border-color:rgba(126,232,208,.45)}.wl.bad{color:var(--redt);border-color:rgba(255,106,85,.5)}
+.node{position:relative;text-align:left;text-decoration:none;color:inherit;border-radius:26px;padding:18px 18px 16px;background:linear-gradient(160deg,rgba(var(--fg),.10),rgba(var(--fg),.03)),var(--nodebg);border:1px solid var(--cardb);box-shadow:var(--ghl);display:flex;flex-direction:column;gap:8px;transition:transform .35s var(--out),opacity .3s,border-color .3s}
+.node:hover{transform:translateY(-3px);border-color:rgba(126,232,208,.55)}
+.node.key{background:var(--grad);color:var(--onmint);border-color:transparent}
+.node.key .nl,.node.key .tag{color:rgba(20,62,55,.85)}
+.node.key .rs i{box-shadow:0 0 0 2px rgba(var(--fg),.6)}
+.node .no{font-size:12px;font-weight:700;color:var(--dim)}.node.key .no{color:var(--ong)}
+.node h3{font-size:19px;line-height:1.25;font-weight:800}
+.nl{font-size:14px;color:var(--mut);line-height:1.5}
+.nf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding-top:6px}
+.rs{display:flex;gap:4px}.rs i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.tag{font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid currentColor;color:var(--m2)}
+.tag.keep{color:var(--dim)}
+.node.dimmed{opacity:.22}
+.n-book{grid-area:1/1}.n-checkin{grid-area:1/2}.n-use{grid-area:1/3}.n-release{grid-area:1/4}.n-exception{grid-area:2/1}.n-walkin{grid-area:2/2}
+.n-admin{grid-area:3/1/4/5;flex-direction:row;align-items:center;gap:22px;flex-wrap:wrap}
+.n-admin .txt{flex:1 1 320px;display:flex;flex-direction:column;gap:6px}
+.n-admin .mods{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 380px}
+.n-admin .mods span{font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--card);border:1px solid var(--cardb)}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--dim);margin:14px 6px 0;justify-content:flex-end}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{width:28px;border-top:1.6px solid rgba(var(--fg),.5)}.legend i.b{border-color:var(--m2)}.legend i.d{border-top-style:dashed}
+@media(max-width:1180px){.flow{column-gap:60px}.wl.sm{display:none}}
+@media(max-width:900px){
+ .board{padding:18px;border-radius:28px}
+ .flow{grid-template-columns:1fr;row-gap:30px}.wires,.wl{display:none}
+ .node,.n-admin{grid-area:auto}.n-book{order:1}.n-checkin{order:2}.n-use{order:3}.n-release{order:4}.n-walkin{order:5}.n-exception{order:6}.n-admin{order:7}.legend{display:none}
+ .node:not(.n-admin)::after{content:attr(data-next);position:absolute;left:24px;top:100%;margin-top:4px;font-size:12px;color:var(--dim)}
+}
+</style>
+  <div class="board glass">
+    <div class="flow" id="flowGrid">
+      <svg class="wires" id="wires" aria-hidden="true"></svg>
+    </div>
+  </div>
+  <div class="legend"><span><i></i>主流程</span><span><i class="b"></i>分支</span><span><i class="d"></i>寫入中控台</span></div>
+</section>
+
+<style>
+.sec{margin-top:56px}
+.sec>p.lead{margin-bottom:22px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.ic{border-radius:28px;padding:22px;display:flex;flex-direction:column;gap:10px}
+.ic .ver{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;color:var(--mut)}
+.ic .ver b{color:var(--txt);background:var(--card);border:1px solid var(--cardb);padding:2px 10px;border-radius:99px}
+.ic .ver b.new{background:var(--grad);color:var(--onmint);border-color:transparent}
+.ic h3{font-size:20px;display:flex;align-items:center;gap:10px}.ic h3::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.ic ul{margin:0;padding-left:18px;color:var(--mut);font-size:15px}.ic li{margin:4px 0}
+.ic .for{font-size:13px;color:var(--dim);margin-top:auto}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.cards{grid-template-columns:1fr}}
+.gaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gp{border-radius:24px;padding:20px 22px}
+.gp h3{font-size:17px;line-height:1.35}.gp p{margin:8px 0 0;color:var(--mut);font-size:15px}
+.gp .imp{display:inline-block;margin-bottom:10px;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;color:var(--c);border:1px solid var(--c)}
+@media(max-width:1000px){.gaps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.gaps{grid-template-columns:1fr}}
+.spec{margin-top:56px;border-radius:28px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:22px;align-items:center}
+.spec p{margin:6px 0 0;color:var(--mut);font-size:14px}
+.sw{display:flex;flex-wrap:wrap;gap:10px}
+.sw span{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}
+.sw i{width:34px;height:34px;border-radius:12px;background:var(--c);border:1px solid var(--cardb)}
+.sw .pill{padding:8px 16px;border-radius:99px;background:var(--solid);color:var(--solidfg);font-weight:700}
+.sw .pill2{padding:8px 16px;border-radius:99px;background:var(--card);border:1px solid var(--cardb);font-weight:600;color:var(--txt)}
+@media(max-width:800px){.spec{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-home-extra">
+  <div class="sec" id="changes">
+    <h2>每個介面改了什麼</h2>
+    <p class="lead">預約介面與中控台在原有版本上加功能，Kiosk 是新做的現場端，IoT 控制面板沿用。</p>
+    <div class="cards" id="ifaceCards"></div>
+  </div>
+  <div class="sec" id="gaps">
+    <h2>雛形還做不到的事</h2>
+    <p class="lead">這些不影響展示流程，但正式開發前需要決定。</p>
+    <div class="gaps" id="gapCards"></div>
+  </div>
+  <div class="spec glass">
+    <div><b>本頁採用的視覺規範</b><p>晨霧玻璃深色版，與 IoT 控制面板、中控台、Kiosk、預約介面共用：毛玻璃面板、膠囊控制項、薄荷漸層強調。字體 Manrope + Noto Sans TC。</p></div>
+    <div class="sw">
+      <span><i style="--c:var(--grad)"></i>薄荷漸層</span>
+      <span><i style="--c:#7ee8d0"></i>#7EE8D0</span>
+      <span><i style="--c:#3cc4b4"></i>#3CC4B4</span>
+      <span><i style="--c:#ffb13d"></i>待報到</span>
+      <span><i style="--c:#ff6a55"></i>異常</span>
+      <span class="pill">主要動作</span><span class="pill2">次要動作</span>
+    </div>
+  </div>
+</section>
+
+<style>
+.crumb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.back{display:inline-flex;align-items:center;gap:8px;padding:10px 18px 10px 14px;border-radius:99px;text-decoration:none;font-weight:600;font-size:14px;min-height:44px}
+.steps{display:flex;gap:6px;overflow-x:auto;padding:6px;border-radius:99px;scrollbar-width:none}
+.steps a{flex:none;padding:8px 14px;border-radius:99px;text-decoration:none;font-size:13px;font-weight:600;color:var(--mut);white-space:nowrap}
+.steps a[aria-current=true]{background:var(--solid);color:var(--solidfg)}
+.sh{border-radius:32px;padding:28px;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:end}
+.sh .no{font-size:13px;font-weight:700;color:var(--m2)}
+.sh h1{margin-top:6px}
+.chg{border-radius:22px;padding:16px 18px;background:var(--grad);color:var(--onmint)}
+.chg b{display:block;font-size:13px;color:var(--ong)}.chg p{margin:4px 0 0;font-size:15px;font-weight:600;line-height:1.5}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:22px 0 14px}
+.tabs .chip{cursor:pointer}
+@media(max-width:900px){.sh{grid-template-columns:1fr;padding:22px}}
+</style>
+<section class="view" id="v-step" hidden>
+  <div class="crumb">
+    <a class="back glass" href="#flow"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg>流程總覽</a>
+    <nav class="steps glass" id="stepNav" aria-label="流程步驟"></nav>
+  </div>
+  <div class="sh glass">
+    <div><div class="no" id="sNo"></div><h1 id="sTitle"></h1><p class="lead" id="sLead"></p></div>
+    <div class="chg"><b>這次改版</b><p id="sChange"></p></div>
+  </div>
+  <div class="tabs" id="roleTabs" role="tablist" aria-label="角色"></div>
+
+<style>
+.pane{border-radius:32px;padding:22px;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px}
+.gal{display:flex;flex-direction:column;gap:12px}
+.track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;border-radius:20px}
+.track::-webkit-scrollbar{display:none}
+.track figure{margin:0;flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;gap:10px}
+.track figure.tall{flex-basis:calc(50% - 7px)}
+@media(min-width:1180px){.track figure.tall{flex-basis:calc(33.333% - 10px)}}
+.shot{display:block;width:100%;padding:0;border:1px solid var(--cardb);border-radius:18px;overflow:hidden;background:#0c0c0b;cursor:zoom-in}
+.shot img{display:block;width:100%;height:auto}
+.track figure.tall .shot{aspect-ratio:9/16}.track figure.tall .shot img{height:100%;object-fit:cover;object-position:top}
+figcaption{font-size:14px;color:var(--mut)}figcaption b{color:var(--txt);margin-right:6px}
+.gctl{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dots{display:flex;gap:6px;flex-wrap:wrap}.dots button{width:44px;height:28px;border:0;background:none;padding:0;display:grid;place-items:center}
+.dots button::after{content:"";width:22px;height:4px;border-radius:4px;background:rgba(var(--fg),.25)}
+.dots button[aria-current=true]::after{background:var(--m2)}
+.arw{display:flex;gap:6px}.arw button{width:44px;height:44px;border-radius:50%;border:1px solid var(--cardb);background:var(--card);display:grid;place-items:center}
+.arw svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round}
+.side{display:flex;flex-direction:column;gap:14px}
+.who{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:20px;background:var(--card);border:1px solid var(--cardb)}
+.who i{width:38px;height:38px;border-radius:50%;background:var(--c);flex:none}
+.who b{display:block;font-size:16px}.who small{color:var(--mut);font-size:13px}
+.feats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.feats li{padding:12px 2px;border-bottom:1px solid rgba(var(--fg),.08);font-size:15px;color:var(--mut);display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px}
+.feats li::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--m2);margin-top:9px}
+.feats li b{color:var(--txt);font-weight:700}
+.feats li em{font-style:normal;font-size:12px;font-weight:700;color:var(--onmint);background:var(--m2);padding:1px 8px;border-radius:99px;margin-left:6px;white-space:nowrap}
+.note{font-size:14px;color:var(--mut);padding:12px 14px;border-radius:16px;border:1px dashed rgba(255,177,61,.55);background:rgba(255,177,61,.06)}
+.note b{color:var(--amb)}
+@media(max-width:1000px){.pane{grid-template-columns:1fr;padding:16px}}
+.track{align-items:flex-start}
+@media(max-width:560px){.track figure.tall{flex-basis:52%}.dots button{width:30px}.dots button::after{width:18px}}
+</style>
+  <div class="pane glass" id="pane" role="tabpanel"></div>
+
+<style>
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.box{border-radius:26px;padding:20px 22px}
+.box h3{font-size:16px;margin-bottom:10px}
+.rule{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;padding:10px 0;border-bottom:1px solid rgba(var(--fg),.08);font-size:14px;color:var(--mut)}
+.rule:last-child{border:0}
+.rule code{font:700 13px var(--font);color:var(--onmint);background:var(--m1);padding:2px 9px;border-radius:99px;height:max-content}
+.rule b{color:var(--txt)}
+.pn{display:flex;justify-content:space-between;gap:12px;margin-top:16px}
+.pn a{display:flex;flex-direction:column;padding:14px 22px;border-radius:24px;text-decoration:none;min-width:0;max-width:48%}
+.pn a small{color:var(--dim);font-size:12px}.pn a b{font-size:16px}
+.pn a.nx{text-align:right;margin-left:auto}
+@media(max-width:800px){.below{grid-template-columns:1fr}}
+</style>
+  <div class="below" id="below"></div>
+  <div class="pn" id="pn"></div>
+</section>
+
+<style>
+.vh{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:end;margin:18px 0 22px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.kpi{border-radius:22px;padding:12px 18px;min-width:118px}
+.kpi small{display:block;font-size:12px;color:var(--mut);font-weight:600}.kpi b{font-size:30px;line-height:1.15;font-weight:800}
+.kpi.g{background:var(--grad);color:var(--onmint)}.kpi.g small{color:var(--ong)}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.bar button.chip{cursor:pointer}
+.layer{border-radius:28px;padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.layer>b{font-size:13px;color:var(--dim);flex:none;width:72px}
+.ch{display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:99px;background:var(--card);border:1px solid var(--cardb);font-size:14px;font-weight:600}
+.ch i{width:28px;height:28px;border-radius:50%;background:var(--solid);color:var(--solidfg);display:grid;place-items:center;font:800 13px var(--font);font-style:normal}
+.ch small{color:var(--dim);font-weight:500;font-size:12px}
+.svc{padding:8px 14px;border-radius:99px;border:1px dashed rgba(var(--fg),.28);font-size:13px;font-weight:600;color:var(--mut)}
+.arrowdown{display:flex;justify-content:center;color:var(--dim);font-size:13px;padding:6px 0}
+.doms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.dom{border-radius:24px;padding:16px}
+.dom h3{font-size:16px}.dom>p{margin:2px 0 10px;font-size:12px;color:var(--dim)}
+.fx{list-style:none;margin:0;padding:0}
+.fx li{display:grid;grid-template-columns:12px minmax(0,1fr);gap:8px;padding:7px 0;border-top:1px solid rgba(var(--fg),.07);font-size:13.5px;line-height:1.4;transition:opacity .25s}
+.fx li::before{content:"";width:9px;height:9px;border-radius:50%;margin-top:5px;background:var(--s)}
+.fx li.off{opacity:.18}
+.fx small{display:block;color:var(--amb);font-size:12px;margin-top:2px}.fx li[data-s=gap] small{color:var(--redt)}
+.fx .lt{display:inline-flex;gap:3px;margin-left:6px;vertical-align:1px}.fx .lt i{font:700 10px/16px var(--font);font-style:normal;width:16px;text-align:center;border-radius:5px;background:rgba(var(--fg),.12);color:var(--mut)}
+.sk{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin:12px 4px 0}
+.sk span{display:flex;align-items:center;gap:6px}.sk i{width:9px;height:9px;border-radius:50%;background:var(--s)}
+@media(max-width:1200px){.doms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:900px){.vh{grid-template-columns:1fr}.kpis{justify-content:flex-start}.doms{grid-template-columns:repeat(2,minmax(0,1fr))}.layer>b{width:100%}}
+@media(max-width:560px){.doms{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-map" hidden>
+  <div class="vh">
+    <div><h1>功能地圖</h1><p class="lead">十個功能領域，由五個端點共用同一套規則與資料。雛形已經涵蓋大部分操作面，缺的集中在額度、權限、通知與規則分層。</p></div>
+    <div class="kpis" id="mapKpi"></div>
+  </div>
+  <div class="bar" id="mapFilter" role="group" aria-label="篩選功能"></div>
+  <div class="layer glass"><b>使用者端</b><div style="display:flex;gap:8px;flex-wrap:wrap" id="mapCh"></div></div>
+  <div class="arrowdown">↓ 讀寫同一份資料與規則</div>
+  <div class="doms" id="mapDoms"></div>
+  <div class="arrowdown">↓</div>
+  <div class="layer glass"><b>共用服務</b><div style="display:flex;gap:8px;flex-wrap:wrap" id="mapSvc"></div></div>
+  <div class="sk"><span style="--s:#7ee8d0"><i></i>雛形已有</span><span style="--s:#ffb13d"><i></i>部分完成或各端不一致</span><span style="--s:#ff6a55"><i></i>缺</span><span>字母：W 預約介面　K Kiosk　I IoT 面板　D 門口讀卡機　C 中控台</span></div>
+</section>
+
+<style>
+.blk{margin-top:44px}.blk:first-of-type{margin-top:0}
+.blk>h2{margin-bottom:6px}.blk>p.lead{margin-bottom:18px}
+.sm2{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:110px;row-gap:96px;padding:6px}
+.st{position:relative;border-radius:22px;padding:16px 18px;background:linear-gradient(160deg,rgba(var(--fg),.10),rgba(var(--fg),.03)),var(--nodebg);border:1px solid var(--cardb);box-shadow:var(--ghl)}
+.st b{display:block;font-size:17px}.st span{font-size:13px;color:var(--mut)}
+.st.main{border-color:rgba(126,232,208,.5)}.st.bad{border-color:rgba(255,106,85,.6)}
+.st.hl{background:var(--grad);color:var(--onmint);border-color:transparent}.st.hl span{color:var(--ong)}
+.wrap{border-radius:32px;padding:28px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--dim);font-weight:700;padding:10px 12px;border-bottom:1px solid rgba(var(--fg),.14)}
+td{padding:11px 12px;border-bottom:1px solid rgba(var(--fg),.07);color:var(--mut);vertical-align:top}
+td:first-child,td b{color:var(--txt);font-weight:700}
+td code{font:700 12px var(--font);padding:2px 8px;border-radius:99px;background:var(--m1);color:var(--onmint);white-space:nowrap}
+.sps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sp{display:grid;grid-template-columns:14px minmax(0,1fr);gap:10px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--cardb)}
+.sp i{width:12px;height:12px;border-radius:50%;background:var(--c);margin-top:5px}.sp b{display:block;font-size:15px}.sp span{font-size:13px;color:var(--mut)}
+.tri{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:center}
+.tri .src{border-radius:24px;padding:20px;background:var(--grad);color:var(--onmint)}
+.tri .src b{display:block;font-size:20px}.tri .src span{font-size:14px;color:var(--ong)}
+.tri ol{list-style:none;margin:0;padding:0;counter-reset:t;display:flex;flex-direction:column;gap:8px}
+.tri li{display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px;border-radius:18px;background:var(--card);border:1px solid var(--cardb);font-size:14px;color:var(--mut)}
+.tri li b{color:var(--txt);font-size:15px}.tri li code{font:700 12px var(--font);color:var(--dim)}
+.tri small{display:block;margin-top:10px;color:var(--dim);font-size:13px}
+.chain{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:28px;position:relative}
+.cs{position:relative;border-radius:22px;padding:16px;background:var(--card);border:1px solid var(--cardb)}
+.cs:not(:last-child)::after{content:"→";position:absolute;right:-22px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:18px}
+.cs b{display:block;font-size:15px;margin-bottom:4px}.cs p{margin:0;font-size:13.5px;color:var(--mut);line-height:1.5}
+.cs em{display:inline-block;margin-top:8px;font-style:normal;font-size:11.5px;font-weight:700;padding:2px 8px;border-radius:99px;color:var(--amb);border:1px solid rgba(255,177,61,.5)}
+.cs code{font:700 12px var(--font);color:var(--dim);display:block;margin-top:8px}
+.side2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.side2 div{padding:12px 16px;border-radius:18px;border:1px dashed rgba(var(--fg),.24);font-size:13.5px;color:var(--mut)}.side2 b{display:block;color:var(--txt);font-size:14px}
+.tag2{font-size:12px;font-weight:700;color:var(--m2);margin-left:8px}
+@media(max-width:1100px){.sps{grid-template-columns:repeat(2,minmax(0,1fr))}.sm2{column-gap:60px}}
+@media(max-width:900px){.wrap{padding:18px;border-radius:26px}.sm2{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px;row-gap:12px}.sm2 .st{grid-area:auto!important}.chain{grid-auto-flow:row}.cs:not(:last-child)::after{content:"↓";right:auto;left:22px;top:auto;bottom:-24px;transform:none}.tri{grid-template-columns:1fr}.tri li{grid-template-columns:1fr}.side2{grid-template-columns:1fr}}
+@media(max-width:560px){.sps{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-process" hidden>
+  <div class="vh">
+    <div><h1>狀態與流程</h1><p class="lead">正式版建議的規則運作方式。標示「修改」的地方與目前雛形做法不同，原因見「邏輯檢查」。</p></div>
+  </div>
+  <div class="blk">
+    <h2>一筆預約的生命週期</h2>
+    <p class="lead">8 個狀態，四個介面共用。每次狀態改變都寫入稽核。</p>
+    <div class="wrap glass">
+      <div class="sm2" id="smGrid"><svg class="wires" id="smWires" aria-hidden="true"></svg></div>
+    </div>
+    <div class="wrap glass" style="margin-top:14px"><table class="stack"><thead><tr><th>從</th><th>到</th><th>觸發</th><th>條件與結果</th><th>規則</th></tr></thead><tbody id="trBody"></tbody></table></div>
+  </div>
+  <div class="blk">
+    <h2>空間狀態</h2>
+    <p class="lead">地圖、Kiosk 平面圖、中控台 3D 現場用同一組顏色與名稱。</p>
+    <div class="sps" id="spBox"></div>
+  </div>
+  <div class="blk">
+    <h2>刷證後系統怎麼分流</h2>
+    <p class="lead">Kiosk 與門口讀卡機都走這個判斷，由上而下，第一個符合的條件決定結果。</p>
+    <div class="wrap glass tri"><div class="src"><b>刷證或掃 QR</b><span>核身後依序判斷</span></div><div><ol id="triBox"></ol><small>每條路結束後 8 秒自動登出；任何畫面都能按「需要協助」。</small></div></div>
+  </div>
+  <div class="blk">
+    <h2>違規與停權</h2>
+    <p class="lead">只有未報到會記點。主動釋放與無人釋出不記點；暫離逾時是否記點待決定（D2）。</p>
+    <div class="wrap glass"><div class="chain" id="vioBox"></div><div class="side2" id="vioSide"></div></div>
+  </div>
+  <div class="blk">
+    <h2>供電與環控</h2>
+    <p class="lead">節能不能犧牲安全：有人在場時不無預警關燈。</p>
+    <div class="wrap glass"><div class="chain" id="pwBox"></div></div>
+  </div>
+</section>
+
+<style>
+.fd{display:flex;flex-direction:column;gap:12px}
+.fi{border-radius:26px;padding:20px 22px;transition:opacity .25s}
+.fi[hidden]{display:none}
+.fh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.fh h3{font-size:18px;flex:1 1 280px}
+.sev{font-size:12px;font-weight:800;padding:3px 10px;border-radius:99px;color:#1d1b18;background:var(--c);flex:none}
+.cat{font-size:12px;color:var(--dim);font-weight:600}
+.dl{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:99px;border:1px solid var(--m2);color:var(--m2);text-decoration:none}
+.fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:12px}
+.fg div{font-size:14px;color:var(--mut);line-height:1.6}
+.fg b{display:block;font-size:12px;color:var(--dim);margin-bottom:2px}
+.fg .fix{color:var(--txt)}.fg .fix b{color:var(--m2)}
+.decs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dc{border-radius:24px;padding:18px 20px}
+.dc .id{font:800 12px var(--font);color:var(--m2)}.dc h3{font-size:17px;margin:4px 0 10px}
+.dc p{margin:0 0 6px;font-size:14px;color:var(--mut)}.dc p b{color:var(--txt)}
+.st2{font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.st2.n{color:var(--m2)}.st2.m{color:var(--amb)}.st2.k{color:var(--dim)}.st2.s{color:var(--blu)}
+@media(max-width:900px){.fg{grid-template-columns:1fr;gap:10px}.decs{grid-template-columns:1fr}}
+@media(max-width:1100px) and (min-width:901px){.decs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="view" id="v-logic" hidden>
+  <div class="vh">
+    <div><h1 id="lgTitle">設定邏輯檢查</h1><p class="lead" id="lgLead"></p></div>
+    <div class="kpis" id="lgKpi"></div>
+  </div>
+  <div class="blk">
+    <div class="bar" id="lgFilter" role="group" aria-label="依風險篩選"></div>
+    <div class="fd" id="lgList"></div>
+  </div>
+  <div class="blk" id="rules">
+    <h2>建議的規則表</h2>
+    <p class="lead">12 條規則，可在場域、空間類型、單一空間三層設定，下層覆寫上層。預設值為建議，需依客戶調整。</p>
+    <div class="wrap glass"><table class="stack"><thead><tr><th>編號</th><th>規則</th><th>參數與建議預設</th><th>設定層級</th><th>相對雛形</th></tr></thead><tbody id="ruleBody"></tbody></table></div>
+  </div>
+  <div class="blk" id="decisions">
+    <h2>需要你決定的 6 件事</h2>
+    <p class="lead">這些沒有標準答案，取決於客戶的管理風格。「建議」是我的推薦，另一選項附上代價。</p>
+    <div class="decs" id="decBox"></div>
+  </div>
+</section>
+</main>
+
+<style>
+dialog{border:0;padding:0;background:transparent;max-width:min(96vw,1700px);max-height:94vh}
+dialog::backdrop{background:rgba(8,8,7,.86);backdrop-filter:blur(6px)}
+dialog img{display:block;max-width:min(96vw,1700px);max-height:86vh;width:auto;height:auto;border-radius:18px;margin:auto}
+dialog p{color:var(--mut);text-align:center;font-size:14px;margin:10px 0 0}
+dialog button{position:fixed;top:16px;right:16px;width:44px;height:44px;border-radius:50%;border:1px solid var(--cardb);background:var(--pillbg);font-size:22px}
+footer{max-width:1320px;margin:0 auto;padding:0 16px 40px;color:var(--dim);font-size:13px}
+</style>
+<script src="arch.js"></script>
+<dialog id="lb"><button type="button" aria-label="關閉">×</button><img alt=""><p></p></dialog>
+<footer>畫面截自各雛形現行版本（預約介面 v7、Kiosk v2、IoT 控制面板、中控台概念雛形版），資料皆為示意。2026-12-19。</footer>
+
+<script>
+{
+const R={
+  user:{n:"預約者",ui:"預約介面 v7 · 電腦與手機",c:"#7ee8d0"},
+  kiosk:{n:"現場使用者",ui:"Kiosk v2 · 直立觸控",c:"#ecf8b8"},
+  room:{n:"空間使用者",ui:"IoT 控制面板 · 會議室平板",c:"#7fb2ff"},
+  admin:{n:"管理員",ui:"中控台 概念雛形版",c:"#ffb13d"},
+  sys:{n:"系統規則",ui:"R-01 至 R-07 自動執行",c:"#ff8f7d"}
+};
+const RULES={
+  "R-01":["報到寬限","開始後超過寬限未報到，自動釋出並記違規 1 次。中控台與預約介面預設 10 分鐘，Kiosk 為 15 分鐘。"],
+  "R-02":["無人釋出","移動感測器連續無人達設定時間（預設 15 分鐘），提前釋出空間。"],
+  "R-03":["報到供電","核身通過才開門；照明、空調、插座與螢幕同時開啟。"],
+  "R-04":["結束斷電","預約結束或釋出後，關閉照明、空調與插座。"],
+  "R-05":["無預約佔用","沒有預約卻偵測到有人時發出警示，不供電。"],
+  "R-06":["環境告警","CO₂ 超過門檻（預設 1000 ppm）發出警示。"],
+  "R-07":["違規停權","本月累計違規 3 次，自動停權 30 天，期間無法預約。"]
+};
+const S=[
+ {id:"book",no:"1",t:"找空間與預約",lead:"在 3D 樓層圖找到空位，時段可以訂到分鐘。",short:"3D 樓層圖找位，訂到分鐘",chg:"預約完成後直接顯示「下一步：報到」，寫明報到方式、期限與逾時後果。",tag:"強化",next:"↓ 到場",
+  roles:{
+   user:{shots:[["b_home","3D 樓層圖","可旋轉縮放，綠點是可預約的座位與空間"],["b_pop_z","座位卡","設備、容量、當日時間軸與空檔"],["b_book","選時段","精確到分鐘，快速時長，衝突即時提示"],["b_done_z","預約完成","新增報到提示，可直接前往我的預約"],["b_phone","手機版","查詢條件、座位卡、我的預約改為底部面板",1]],
+    feats:[["3D 樓層圖","拖曳旋轉、滾輪縮放，縮放有上下限"],["類型篩選","全部、座位、會議空間、電話亭"],["條件查詢","日期、時段、人數，標出符合的座位"],["座位卡","點圓點看設備、容量與當日時間軸，點空檔即開始預約"],["分鐘級預約","與下一筆重疊時直接提示可用到幾點"],["報到提示","預約完成即告知報到方式與期限","v7 新增"],["多裝置","電腦版、手機版、深淺主題"]]},
+   admin:{shots:[["c_cal","預約總表","各空間當日時段與現場時間線"]],
+    feats:[["預約總表","依樓層看全部預約與目前時間"],["60 分鐘內開始","右側清單列出即將開始的預約"]],
+    note:"雛形資料各自產生：預約介面訂的單不會出現在中控台。"}
+  },rules:["R-07"]},
+ {id:"checkin",no:"2",t:"到場報到",lead:"刷證核身，系統判斷這個人要報到、選位，還是被擋下。",short:"刷證核身，系統自動分流",chg:"新增 Kiosk 現場報到端；預約介面新增「待報到」等四種預約狀態。",tag:"新增",key:1,next:"↓ 報到成功",
+  roles:{
+   kiosk:{shots:[["K00_idle","待機即現場看板","空位數、最快釋出時間、各區空位",1],["K20_checkin","報到確認","座位、時段、報到期限與剩餘分鐘",1],["K21_group_1","討論室多人報到","成員逐一刷證，達最低人數才成立",1],["K22_done_checkin","完成頁","QR 帶走預約資訊，8 秒自動登出",1]],
+    feats:[["先刷證，再分流","讀者證、學生證或手機 QR；首頁不讓人選「報到或預約」"],["兩次點擊","有預約的人刷證後按一次報到即完成"],["規則寫在畫面上","報到期限、無人 15 分鐘釋出、離場刷證可釋放"],["討論室多人報到","顯示已到人數，可「稍後再補，先登出」"],["帶走憑證","完成頁顯示 QR（雛形為示意圖案）"],["隨時求助","每個畫面下方都有「需要協助」"]]},
+   user:{shots:[["b_mine_z","我的預約：待報到","報到方式、期限與本月違規累計"]],
+    feats:[["四種狀態","待報到、使用中、已釋放、未報到","v7 新增"],["報到方式","門口刷證、掃 QR，或到 Kiosk"],["模擬報到","雛形以「模擬刷證報到」按鈕示範"]]},
+   admin:{shots:[["c_home","即時現場","3D 樓層依狀態著色，上方為座位使用率、待報到與異常數"]],
+    feats:[["即時現場","使用中、待報到、暫離、異常、空閒五種狀態"],["時間軸","拖動或播放，看任一時刻的現場"],["現場處置","點空間或座位可代為報到、現場保留"]]},
+   sys:{shots:[["c_audit","稽核紀錄","每次報到寫入「報到成功，開門並供電」"]],
+    feats:[["核身即供電","核身通過才開門並供電（R-03）"],["全程留痕","報到事件寫入稽核，含對象、空間、規則編號"]]}
+  },rules:["R-03","R-01"]},
+ {id:"walkin",no:"2b",t:"現場選位",lead:"沒有預約，在 Kiosk 挑一個現在能坐的位子，選完即入座。",short:"沒有預約，現場挑位即入座",chg:"Kiosk 新功能：平面圖選位、條件篩選、「幫我選一個」。",tag:"新增",next:"↓ 另一分支",
+  roles:{
+   kiosk:{shots:[["K30_pick","平面圖選位","與 3D 場景同一份座標，可依條件篩選",1],["K31_sheet","座位與時數","30 分、1 小時，或用到下一筆預約前",1],["K32_confirm","確認入座","確認即視同報到，座位開始供電",1],["K94_full","目前滿位","顯示最快可能釋出的時間",1]],
+    feats:[["2D 平面圖","區域與座位編號和預約介面一致"],["條件篩選","有插座、安靜區、靠窗、無障礙"],["幫我選一個","依條件直接指派，跳過看圖"],["只訂現在","現場不能訂晚一點的時段，避免佔位"],["選位即報到","沒有寬限，確認後直接供電"],["滿位不是死路","顯示最快釋出時間與其他樓層查詢方式"]]}
+  },rules:["R-03"]},
+ {id:"use",no:"3",t:"使用中與環控",lead:"入座後在房內平板控制環境；管理員同步看到現場狀態。",short:"房內平板環控，後台同步",chg:"沿用 IoT 控制面板；中控台即時現場同步顯示使用狀態與待處理告警。",tag:"沿用",keep:1,next:"↓ 結束或提前離開",
+  roles:{
+   room:{shots:[["i_home","控制面板總覽","會議倒數、延長 15 分、情境模式、空調與照明"],["i_hvac","空調","溫度、風速、風向、定時關機"],["i_light","照明","各燈具亮度與色溫、快捷情境"],["i_cal","行事曆與預約","各空間當日預約"],["i_phone","手機版","同一套控制，直向排版",1]],
+    feats:[["會議卡","剩餘時間、延長 15 分、釋放空間"],["情境模式","會議、閒置、劇院一鍵切換"],["分項控制","空調、照明、窗簾、安防、能耗"],["多裝置","平板橫向、iPad 直向、手機"],["共用主題","深淺設定與預約介面、Kiosk 共用"]]},
+   user:{shots:[["b_inuse_z","我的預約：使用中","核身通過、已供電；可延長或提前釋放"]],
+    feats:[["使用中狀態","顯示核身時間與供電狀態"],["延長與釋放","延長 15 分、提前釋放","v7 新增"]]},
+   admin:{shots:[["c_home","即時現場與待處理","CO₂ 偏高、設備離線等告警集中在右側"]],
+    feats:[["點選看細節","點空間或座位，看預約與 IoT 環控"],["待處理清單","CO₂ 偏高、空調或感測器離線"],["即將開始","60 分鐘內開始的預約"]]},
+   sys:{shots:[["c_rule","規則設定","環境告警與無預約佔用可啟用或調整"]],
+    feats:[["環境告警","CO₂ 超過門檻即列入待處理（R-06）"],["無預約佔用","偵測到有人卻沒預約，警示且不供電（R-05）"]]}
+  },rules:["R-06","R-05"]},
+ {id:"release",no:"4",t:"延長與離場釋放",lead:"要多用就延長，提早走就釋放，空間立刻還給下一位。",short:"延長或主動釋放，位子立刻回收",chg:"Kiosk 新增離場刷證釋放；預約介面新增延長 15 分與提前釋放。",tag:"新增",next:"↓ 分支：沒有預約、逾時未報到",
+  roles:{
+   kiosk:{shots:[["K41_using","使用中再刷證","直接問「要離開了嗎」：釋放、延長 15 分或繼續使用",1],["K22_done_release","釋放完成","座位立刻開放，主動釋放不記違規",1]],
+    feats:[["離場刷證","比等無人偵測 15 分鐘快，也不必找自己的預約"],["主動釋放不記點","鼓勵離開時歸還座位"],["延長 15 分","在 Kiosk 直接延長"]]},
+   room:{shots:[["i_home","會議卡","延長 15 分、釋放空間就在房內面板上"]],
+    feats:[["房內延長","會議快結束時一鍵延長 15 分"],["釋放空間","提早結束時直接釋放"]]},
+   user:{shots:[["b_inuse_z","我的預約","延長 15 分、提前釋放"]],
+    feats:[["延長 15 分","下一筆預約緊接在後時無法延長"],["提前釋放","釋放後照明與插座依規則關閉"]]},
+   sys:{shots:[["c_audit","稽核紀錄","時段結束自動離場並斷電，寫入稽核"]],
+    feats:[["結束斷電","預約結束或釋出後斷電（R-04）"],["無人釋出","感測器連續無人即提前釋出（R-02）"]]}
+  },rules:["R-04","R-02"],gap:"延長在 Kiosk、IoT 面板、預約介面三處各自計算，尚未共用同一份預約資料。"},
+ {id:"exception",no:"5",t:"逾時、違規與停權",lead:"沒來就釋出並記點；本月累計 3 次停權 30 天。每個失敗畫面都有下一步。",short:"沒來就釋出記點，3 次停權",chg:"中控台新增「違規與停權」；Kiosk 與預約介面都顯示本月違規累計。",tag:"新增",next:"↓ 每個動作寫入中控台",
+  roles:{
+   kiosk:{shots:[["K91_released","逾時已釋出","說明原因與累計次數，可立刻重新選位",1],["K92_banned","停權中","顯示恢復日期與詢問管道",1]],
+    feats:[["被釋出能重來","逾時的人按「現在重新選位」即可"],["停權擋在核身後","說明原因、恢復日期、1F 服務台"],["其他例外","太早到、證件無效、滿位、閒置逾時、離線，共 7 種例外畫面"]]},
+   user:{shots:[["b_mine_z","違規累計","我的預約上方固定顯示「本月違規 x / 3」"]],
+    feats:[["違規累計","本月次數與停權門檻","v7 新增"],["模擬逾時","示範自動釋出與記點"],["停權中","無法預約，畫面直接提示"]]},
+   admin:{shots:[["c_viol","違規與停權","今日未報到、本月記點人數、停權中名單"]],
+    feats:[["違規名單","今日、本月先前、累計次數與狀態","新增"],["人工調整","撤銷 1 點、解除停權，皆寫入稽核"],["自動判定","違規由 R-01 判定，停權由 R-07 生效"]]}
+  },rules:["R-01","R-07"],gap:"報到寬限不一致：預約介面與中控台為 10 分鐘，Kiosk 為 15 分鐘。正式版應讀同一份規則設定。"},
+ {id:"admin",no:"6",t:"管理與治理",lead:"規則集中設定，每個動作都能追溯，用數據回頭調整。",short:"規則集中設定，每個動作可追溯",chg:"中控台新增「稽核紀錄」與「違規與停權」；規則統一編號 R-01 至 R-07。",tag:"強化",
+  roles:{
+   admin:{shots:[["c_rule","規則設定","八項規則，變更即時生效並寫入稽核"],["c_audit","稽核紀錄","依類別篩選，可匯出 CSV"],["c_stat","使用分析","預約時數對比實際使用、未報到釋出、自動斷電時數"],["c_dev","設備健康","介接方式、連線狀態，異常可建立工單"],["c_cal","預約總表","各空間當日時段"]],
+    feats:[["規則設定","寬限、無人釋出、CO₂ 告警、停權門檻與天數、報到供電、結束斷電、無預約佔用"],["稽核紀錄","核身與進出、違規與處分、預約異動、系統操作四類；匯出 CSV","新增"],["違規與停權","撤銷點數、解除停權","新增"],["使用分析","找出「訂了不用」的空間"],["設備健康","40 項設備的介接與連線狀態"]],
+    note:"無人釋出、報到供電、結束斷電在雛形中只記錄設定，不改變連動邏輯。"},
+   kiosk:{shots:[["K50_help","需要協助","選一項問題，管理中心會收到通知與機台位置",1]],
+    feats:[["現場回報","證件刷不過、座位被佔用、插座沒電、門打不開"]],
+    note:"規劃送進中控台待處理清單；雛形未連動。"}
+  },rules:["R-01","R-02","R-03","R-04","R-05","R-06","R-07"]}
+];
+const IFACE=[
+ {c:R.user.c,n:"預約介面",v:["v6","v7"],items:["預約完成提示報到","我的預約四種狀態","模擬報到、逾時","延長 15 分、提前釋放","本月違規累計與停權","手機版圓點點擊區加大"],who:"預約者 · 電腦與手機"},
+ {c:R.kiosk.c,n:"Kiosk 報到機",v:["","v2 新做"],items:["19 個畫面，直向 1080×1920","圖書館情境，獨立運作","刷證分流、報到、多人報到","現場選位、離場釋放","7 種例外畫面"],who:"現場使用者 · 大廳直立機"},
+ {c:R.admin.c,n:"管理員中控台",v:["3D 擬真版","概念雛形版"],items:["新增稽核紀錄（篩選、匯出 CSV）","新增違規與停權（撤銷、解除）","規則統一編號 R-01 至 R-07"],who:"管理員 · 桌機"},
+ {c:R.room.c,n:"IoT 控制面板",v:["","沿用"],items:["會議倒數、延長、釋放","情境模式與分項環控","晨霧玻璃視覺的來源"],who:"空間使用者 · 會議室平板"}
+];
+const GAPS=[
+ ["#ff6a55","影響展示","四個介面資料不互通","各自在瀏覽器內產生示意資料。在預約介面訂位，Kiosk 與中控台看不到。連動設計已規劃，目前決定先不做。"],
+ ["#ff6a55","影響正式版","報到寬限數值不一致","預約介面與中控台 10 分鐘，Kiosk 15 分鐘。官網公開寫 15。"],
+ ["#ffb13d","展示需說明","三個場景不同","預約介面是總部 3F 辦公室，Kiosk 是市立圖書館 3F，中控台是南港總部 12F 等四層樓。"],
+ ["#ffb13d","展示需說明","硬體未接","刷證與 QR 都以按鈕模擬，沒有接讀卡機或掃描器；螢幕規格未確認。"],
+ ["#ffb13d","展示需說明","延長在三處各算各的","Kiosk、IoT 面板、預約介面的延長 15 分沒有共用同一筆預約。"],
+ ["#7fb2ff","後續決定","部分規則只是設定值","中控台的無人釋出、報到供電、結束斷電只記錄設定，不改變連動邏輯。"]
+];
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const byId=Object.fromEntries(S.map(s=>[s.id,s]));
+const ORDER=["book","checkin","walkin","use","release","exception","admin"];
+
+/* role filter */
+let roleOn=null;
+$("#roleFilter").innerHTML=Object.entries(R).map(([k,r])=>`<button type="button" class="chip" style="--c:${r.c}" data-r="${k}" aria-pressed="false">${r.n}<small>${r.ui.split(" · ")[0]}</small></button>`).join("");
+$("#roleFilter").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;roleOn=roleOn===b.dataset.r?null:b.dataset.r;
+  document.querySelectorAll("#roleFilter [data-r]").forEach(x=>x.setAttribute("aria-pressed",x.dataset.r===roleOn));
+  document.querySelectorAll(".node").forEach(n=>n.classList.toggle("dimmed",!!roleOn&&!byId[n.dataset.id].roles[roleOn]))});
+
+/* nodes */
+const dotsOf=s=>Object.keys(s.roles).map(k=>`<i style="--c:${R[k].c}" title="${R[k].n}"></i>`).join("");
+const grid=$("#flowGrid");
+grid.insertAdjacentHTML("beforeend",S.map(s=>s.id==="admin"
+ ?`<a class="node n-admin" href="#step-admin" data-id="admin"><div class="txt"><span class="no">${s.no} · 貫穿全流程</span><h3>${s.t}</h3><span class="nl">${s.lead}</span></div><div class="mods"><span>規則設定</span><span>稽核紀錄 · 新增</span><span>違規與停權 · 新增</span><span>使用分析</span><span>設備健康</span><span>預約總表</span></div><div class="nf"><span class="rs">${dotsOf(s)}</span><span class="tag">${s.tag}</span></div></a>`
+ :`<a class="node n-${s.id}${s.key?" key":""}" href="#step-${s.id}" data-id="${s.id}" data-next="${s.next||""}"><span class="no">${s.no}</span><h3>${s.t}</h3><span class="nl">${s.short}</span><div class="nf"><span class="rs">${dotsOf(s)}</span><span class="tag${s.keep?" keep":""}">${s.tag}</span></div></a>`).join(""));
+
+/* wires: generic connector drawing. edge = [from,to,kind,label,cls,frac]; cls words: br dash sm bad */
+function wire(gridEl,svgEl,edges){
+  svgEl.querySelectorAll("path.e").forEach(p=>p.remove());gridEl.querySelectorAll(".wl").forEach(l=>l.remove());
+  if(innerWidth<=900||!gridEl.offsetParent)return;
+  const g=gridEl.getBoundingClientRect(),box=id=>{const r=gridEl.querySelector(`[data-id="${id}"]`).getBoundingClientRect();return{l:r.left-g.left,r:r.right-g.left,t:r.top-g.top,b:r.bottom-g.top,cx:(r.left+r.right)/2-g.left,cy:(r.top+r.bottom)/2-g.top}};
+  const add=(d,cls,mk,ms)=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.setAttribute("class","e "+cls);if(mk)p.setAttribute("marker-end",mk);if(ms)p.setAttribute("marker-start",ms);svgEl.append(p)};
+  for(const [f,t,k,lab,cls="",frac=.22] of edges){
+    const A=box(f),B=box(t),rr=14,c=" "+cls+" ",dash=c.includes(" dash "),mk=dash?"":c.includes(" bad ")?"url(#ahr)":c.includes(" br ")?"url(#ahb)":"url(#ah)";let lx,ly;
+    if(k==="h"){const y=Math.max(A.t,B.t)+Math.min(A.b-A.t,B.b-B.t)/2;add(`M${A.r+4} ${y}H${B.l-6}`,cls,mk);lx=(A.r+B.l)/2;ly=y-20}
+    else if(k==="v"){add(`M${A.cx} ${A.b+4}V${B.t-6}`,cls,mk);lx=A.cx;ly=(A.b+B.t)/2}
+    else if(k==="both"){add(`M${A.cx-10} ${A.b+4}V${B.t-6}`,cls,mk);add(`M${A.cx+10} ${B.t-4}V${A.b+6}`,cls,mk);lx=A.cx;ly=(A.b+B.t)/2}
+    else if(k==="vhv"){const x0=A.l+(A.r-A.l)*frac,my=(A.b+B.t)/2,s=B.cx<x0?-1:1;add(`M${x0} ${A.b+4}V${my-rr}Q${x0} ${my} ${x0+s*rr} ${my}H${B.cx-s*rr}Q${B.cx} ${my} ${B.cx} ${my+rr}V${B.t-6}`,cls,mk);lx=(x0+B.cx)/2;ly=my}
+    else{const y=A.cy;add(`M${A.r+4} ${y}H${B.cx-rr}Q${B.cx} ${y} ${B.cx} ${y-rr}V${B.b+6}`,cls,mk);lx=(A.r+B.cx)/2;ly=y}
+    if(lab){const l=document.createElement("span");l.className="wl "+cls;l.textContent=lab;l.style.left=lx+"px";l.style.top=ly+"px";gridEl.append(l)}
+  }
+}
+const EDGES=[["book","checkin","h",""],["checkin","use","h","報到成功","sm"],["use","release","h",""],
+ ["checkin","walkin","v","沒有預約","br"],["checkin","exception","vhv","逾時未報到","br"],["exception","walkin","h","重新選位","br sm"],["walkin","use","hv","選位即報到","br"],
+ ["exception","admin","v","記點 · 停權","dash"],["walkin","admin","v","寫入稽核","dash"],["release","admin","v","寫入稽核","dash"]];
+const draw=()=>wire(grid,$("#wires"),EDGES);
+const ro=new ResizeObserver(draw);ro.observe(grid);
+document.fonts&&document.fonts.ready.then(()=>{draw();drawStates()});
+
+/* home extras */
+$("#ifaceCards").innerHTML=IFACE.map(i=>`<article class="ic glass" style="--c:${i.c}"><h3>${i.n}</h3><div class="ver">${i.v[0]?`<b>${i.v[0]}</b><span>→</span>`:""}<b class="${i.v[1]==="沿用"?"":"new"}">${i.v[1]}</b></div><ul>${i.items.map(x=>`<li>${x}</li>`).join("")}</ul><div class="for">${i.who}</div></article>`).join("");
+$("#gapCards").innerHTML=GAPS.map(([c,imp,h,p])=>`<article class="gp glass" style="--c:${c}"><span class="imp">${imp}</span><h3>${h}</h3><p>${p}</p></article>`).join("");
+
+/* step view */
+$("#stepNav").innerHTML=ORDER.map(id=>`<a href="#step-${id}" data-s="${id}">${byId[id].no} ${byId[id].t}</a>`).join("");
+let cur=null,curRole=null;
+function renderStep(id,role){
+  const s=byId[id];cur=id;const ks=Object.keys(s.roles);curRole=role&&s.roles[role]?role:ks[0];
+  $("#sNo").textContent="流程 "+s.no;$("#sTitle").textContent=s.t;$("#sLead").textContent=s.lead;$("#sChange").textContent=s.chg;
+  document.querySelectorAll("#stepNav a").forEach(a=>a.setAttribute("aria-current",a.dataset.s===id));
+  $("#stepNav [aria-current=true]").scrollIntoView({block:"nearest",inline:"center"});
+  $("#roleTabs").innerHTML=ks.map(k=>`<button type="button" role="tab" class="chip" style="--c:${R[k].c}" data-r="${k}" aria-selected="${k===curRole}" aria-pressed="${k===curRole}">${R[k].n}<small>${R[k].ui.split(" · ")[0]}</small></button>`).join("");
+  renderPane();
+  $("#below").innerHTML=`<div class="box glass"><h3>相關規則</h3>${s.rules.map(c=>`<div class="rule"><code>${c}</code><span><b>${RULES[c][0]}</b>　${RULES[c][1]}</span></div>`).join("")}</div>`+
+    `<div class="box glass"><h3>這一步涉及的角色</h3>${ks.map(k=>`<div class="rule"><code style="background:${R[k].c}">${R[k].n}</code><span>${R[k].ui}</span></div>`).join("")}${s.gap?`<div class="note" style="margin-top:12px"><b>落差</b>　${s.gap}</div>`:""}</div>`;
+  const i=ORDER.indexOf(id),pv=ORDER[i-1],nx=ORDER[i+1];
+  $("#pn").innerHTML=(pv?`<a class="glass" href="#step-${pv}"><small>上一步</small><b>${byId[pv].no} ${byId[pv].t}</b></a>`:"")+(nx?`<a class="glass nx" href="#step-${nx}"><small>下一步</small><b>${byId[nx].no} ${byId[nx].t}</b></a>`:`<a class="glass nx" href="#flow"><small>看完了</small><b>回流程總覽</b></a>`);
+}
+function renderPane(){
+  const r=byId[cur].roles[curRole],sh=r.shots;
+  $("#pane").innerHTML=`<div class="gal"><div class="track" id="track">${sh.map(([f,t,c,tall],i)=>`<figure class="${tall?"tall":""}"><button type="button" class="shot" data-i="${i}" aria-label="放大：${t}"><img src="img/${f}.webp" alt="${t}：${c}" loading="lazy"></button><figcaption><b>${t}</b>${c}</figcaption></figure>`).join("")}</div>`+
+   (sh.length>1?`<div class="gctl"><div class="dots" id="gdots">${sh.map((x,i)=>`<button type="button" data-g="${i}" aria-label="第 ${i+1} 張：${x[1]}" aria-current="${i===0}"></button>`).join("")}</div><div class="arw"><button type="button" data-d="-1" aria-label="上一張"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-d="1" aria-label="下一張"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>`:"")+`</div>`+
+   `<div class="side"><div class="who" style="--c:${R[curRole].c}"><i></i><div><b>${R[curRole].n}</b><small>${R[curRole].ui}</small></div></div><ul class="feats">${r.feats.map(([a,b,n])=>`<li><span><b>${a}</b>${n?`<em>${n}</em>`:""}<br>${b}</span></li>`).join("")}</ul>${r.note?`<div class="note"><b>注意</b>　${r.note}</div>`:""}</div>`;
+  const tr=$("#track"),figs=[...tr.children];
+  const go=i=>{i=Math.max(0,Math.min(figs.length-1,i));tr.scrollTo({left:figs[i].offsetLeft-tr.offsetLeft,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})};
+  const idx=()=>{let b=0,d=1e9;figs.forEach((f,i)=>{const x=Math.abs(f.offsetLeft-tr.offsetLeft-tr.scrollLeft);if(x<d){d=x;b=i}});return b};
+  tr.addEventListener("scroll",()=>{const i=idx();document.querySelectorAll("#gdots button").forEach((b,j)=>b.setAttribute("aria-current",j===i))},{passive:true});
+  $("#pane").querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>go(+b.dataset.g));
+  $("#pane").querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>go(idx()+ +b.dataset.d));
+  tr.onclick=e=>{const b=e.target.closest(".shot");if(!b)return;const [f,t,c]=sh[+b.dataset.i];const d=$("#lb");d.querySelector("img").src=`img/${f}.webp`;d.querySelector("img").alt=t;d.querySelector("p").textContent=t+"　"+c;d.showModal()};
+}
+$("#roleTabs").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;curRole=b.dataset.r;document.querySelectorAll("#roleTabs [data-r]").forEach(x=>{x.setAttribute("aria-selected",x===b);x.setAttribute("aria-pressed",x===b)});renderPane()});
+document.addEventListener("keydown",e=>{if(!cur||$("#v-step").hidden||$("#lb").open)return;if(e.key==="ArrowRight"||e.key==="ArrowLeft"){const b=$(`#pane [data-d="${e.key==="ArrowRight"?1:-1}"]`);if(b)b.click()}});
+const lb=$("#lb");lb.querySelector("button").onclick=()=>lb.close();lb.onclick=e=>{if(e.target===lb)lb.close()};
+
+/* architecture views */
+const A=window.ARCH||{domains:[],findings:[],rules:[],decisions:[],channels:[],services:[],bookingStates:[],bookingEdges:[],transitions:[],spaceStates:[],triage:[],violation:[],violationSide:[],power:[]};
+const SC={ok:"#7ee8d0",part:"#ffb13d",gap:"#ff6a55"};
+const allF=A.domains.flatMap(d=>d.f),cnt=k=>allF.filter(f=>f[1]===k).length;
+$("#mapKpi").innerHTML=`<div class="kpi glass"><small>功能項目</small><b>${allF.length}</b></div><div class="kpi g"><small>雛形已有</small><b>${cnt("ok")}</b></div><div class="kpi glass"><small>部分或不一致</small><b style="color:var(--amb)">${cnt("part")}</b></div><div class="kpi glass"><small>缺</small><b style="color:var(--redt)">${cnt("gap")}</b></div>`;
+$("#mapCh").innerHTML=A.channels.map(([k,n,d])=>`<span class="ch"><i>${k}</i>${n}<small>${d}</small></span>`).join("");
+$("#mapSvc").innerHTML=A.services.map(x=>`<span class="svc">${x}</span>`).join("");
+$("#mapDoms").innerHTML=A.domains.map(d=>`<article class="dom glass"><h3>${d.n}</h3><p>${d.d}</p><ul class="fx">${d.f.map(([n,st,ch,note])=>`<li data-s="${st}" data-ch="${ch}" style="--s:${SC[st]}"><span>${n}<span class="lt">${[...ch].map(c=>`<i>${c}</i>`).join("")}</span>${note?`<small>${note}</small>`:""}</span></li>`).join("")}</ul></article>`).join("");
+const MF=[["all","全部"],["need","只看待補"],...A.channels.map(([k,n])=>[k,n])];
+let mf="all";
+$("#mapFilter").innerHTML=MF.map(([k,n])=>`<button type="button" class="chip" style="--c:${k==="need"?"#ff6a55":"#7ee8d0"}" data-f="${k}" aria-pressed="${k==="all"}">${n}</button>`).join("");
+$("#mapFilter").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;mf=b.dataset.f;
+  document.querySelectorAll("#mapFilter [data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  document.querySelectorAll("#mapDoms li").forEach(li=>li.classList.toggle("off",mf==="all"?false:mf==="need"?li.dataset.s==="ok":!li.dataset.ch.includes(mf)))});
+
+/* process */
+const smGrid=$("#smGrid");
+smGrid.insertAdjacentHTML("beforeend",A.bookingStates.map(([id,n,d,r,c,cls])=>`<div class="st ${r===1?"main":""} ${cls||""} ${id==="inuse"?"hl":""}" data-id="${id}" style="grid-area:${r}/${c}"><b>${n}</b><span>${d}</span></div>`).join(""));
+const drawStates=()=>wire(smGrid,$("#smWires"),A.bookingEdges);
+new ResizeObserver(drawStates).observe(smGrid);
+$("#trBody").innerHTML=A.transitions.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td><code>${r[4]}</code></td></tr>`).join("");
+$("#spBox").innerHTML=A.spaceStates.map(([c,n,d])=>`<div class="sp" style="--c:${c}"><i></i><div><b>${n}</b><span>${d}</span></div></div>`).join("");
+$("#triBox").innerHTML=A.triage.map(([a,b,c])=>`<li><b>${a}</b><span>${b}</span><code>${c}</code></li>`).join("");
+const chain=arr=>arr.map(([t,d,x])=>`<div class="cs"><b>${t}</b><p>${d}</p>${x?(/^R-/.test(x)?`<code>${x}</code>`:`<em>${x}</em>`):""}</div>`).join("");
+$("#vioBox").innerHTML=chain(A.violation);
+$("#vioSide").innerHTML=A.violationSide.map(([t,d])=>`<div><b>${t}</b>${d}</div>`).join("");
+$("#pwBox").innerHTML=chain(A.power);
+
+/* logic */
+const SEV={3:["高","#ff6a55"],2:["中","#ffb13d"],1:["低","#bdbdbd"]},nS=k=>A.findings.filter(f=>f.sev===k).length;
+$("#lgLead").textContent=`四個雛形的規則逐條對照程式碼後，共 ${A.findings.length} 項需要調整，其中 ${nS(3)} 項高風險：違規停權的計算、取消與延長的漏洞，以及斷電與面板權限。`;
+$("#lgKpi").innerHTML=`<div class="kpi glass"><small>高</small><b style="color:var(--redt)">${nS(3)}</b></div><div class="kpi glass"><small>中</small><b style="color:var(--amb)">${nS(2)}</b></div><div class="kpi glass"><small>低</small><b>${nS(1)}</b></div><div class="kpi g"><small>待你決定</small><b>${A.decisions.length}</b></div>`;
+const cats=[...new Set(A.findings.map(f=>f.cat))];
+$("#lgFilter").innerHTML=[["all","全部","#7ee8d0"],["3","高風險","#ff6a55"],["2","中","#ffb13d"],["1","低","#bdbdbd"],...cats.map(c=>[c,c,"#7ee8d0"])].map(([k,n,c])=>`<button type="button" class="chip" style="--c:${c}" data-f="${k}" aria-pressed="${k==="all"}">${n}</button>`).join("");
+$("#lgList").innerHTML=A.findings.map((f,i)=>`<article class="fi glass" data-sev="${f.sev}" data-cat="${f.cat}"><div class="fh"><span class="sev" style="--c:${SEV[f.sev][1]}">${SEV[f.sev][0]}</span><span class="cat">${f.cat}</span><h3>${f.t}</h3>${f.dec?`<a class="dl" href="#decisions">待決定 ${f.dec}</a>`:""}</div><div class="fg"><div><b>雛形現況</b>${f.now}</div><div><b>問題</b>${f.why}</div><div class="fix"><b>建議</b>${f.fix}</div></div></article>`).join("");
+$("#lgFilter").addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(!b)return;const k=b.dataset.f;
+  document.querySelectorAll("#lgFilter [data-f]").forEach(x=>x.setAttribute("aria-pressed",x===b));
+  document.querySelectorAll("#lgList .fi").forEach(el=>el.hidden=!(k==="all"||el.dataset.sev===k||el.dataset.cat===k))});
+const STC={新增:"n",修改:"m",沿用:"k",拆分:"s"};
+$("#ruleBody").innerHTML=A.rules.map(r=>`<tr><td><code>${r[0]}</code></td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td><td><span class="st2 ${STC[r[4]]}">${r[4]}</span></td></tr>`).join("");
+$("#decBox").innerHTML=A.decisions.map(([id,q,rec,alt])=>`<article class="dc glass"><div class="id">${id}</div><h3>${q}</h3><p><b>建議：</b>${rec}</p><p>另一選項：${alt}</p></article>`).join("");
+
+/* routing: #flow #changes #gaps #map #process #logic #rules #decisions #step-xxx */
+const VIEWS={map:"v-map",process:"v-process",logic:"v-logic",rules:"v-logic",decisions:"v-logic"};
+function route(){
+  const h=location.hash.slice(1)||"flow",m=h.match(/^step-([a-z]+)$/);
+  const step=m&&byId[m[1]],v=VIEWS[h];
+  $("#v-flow").hidden=!!(step||v);$("#v-home-extra").hidden=!!(step||v);$("#v-step").hidden=!step;
+  ["v-map","v-process","v-logic"].forEach(id=>$("#"+id).hidden=v!==id);
+  const nav=step?"flow":v?(v==="v-map"?"map":v==="v-process"?"process":"logic"):"flow";
+  document.querySelectorAll("[data-nav]").forEach(a=>a.setAttribute("aria-current",a.dataset.nav===nav));
+  if(step){renderStep(step.id,roleOn);scrollTo({top:0})}
+  else if(v){if(v==="v-process")requestAnimationFrame(drawStates);const t=document.getElementById(h);if(h!==nav&&t)t.scrollIntoView();else scrollTo({top:0})}
+  else{draw();const t=document.getElementById(h);if(h!=="flow"&&t)t.scrollIntoView();else scrollTo({top:0})}
+}
+addEventListener("hashchange",route);route();
+}
+</script>
+<script>document.getElementById("thm").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("spaceme-theme",n)}catch(e){}});</script>
+</body>
+</html>
