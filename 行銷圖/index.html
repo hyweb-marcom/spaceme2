@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpaceMe 行銷組圖</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1ede6; --card:#fbf9f5; --ink:#16161a; --mute:#6c6a66; --line:#dfd9cf;
+  --pill:#16161a; --pill-ink:#fbf9f5; --mint:#0f8f6c; --mint-bg:#d9f3ea; --warn:#8a5a12; --warn-bg:#f6e8cf;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#17171a; --card:#202024; --ink:#f2efe9; --mute:#a09d97; --line:#34343a;
+  --pill:#f2efe9; --pill-ink:#17171a; --mint:#5fe0bb; --mint-bg:#16382f; --warn:#f0c77a; --warn-bg:#3a2e17;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Manrope","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:56px 24px 80px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.brand{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+h1{margin:6px 0 0;font-size:clamp(28px,4.4vw,40px);line-height:1.2;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.meta{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+h2{margin:48px 0 6px;font-size:20px;font-weight:700}
+.lead{margin:0 0 20px;color:var(--mute);font-size:15px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.thumb{display:block;aspect-ratio:16/10;background:var(--line);overflow:hidden}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .35s ease}
+.mks{margin:40px 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:20px;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.mks small{font-size:13px;font-weight:500;color:var(--mute)}
+.mks+.mkh{margin-top:16px}
+.mkh{margin:28px 0 12px;font-size:16px;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.mkh small{font-size:13px;font-weight:500;color:var(--mute)}
+.mk{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;align-items:start}
+.mki{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.mki img{display:block;width:100%;height:auto}
+.mki span{display:block;padding:10px 12px 12px;font-size:13px;line-height:1.45;color:var(--mute)}.mki b{display:block;color:var(--ink);font-size:14px}
+.mki:hover{border-color:var(--ink)}.mki:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.thumb:hover img{transform:scale(1.03)}
+.body{display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px;flex:1}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--mint-bg);color:var(--mint)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+h3{margin:0;font-size:18px;font-weight:700;line-height:1.35}
+.card p{margin:0;font-size:14.5px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.btn.main{background:var(--pill);color:var(--pill-ink);border-color:var(--pill)}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.row a:focus-visible,.thumb:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.key{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:20px;background:var(--card);border:1.5px solid var(--ink)}
+.key h3{font-size:22px}.key p{margin:0;font-size:15px;color:var(--mute)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;padding:16px 20px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row b{display:block;font-weight:700;font-size:16px}
+.row span{display:block;font-size:14px;color:var(--mute)}
+.row .acts{margin:0;padding:0}
+.note{margin-top:40px;padding:18px 20px;border:1px dashed var(--line);border-radius:16px;font-size:14px;color:var(--mute)}
+.note b{color:var(--ink)}
+.note ul{margin:8px 0 0;padding-left:20px}
+footer{margin-top:40px;font-size:13px;color:var(--mute)}
+@media (max-width:640px){.wrap{padding:36px 16px 56px}.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.thumb img{transition:none}}
+</style>
+<style>.back{display:inline-block;margin-bottom:18px;color:var(--mute);font-size:14px;text-decoration:none}.back:hover{color:var(--ink)}.top h1{margin:0 0 8px;font-size:30px;font-weight:700}.jump{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 0}.jump a{padding:8px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}.jump a:hover{border-color:var(--ink)}.note{margin:44px 0 0;padding:18px 20px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:14px;color:var(--mute)}.note b{color:var(--ink)}.note li{margin:4px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../index.html">← 回目錄</a>
+<div class="top">
+<h1>SpaceMe 行銷組圖</h1>
+<p class="lead">FB 與 LINE 用圖，兩種 3D 風格各一套。品牌與場域圖用 3D 場景，功能圖用雛形實際畫面：預約介面、報到機、IoT 控制面板、管理員中控台。點圖開啟原尺寸。</p>
+<div class="jump"><a href="#real">3D 精細版 · 16 張</a><a href="#white">白模版 · 17 張</a><a href="#note">使用前確認</a></div>
+</div>
+<h3 class="mks" id="real">3D 精細版<small>擬真材質與日光。LINE 圖文選單沒有 3D 底圖，用白模版那一張</small></h3>
+<h3 class="mkh">A　品牌主視覺<small>FB 置頂單圖與封面</small></h3>
+<div class="mk">
+  <a class="mki" href="3D精細版/A1_FB主視覺_3D精細_1080x1350.png"><img src="3D精細版/thumb/A1_FB主視覺_3D精細_1080x1350.jpg" alt="A1 FB主視覺" loading="lazy" width="512" height="640"><span><b>A1</b>FB主視覺 · 1080 × 1350</span></a>
+  <a class="mki" href="3D精細版/A2_FB封面_3D精細_1640x924.png"><img src="3D精細版/thumb/A2_FB封面_3D精細_1640x924.jpg" alt="A2 FB封面" loading="lazy" width="640" height="361"><span><b>A2</b>FB封面 · 1640 × 924</span></a>
+</div>
+<h3 class="mkh">B　FB 功能輪播<small>5 張，1080 × 1080。封面用 3D 場景，其餘四張各用一個雛形畫面</small></h3>
+<div class="mk">
+  <a class="mki" href="3D精細版/B1_輪播封面_3D精細_1080x1080.png"><img src="3D精細版/thumb/B1_輪播封面_3D精細_1080x1080.jpg" alt="B1 輪播封面" loading="lazy" width="640" height="640"><span><b>B1</b>輪播封面 · 1080 × 1080</span></a>
+  <a class="mki" href="3D精細版/B2_預約_3D精細_1080x1080.png"><img src="3D精細版/thumb/B2_預約_3D精細_1080x1080.jpg" alt="B2 預約" loading="lazy" width="640" height="640"><span><b>B2</b>預約 · 1080 × 1080</span></a>
+  <a class="mki" href="3D精細版/B3_報到_3D精細_1080x1080.png"><img src="3D精細版/thumb/B3_報到_3D精細_1080x1080.jpg" alt="B3 報到" loading="lazy" width="640" height="640"><span><b>B3</b>報到 · 1080 × 1080</span></a>
+  <a class="mki" href="3D精細版/B4_門禁與環控_3D精細_1080x1080.png"><img src="3D精細版/thumb/B4_門禁與環控_3D精細_1080x1080.jpg" alt="B4 門禁與環控" loading="lazy" width="640" height="640"><span><b>B4</b>門禁與環控 · 1080 × 1080</span></a>
+  <a class="mki" href="3D精細版/B5_紀錄與聯絡_3D精細_1080x1080.png"><img src="3D精細版/thumb/B5_紀錄與聯絡_3D精細_1080x1080.jpg" alt="B5 紀錄與聯絡" loading="lazy" width="640" height="640"><span><b>B5</b>紀錄與聯絡 · 1080 × 1080</span></a>
+</div>
+<h3 class="mkh">C　場域單圖<small>圖書館、企業辦公、政府與公共場館</small></h3>
+<div class="mk">
+  <a class="mki" href="3D精細版/C1_場域_圖書館_3D精細_1080x1350.png"><img src="3D精細版/thumb/C1_場域_圖書館_3D精細_1080x1350.jpg" alt="C1 場域 圖書館" loading="lazy" width="512" height="640"><span><b>C1</b>場域 圖書館 · 1080 × 1350</span></a>
+  <a class="mki" href="3D精細版/C2_場域_企業辦公_3D精細_1080x1350.png"><img src="3D精細版/thumb/C2_場域_企業辦公_3D精細_1080x1350.jpg" alt="C2 場域 企業辦公" loading="lazy" width="512" height="640"><span><b>C2</b>場域 企業辦公 · 1080 × 1350</span></a>
+  <a class="mki" href="3D精細版/C3_場域_政府與公共場館_3D精細_1080x1350.png"><img src="3D精細版/thumb/C3_場域_政府與公共場館_3D精細_1080x1350.jpg" alt="C3 場域 政府與公共場館" loading="lazy" width="512" height="640"><span><b>C3</b>場域 政府與公共場館 · 1080 × 1350</span></a>
+</div>
+<h3 class="mkh">F　業務轉傳圖<small>業務一對一傳給窗口的直式單圖</small></h3>
+<div class="mk">
+  <a class="mki" href="3D精細版/F1_業務轉傳_產品說明_3D精細_1080x1350.png"><img src="3D精細版/thumb/F1_業務轉傳_產品說明_3D精細_1080x1350.jpg" alt="F1 業務轉傳 產品說明" loading="lazy" width="512" height="640"><span><b>F1</b>業務轉傳 產品說明 · 1080 × 1350</span></a>
+  <a class="mki" href="3D精細版/F2_業務轉傳_軟硬一體_3D精細_1080x1350.png"><img src="3D精細版/thumb/F2_業務轉傳_軟硬一體_3D精細_1080x1350.jpg" alt="F2 業務轉傳 軟硬一體" loading="lazy" width="512" height="640"><span><b>F2</b>業務轉傳 軟硬一體 · 1080 × 1350</span></a>
+  <a class="mki" href="3D精細版/F3_業務轉傳_預約展示_3D精細_1080x1350.png"><img src="3D精細版/thumb/F3_業務轉傳_預約展示_3D精細_1080x1350.jpg" alt="F3 業務轉傳 預約展示" loading="lazy" width="512" height="640"><span><b>F3</b>業務轉傳 預約展示 · 1080 × 1350</span></a>
+</div>
+<h3 class="mkh">E　LINE 圖文訊息<small>1040 × 1040</small></h3>
+<div class="mk">
+  <a class="mki" href="3D精細版/E1_圖文訊息_預約_3D精細_1040x1040.png"><img src="3D精細版/thumb/E1_圖文訊息_預約_3D精細_1040x1040.jpg" alt="E1 圖文訊息 預約" loading="lazy" width="640" height="640"><span><b>E1</b>圖文訊息 預約 · 1040 × 1040</span></a>
+  <a class="mki" href="3D精細版/E2_圖文訊息_報到_3D精細_1040x1040.png"><img src="3D精細版/thumb/E2_圖文訊息_報到_3D精細_1040x1040.jpg" alt="E2 圖文訊息 報到" loading="lazy" width="640" height="640"><span><b>E2</b>圖文訊息 報到 · 1040 × 1040</span></a>
+  <a class="mki" href="3D精細版/E3_圖文訊息_門禁與環控_3D精細_1040x1040.png"><img src="3D精細版/thumb/E3_圖文訊息_門禁與環控_3D精細_1040x1040.jpg" alt="E3 圖文訊息 門禁與環控" loading="lazy" width="640" height="640"><span><b>E3</b>圖文訊息 門禁與環控 · 1040 × 1040</span></a>
+</div>
+<h3 class="mks" id="white">白模版<small>明亮白模</small></h3>
+<h3 class="mkh">A　品牌主視覺<small>FB 置頂單圖與封面</small></h3>
+<div class="mk">
+  <a class="mki" href="A1_FB主視覺_1080x1350.png"><img src="thumb/A1_FB主視覺_1080x1350.jpg" alt="A1 FB主視覺" loading="lazy" width="512" height="640"><span><b>A1</b>FB主視覺 · 1080 × 1350</span></a>
+  <a class="mki" href="A2_FB封面_1640x924.png"><img src="thumb/A2_FB封面_1640x924.jpg" alt="A2 FB封面" loading="lazy" width="640" height="361"><span><b>A2</b>FB封面 · 1640 × 924</span></a>
+</div>
+<h3 class="mkh">B　FB 功能輪播<small>5 張，1080 × 1080。封面用 3D 場景，其餘四張各用一個雛形畫面</small></h3>
+<div class="mk">
+  <a class="mki" href="B1_輪播封面_1080x1080.png"><img src="thumb/B1_輪播封面_1080x1080.jpg" alt="B1 輪播封面" loading="lazy" width="640" height="640"><span><b>B1</b>輪播封面 · 1080 × 1080</span></a>
+  <a class="mki" href="B2_預約_1080x1080.png"><img src="thumb/B2_預約_1080x1080.jpg" alt="B2 預約" loading="lazy" width="640" height="640"><span><b>B2</b>預約 · 1080 × 1080</span></a>
+  <a class="mki" href="B3_報到_1080x1080.png"><img src="thumb/B3_報到_1080x1080.jpg" alt="B3 報到" loading="lazy" width="640" height="640"><span><b>B3</b>報到 · 1080 × 1080</span></a>
+  <a class="mki" href="B4_門禁與環控_1080x1080.png"><img src="thumb/B4_門禁與環控_1080x1080.jpg" alt="B4 門禁與環控" loading="lazy" width="640" height="640"><span><b>B4</b>門禁與環控 · 1080 × 1080</span></a>
+  <a class="mki" href="B5_紀錄與聯絡_1080x1080.png"><img src="thumb/B5_紀錄與聯絡_1080x1080.jpg" alt="B5 紀錄與聯絡" loading="lazy" width="640" height="640"><span><b>B5</b>紀錄與聯絡 · 1080 × 1080</span></a>
+</div>
+<h3 class="mkh">C　場域單圖<small>圖書館、企業辦公、政府與公共場館</small></h3>
+<div class="mk">
+  <a class="mki" href="C1_場域_圖書館_1080x1350.png"><img src="thumb/C1_場域_圖書館_1080x1350.jpg" alt="C1 場域 圖書館" loading="lazy" width="512" height="640"><span><b>C1</b>場域 圖書館 · 1080 × 1350</span></a>
+  <a class="mki" href="C2_場域_企業辦公_1080x1350.png"><img src="thumb/C2_場域_企業辦公_1080x1350.jpg" alt="C2 場域 企業辦公" loading="lazy" width="512" height="640"><span><b>C2</b>場域 企業辦公 · 1080 × 1350</span></a>
+  <a class="mki" href="C3_場域_政府與公共場館_1080x1350.png"><img src="thumb/C3_場域_政府與公共場館_1080x1350.jpg" alt="C3 場域 政府與公共場館" loading="lazy" width="512" height="640"><span><b>C3</b>場域 政府與公共場館 · 1080 × 1350</span></a>
+</div>
+<h3 class="mkh">F　業務轉傳圖<small>業務一對一傳給窗口的直式單圖</small></h3>
+<div class="mk">
+  <a class="mki" href="F1_業務轉傳_產品說明_1080x1350.png"><img src="thumb/F1_業務轉傳_產品說明_1080x1350.jpg" alt="F1 業務轉傳 產品說明" loading="lazy" width="512" height="640"><span><b>F1</b>業務轉傳 產品說明 · 1080 × 1350</span></a>
+  <a class="mki" href="F2_業務轉傳_軟硬一體_1080x1350.png"><img src="thumb/F2_業務轉傳_軟硬一體_1080x1350.jpg" alt="F2 業務轉傳 軟硬一體" loading="lazy" width="512" height="640"><span><b>F2</b>業務轉傳 軟硬一體 · 1080 × 1350</span></a>
+  <a class="mki" href="F3_業務轉傳_預約展示_1080x1350.png"><img src="thumb/F3_業務轉傳_預約展示_1080x1350.jpg" alt="F3 業務轉傳 預約展示" loading="lazy" width="512" height="640"><span><b>F3</b>業務轉傳 預約展示 · 1080 × 1350</span></a>
+</div>
+<h3 class="mkh">D・E　LINE 圖文選單與圖文訊息<small>圖文選單 2500 × 1686，圖文訊息 1040 × 1040</small></h3>
+<div class="mk">
+  <a class="mki" href="D_LINE圖文選單_2500x1686.png"><img src="thumb/D_LINE圖文選單_2500x1686.jpg" alt="D LINE圖文選單" loading="lazy" width="640" height="432"><span><b>D</b>LINE圖文選單 · 2500 × 1686</span></a>
+  <a class="mki" href="E1_圖文訊息_預約_1040x1040.png"><img src="thumb/E1_圖文訊息_預約_1040x1040.jpg" alt="E1 圖文訊息 預約" loading="lazy" width="640" height="640"><span><b>E1</b>圖文訊息 預約 · 1040 × 1040</span></a>
+  <a class="mki" href="E2_圖文訊息_報到_1040x1040.png"><img src="thumb/E2_圖文訊息_報到_1040x1040.jpg" alt="E2 圖文訊息 報到" loading="lazy" width="640" height="640"><span><b>E2</b>圖文訊息 報到 · 1040 × 1040</span></a>
+  <a class="mki" href="E3_圖文訊息_門禁與環控_1040x1040.png"><img src="thumb/E3_圖文訊息_門禁與環控_1040x1040.jpg" alt="E3 圖文訊息 門禁與環控" loading="lazy" width="640" height="640"><span><b>E3</b>圖文訊息 門禁與環控 · 1040 × 1040</span></a>
+</div>
+<div class="note" id="note"><b>使用前確認</b><ul>
+<li>標題與內文皆為草擬。</li>
+<li>功能圖用的是概念雛形畫面，不是現行上線系統的畫面；圖上已標「雛形畫面 · 示意資料」。</li>
+<li>F3 的聯絡人、電話、Email 仍是佔位字，由業務填入。</li>
+<li>門禁、環控、閘門、Kiosk、空間控制器是否皆為現行可交付項目，尚待確認。</li>
+</ul></div>
+</div>
+</body>
+</html>
