@@ -42,6 +42,9 @@ a{color:inherit}
 .btn.main{background:var(--pill);color:var(--pill-ink);border-color:var(--pill)}
 .btn:hover{border-color:var(--ink)}
 .btn:focus-visible,.row a:focus-visible,.thumb:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.key{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:20px;background:var(--card);border:1.5px solid var(--ink)}
+.key h3{font-size:22px}.key p{margin:0;font-size:15px;color:var(--mute)}
 .list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .row{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;padding:16px 20px;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
@@ -66,6 +69,31 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
   </div>
   <div class="meta">更新：2026-12-22</div>
 </header>
+
+<h2>提案與規格</h2>
+<p class="lead">先看這兩份：升級提案說明為什麼做、做什麼；規格書說明怎麼做。</p>
+
+<div class="keys">
+  <article class="key">
+    <span class="tag">提案</span>
+    <h3>SpaceMe 2027 產品升級提案</h3>
+    <p>產品升級的商業論證、市場與定位、產品規劃、財務與執行路徑。</p>
+    <div class="acts">
+      <a class="btn main" href="SpaceMe_2027產品升級提案.pdf">開啟 PDF</a>
+      <a class="btn" href="SpaceMe_2027產品升級提案_可編輯.pptx">下載 PPTX</a>
+    </div>
+  </article>
+  <article class="key">
+    <span class="tag">規格</span>
+    <h3>SpaceMe 2.0 系統升級規劃規格書</h3>
+    <p>2.0 系統升級的規劃規格，附系統架構與主流程總覽圖。</p>
+    <div class="acts">
+      <a class="btn main" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.pdf">開啟 PDF</a>
+      <a class="btn" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.docx">下載 DOCX</a>
+      <a class="btn" href="系統規格書/系統架構與主流程總覽.png">架構圖</a>
+    </div>
+  </article>
+</div>
 
 <h2>可操作的雛形</h2>
 <p class="lead">點開即可操作。3D 畫面需要連網，建議使用 Chrome 或 Edge。</p>
@@ -145,26 +173,12 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 </div>
 
 <h2>文件</h2>
-<p class="lead">提案、規格與規劃文件。</p>
+<p class="lead">講稿、架構圖與規劃文件。</p>
 
 <div class="list">
   <div class="row">
-    <div><b>SpaceMe 2027 產品升級提案</b><span>提案簡報</span></div>
-    <div class="acts">
-      <a class="btn" href="SpaceMe_2027產品升級提案.pdf">PDF</a>
-      <a class="btn" href="SpaceMe_2027產品升級提案_可編輯.pptx">PPTX</a>
-    </div>
-  </div>
-  <div class="row">
     <div><b>講稿與 Q&amp;A</b><span>提案簡報逐頁講稿與問答</span></div>
     <div class="acts"><a class="btn" href="講稿與QA.md">Markdown</a></div>
-  </div>
-  <div class="row">
-    <div><b>SpaceMe 2.0 系統升級規劃規格書</b><span>系統規格</span></div>
-    <div class="acts">
-      <a class="btn" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.pdf">PDF</a>
-      <a class="btn" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.docx">DOCX</a>
-    </div>
   </div>
   <div class="row">
     <div><b>系統架構與主流程總覽</b><span>架構圖</span></div>
