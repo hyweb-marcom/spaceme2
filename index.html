@@ -137,264 +137,135 @@ h2+.lead{max-width:68ch}
 @media (max-width:640px){.bar .top{padding-left:16px}.menu{padding-left:4px;padding-right:4px}.quick{padding:0 12px}}
 @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.menu:not([hidden]){animation:mn .18s ease-out}@keyframes mn{from{opacity:0;transform:translateY(-8px)}}}
 @media (prefers-reduced-motion:reduce){.burger i{transition:none}}
+
+/* overview, short version */
+.route{grid-template-columns:repeat(4,1fr)}
+.mkt{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fld{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.fld img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#f1efe9}
+.fld .in{padding:20px 22px 22px}.fld h3{font-size:21px;margin:10px 0 4px}.fld .sl{margin:0 0 14px;font-size:17px;font-weight:700;color:var(--mint)}
+.kv{margin:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 12px;font-size:14.5px;line-height:1.6}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.keep{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.keep img{display:block;width:100%;height:100%;min-height:128px;object-fit:cover;background:#f1efe9}.keep .in{padding:18px 22px}.keep h3{margin:8px 0 4px}.keep p{margin:0;font-size:14.5px;color:var(--mute)}
+.tag.off{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.doc{display:flex;flex-direction:column;gap:6px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.doc h3{font-size:18px}.doc>small{font-size:13px;color:var(--mute)}.doc .ck{margin:6px 0 10px}
+.list.top{margin-top:20px}
+.say .acts{padding-top:16px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;text-underline-offset:4px}
+.sub .wrap{padding-top:20px}
+@media (max-width:1000px){.docs{grid-template-columns:1fr;gap:14px}}
+@media (max-width:640px){.mkt{grid-template-columns:1fr}.keep{grid-template-columns:112px minmax(0,1fr)}.keep .in{padding:14px 16px}.fld .in{padding:16px 18px 20px}.flow.f5 .st{display:grid;grid-template-columns:116px minmax(0,1fr)}.flow.f5 .st>.thumb{border-radius:17px 0 0 17px;aspect-ratio:auto;height:100%}.flow.f5 .st .body{padding:12px 14px}.flow.f5{gap:28px 0}.flow.f5 .st.go::before{height:28px}}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 <div class="bar"><div class="top"><b>SpaceMe 2.0</b><span class="now" id="now"></span><button class="burger" id="burger" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></div>
-<nav class="menu" id="menu" aria-label="章節選單" hidden><ol><li><a href="#why"><span class="no">1</span>為什麼升級</a></li><li><a href="#flow"><span class="no">2</span>升級後怎麼運作</a></li><li><a href="#ai"><span class="no">3</span>AI 的角色</a></li><li><a href="#try"><span class="no">4</span>親手操作</a></li><li><a href="#build"><span class="no">5</span>規則與系統</a></li><li><a href="#say"><span class="no">6</span>怎麼對外說</a></li></ol><p>直接開啟雛形</p><div class="quick"><a href="SpaceMe_預約者介面雛形_v12.html">預約介面</a><a href="Kiosk雛形_v4/index.html">報到機 Kiosk</a><a href="整合雛形_v12_App與權限/web/iot.html">IoT 控制面板</a><a href="整合雛形_v12_App與權限/web/console.html">中控台</a></div></nav></div><div class="shade" id="shade" hidden></div>
+<nav class="menu" id="menu" aria-label="章節選單" hidden><ol><li><a href="#market"><span class="no">1</span>主攻場域</a></li><li><a href="#flow"><span class="no">2</span>流程與雛形</a></li><li><a href="#docs"><span class="no">3</span>文件重點</a></li><li><a href="#say"><span class="no">4</span>行銷</a></li></ol><p>直接開啟雛形</p><div class="quick"><a href="SpaceMe_預約者介面雛形_v12.html">預約介面</a><a href="Kiosk雛形_v4/index.html">報到機 Kiosk</a><a href="整合雛形_v12_App與權限/web/iot.html">IoT 控制面板</a><a href="整合雛形_v12_App與權限/web/console.html">中控台</a></div></nav></div><div class="shade" id="shade" hidden></div>
 <div class="wrap">
 
 <header>
   <div>
     <div class="brand">SpaceMe 2.0</div>
-    <h1>產品升級總覽</h1>
-    <p class="intro">從預約、報到、使用到離場，用同一套規則管理空間。照順序看，先懂為什麼升級，再看流程，然後親手操作。</p>
+    <h1>產品策略規劃</h1>
+    <p class="intro">先看要打哪裡，再看產品怎麼運作。細節放在文件裡。</p>
   </div>
-  <div class="meta">更新：2026-12-23</div>
+  <div class="meta">草案　2026-12-23</div>
 </header>
 
 <ol class="route">
-  <li><a href="#why"><span class="no">1</span><b>為什麼升級</b><small>提案</small></a></li>
-  <li><a href="#flow"><span class="no">2</span><b>升級後怎麼運作</b><small>完整流程</small></a></li>
-  <li><a href="#ai"><span class="no">3</span><b>AI 的角色</b><small>兩個助理、三條界線</small></a></li>
-  <li><a href="#try"><span class="no">4</span><b>親手操作</b><small>四個角色的雛形</small></a></li>
-  <li><a href="#build"><span class="no">5</span><b>規則與系統</b><small>規格書、架構</small></a></li>
-  <li><a href="#say"><span class="no">6</span><b>怎麼對外說</b><small>行銷策略、網站與組圖</small></a></li>
+  <li><a href="#market"><span class="no">1</span><b>主攻場域</b><small>Phase 2</small></a></li>
+  <li><a href="#flow"><span class="no">2</span><b>流程與雛形</b><small>五個步驟，可直接操作</small></a></li>
+  <li><a href="#docs"><span class="no">3</span><b>文件重點</b><small>提案、規格書、規則</small></a></li>
+  <li><a href="#say"><span class="no">4</span><b>行銷</b><small>標語、網站、組圖</small></a></li>
 </ol>
 
-<h2 id="why"><span class="no">1</span>為什麼升級</h2>
-<p class="lead">市場與定位、產品規劃、財務與執行路徑。</p>
-<article class="key">
-  <h3>SpaceMe 2027 產品升級提案</h3>
-  <p>產品升級的商業論證。第一次看，從這份開始。</p>
-  <div class="acts">
-    <a class="btn main" href="SpaceMe_2027產品升級提案.pdf">開啟 PDF</a>
-    <a class="btn" href="SpaceMe_2027產品升級提案_可編輯.pptx">下載 PPTX</a>
-    <a class="btn" href="講稿與QA.md">講稿與 Q&amp;A</a>
-  </div>
-</article>
+<h2 id="market"><span class="no">1</span>Phase 2 主攻場域</h2>
+<p class="lead">兩個新市場用行銷開發，既有市場由業務繼續推。</p>
+<div class="mkt">
+  <article class="fld"><img src="雛形截圖_最新版/目錄/field_community.jpg" alt="社區公設情境圖：健身房、廚房餐廳、交誼廳、視聽室、兒童遊戲室"><div class="in"><span class="tag">行銷開發</span><h3>社區大樓（新建案）</h3><p class="sl">公設好約，鄰居好處。</p><dl class="kv"><dt>對誰說</dt><dd>建商、物管公司</dd><dt>切入點</dt><dd>交屋前就把公設預約與門禁規則定好</dd><dt>第一步</dt><dd>找一家建商試點</dd></dl></div></article>
+  <article class="fld"><img src="雛形截圖_最新版/目錄/field_office.jpg" alt="高端商辦情境圖：會議室、共用座位、電話亭、接待區"><div class="in"><span class="tag">行銷開發</span><h3>高端企業商辦</h3><p class="sl">只為對的人開門。</p><dl class="kv"><dt>對誰說</dt><dd>行政總務、資安單位</dd><dt>切入點</dt><dd>會議室與座位共用，進出權限要分級、可查</dd><dt>第一步</dt><dd>整理可公開的企業案例</dd></dl></div></article>
+</div>
+<article class="keep"><img src="雛形截圖_最新版/目錄/field_library.jpg" alt="圖書館情境圖：閱覽座位、書庫、討論室"><div class="in"><span class="tag off">既有業務模式</span><h3>圖書館、大學</h3><p>由業務持續拜訪與投標，不另做行銷投放。標語：夜間和假日，也能安心開放。</p></div></article>
 
-<h2 id="flow"><span class="no">2</span>升級後怎麼運作</h2>
-<p class="lead">一次使用的完整流程。每一步都能打開雛形實際操作。</p>
-<ol class="flow">
+<h2 id="flow"><span class="no">2</span>系統流程與雛形</h2>
+<p class="lead">點任何一步，直接操作那個畫面。建議用 Chrome 或 Edge。</p>
+<ol class="flow f5">
   <li class="st go">
     <a class="thumb" href="SpaceMe_預約者介面雛形_v12.html"><img src="雛形截圖_最新版/目錄/book.jpg" alt="預約介面的 3D 樓層圖" loading="lazy"></a>
-    <div class="body">
-      <h3><span class="no">1</span>　找空間與預約</h3>
-      <p>3D 樓層圖找位，時段訂到分鐘。</p>
-      <span class="who"><b>預約者</b></span>
-      <div class="acts"><a class="lk" href="SpaceMe_預約者介面雛形_v12.html">開啟預約介面</a><a class="lk sub" href="改版說明網頁/index.html#step-book">這一步的說明</a></div>
-    </div>
+    <div class="body"><h3><span class="no">1</span>　預約</h3><p>3D 樓層圖找位、選時段。</p><span class="who"><b>預約者</b></span><div class="acts"><a class="lk" href="SpaceMe_預約者介面雛形_v12.html">開啟預約介面</a></div></div>
   </li>
   <li class="st go">
     <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="雛形截圖_最新版/目錄/checkin.jpg" alt="報到機的報到畫面" loading="lazy"></a>
-    <div class="body">
-      <h3><span class="no">2</span>　到場報到</h3>
-      <p>刷證核身，系統自動分流。</p>
-      <span class="who"><b>現場使用者</b></span>
-      <div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a><a class="lk sub" href="改版說明網頁/index.html#step-checkin">這一步的說明</a></div>
-    </div>
+    <div class="body"><h3><span class="no">2</span>　報到</h3><p>刷證核身；沒預約可現場選位。</p><span class="who"><b>現場使用者</b></span><div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a></div></div>
   </li>
   <li class="st go">
     <a class="thumb" href="整合雛形_v12_App與權限/web/iot.html"><img src="雛形截圖_最新版/目錄/use.jpg" alt="IoT 控制面板" loading="lazy"></a>
-    <div class="body">
-      <h3><span class="no">3</span>　使用中與環控</h3>
-      <p>房內平板控制環境，後台同步看到。</p>
-      <span class="who"><b>空間使用者</b></span>
-      <div class="acts"><a class="lk" href="整合雛形_v12_App與權限/web/iot.html">開啟控制面板</a><a class="lk sub" href="改版說明網頁/index.html#step-use">這一步的說明</a></div>
-    </div>
+    <div class="body"><h3><span class="no">3</span>　使用</h3><p>燈光、空調、窗簾在門口面板控制。</p><span class="who"><b>空間使用者</b></span><div class="acts"><a class="lk" href="整合雛形_v12_App與權限/web/iot.html">開啟控制面板</a></div></div>
   </li>
   <li class="st ">
     <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="雛形截圖_最新版/目錄/release.jpg" alt="報到機的釋放畫面" loading="lazy"></a>
-    <div class="body">
-      <h3><span class="no">4</span>　延長與離場釋放</h3>
-      <p>延長或主動釋放，位子立刻回收。</p>
-      <span class="who"><b>現場使用者</b></span>
-      <div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a><a class="lk sub" href="改版說明網頁/index.html#step-release">這一步的說明</a></div>
-    </div>
+    <div class="body"><h3><span class="no">4</span>　離場</h3><p>主動釋放，或逾時自動釋出。</p><span class="who"><b>現場使用者</b></span><div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a></div></div>
   </li>
-  <li class="st s2b"><span class="br">從第 2 步分出：沒有預約</span>
-    <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="雛形截圖_最新版/目錄/walkin.jpg" alt="報到機的平面圖選位" loading="lazy"></a>
-    <div class="body">
-      <h3><span class="no">2b</span>　現場選位</h3>
-      <p>沒有預約，現場挑位即入座。</p>
-      <span class="who"><b>現場使用者</b></span>
-      <div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a><a class="lk sub" href="改版說明網頁/index.html#step-walkin">這一步的說明</a></div>
-    </div>
-  </li>
-  <li class="st s5"><span class="br">從第 2 步分出：逾時未報到</span>
-    <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="雛形截圖_最新版/目錄/exception.jpg" alt="報到機的逾時釋出畫面" loading="lazy"></a>
-    <div class="body">
-      <h3><span class="no">5</span>　逾時、違規與停權</h3>
-      <p>沒來就釋出並記點，本月累計 3 次停權 30 天。被釋出的人可以立刻重新選位。</p>
-      <span class="who"><b>現場使用者、管理員</b></span>
-      <div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a><a class="lk sub" href="改版說明網頁/index.html#step-exception">這一步的說明</a></div>
-    </div>
-  </li>
-  <li class="st s6"><span class="br">每一步都寫入這裡</span>
+  <li class="st s6">
     <a class="thumb" href="整合雛形_v12_App與權限/web/console.html"><img src="雛形截圖_最新版/目錄/console.jpg" alt="管理員中控台的 3D 樓層現況" loading="lazy"></a>
-    <div class="body">
-      <h3><span class="no">6</span>　管理與治理，貫穿全流程</h3>
-      <p>規則集中設定，每個動作可追溯。即時現場、預約總表、規則設定、稽核紀錄、違規與停權、使用分析、設備健康都在中控台。</p>
-      <span class="who"><b>管理員</b></span>
-      <div class="acts"><a class="lk" href="整合雛形_v12_App與權限/web/console.html">開啟中控台</a><a class="lk sub" href="改版說明網頁/index.html#step-admin">這一步的說明</a></div>
-    </div>
+    <div class="body"><h3><span class="no">5</span>　管理</h3><p>即時現場、審核、規則、稽核與設備，集中在一個中控台。</p><span class="who"><b>管理員</b></span><div class="acts"><a class="lk" href="整合雛形_v12_App與權限/web/console.html">開啟中控台</a></div></div>
   </li>
 </ol>
-
-<h2 id="ai"><span class="no">3</span>AI 在這次升級的角色</h2>
-<p class="lead">規則引擎負責判定與執行，AI 負責讀懂需求、整理依據、提出建議。最後一步由人確認。</p>
-<div class="grid two">
-  <article class="card">
-    <a class="thumb" href="整合雛形_v12_App與權限/web/booking.html"><img src="雛形截圖_最新版/目錄/ai_booking.jpg" alt="AI 預約助理把一句話轉成可預約的選項" loading="lazy"></a>
-    <div class="body">
-      <span class="tag">預約者</span>
-      <h3>AI 預約助理</h3>
-      <p>一句話說出需求，只列出有權限且可預約的選項。</p>
-      <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/booking.html">操作雛形</a></div>
-    </div>
-  </article>
-  <article class="card">
-    <a class="thumb" href="整合雛形_v12_App與權限/web/console.html"><img src="雛形截圖_最新版/目錄/ai_ops.jpg" alt="AI 營運助理的申訴預審，列出建議、信心與依據" loading="lazy"></a>
-    <div class="body">
-      <span class="tag">管理員</span>
-      <h3>AI 營運助理</h3>
-      <p>把申訴、違規與使用紀錄整理成待決定的事項。</p>
-      <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/console.html">操作雛形</a></div>
-    </div>
-  </article>
-</div>
-<h3 class="sh3">功能與確認點</h3>
-<div class="tw"><table><thead><tr><th scope="col">功能</th><th scope="col">AI 做什麼</th><th scope="col">誰確認</th></tr></thead><tbody><tr><td data-l="功能"><span>找空間與座位</span></td><td data-l="AI 做什麼"><span>解析日期、時間、人數、設備，列出最多 3 個選項；滿檔時找前後 2 小時內最接近的時段</span></td><td data-l="誰確認"><span>預約者送出前確認</span></td></tr><tr><td data-l="功能"><span>查詢與異動</span></td><td data-l="AI 做什麼"><span>回答「我的預約」「我被記幾點」；協助改時間、取消</span></td><td data-l="誰確認"><span>預約者確認後才異動</span></td></tr><tr><td data-l="功能"><span>今日重點</span></td><td data-l="AI 做什麼"><span>列出待審申訴、快停權的人、通知送達失敗、未報到率最高的空間類型</span></td><td data-l="誰確認"><span>管理員決定要不要處理</span></td></tr><tr><td data-l="功能"><span>申訴預審</span></td><td data-l="AI 做什麼"><span>比對申訴內容與讀卡機紀錄，給建議、信心等級與回覆草稿</span></td><td data-l="誰確認"><span>管理員判定成立或駁回</span></td></tr><tr><td data-l="功能"><span>月報草稿</span></td><td data-l="AI 做什麼"><span>彙整使用率、未報到與申訴，產生可修改的草稿</span></td><td data-l="誰確認"><span>管理員修改後發出</span></td></tr><tr><td data-l="功能"><span>規則建議</span></td><td data-l="AI 做什麼"><span>依近期資料提出規則調整與理由</span></td><td data-l="誰確認"><span>管理員採用後才生效</span></td></tr></tbody></table></div>
-<h3 class="sh3">界線與現況</h3>
-<div class="duo">
-  <div><h4>AI 不做的事</h4><ul class="ck"><li>不自行送出預約、處分或修改規則</li><li>不顯示使用者沒有權限的空間與資料</li><li>不控制開門；門禁由規則與權限判定</li></ul></div>
-  <div><h4>目前做到哪裡</h4><ul class="ck"><li>雛形以固定規則解析，尚未串接語言模型</li><li>正式版規劃先以 beta 上線，每館設用量上限，超量改用固定規則回覆</li><li>採用 AI 建議的操作，會在稽核紀錄標示</li></ul></div>
-</div>
-
-<h2 id="try"><span class="no">4</span>親手操作</h2>
-<p class="lead">依角色挑一個開。3D 畫面需要連網，建議使用 Chrome 或 Edge。</p>
-<div class="list">
+<div class="list top">
   <div class="row">
-    <div><b><small class="tag">預約者</small>預約介面</b><span>日曆、依空間或依時間查詢、3D 導覽。使用者端以這一版為準。</span></div>
-    <div class="acts"><a class="btn" href="SpaceMe_預約者介面雛形_v12.html">開啟</a></div>
+    <div><b>三個介面連動</b><span>送出預約，管理員審核，門口面板跟著更新</span></div>
+    <div class="acts"><a class="btn" href="整合雛形_v12_App與權限/web/index.html">開始示範</a></div>
   </div>
   <div class="row">
-    <div><b><small class="tag">現場使用者</small>報到機 Kiosk</b><span>刷證報到、現場選位、離場釋放。目前獨立運作。</span></div>
-    <div class="acts"><a class="btn" href="Kiosk雛形_v4/操作說明.md">操作說明</a><a class="btn" href="Kiosk雛形_v4/index.html">開啟</a></div>
+    <div><b>AI 助理</b><span>幫預約者找空間、幫管理員整理待辦；只建議，由人確認</span></div>
+    <div class="acts"><a class="btn" href="AI角色與功能.html">看說明</a></div>
   </div>
   <div class="row">
-    <div><b><small class="tag">空間使用者</small>IoT 控制面板</b><span>照明、空調、窗簾、安防與能耗。</span></div>
-    <div class="acts"><a class="btn" href="整合雛形_v12_App與權限/web/iot.html">開啟</a></div>
-  </div>
-  <div class="row">
-    <div><b><small class="tag">管理員</small>中控台</b><span>3D 樓層現況、空間權限、預約審核、規則與稽核。</span></div>
-    <div class="acts"><a class="btn" href="整合雛形_v12_App與權限/web/console.html">開啟</a></div>
-  </div>
-</div>
-<div class="link3">
-  <div>
-    <h3>示範三個介面連動</h3>
-    <p>預約、中控台、IoT 面板共用一份資料：使用者送出預約，管理員在中控台審核，會議室面板跟著更新。請在同一個瀏覽器開三個分頁並排。這裡的預約介面是示範用版本。</p>
-  </div>
-  <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/index.html">開始示範</a><a class="btn" href="整合雛形_v12_App與權限/說明.md">說明</a></div>
-</div>
-
-<h2 id="build"><span class="no">5</span>規則與系統</h2>
-<p class="lead">開發前要看的：規格、架構、狀態與規則，以及還沒決定的事。</p>
-<article class="key">
-  <h3>SpaceMe 2.0 系統升級規劃規格書</h3>
-  <p>系統升級的規劃規格，附架構與主流程總覽圖。</p>
-  <div class="acts">
-    <a class="btn main" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.pdf">開啟 PDF</a>
-    <a class="btn" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.docx">下載 DOCX</a>
-    <a class="btn" href="系統規格書/系統架構與主流程總覽.png">架構圖</a>
-  </div>
-</article>
-<div class="list" style="margin-top:20px">
-  <div class="row">
-    <div><b>功能地圖</b><span>十個功能領域，哪些雛形已有、哪些還缺</span></div>
-    <div class="acts"><a class="btn" href="改版說明網頁/index.html#map">開啟</a></div>
-  </div>
-  <div class="row">
-    <div><b>狀態與流程</b><span>預約的生命週期、刷證分流、違規與供電規則</span></div>
-    <div class="acts"><a class="btn" href="改版說明網頁/index.html#process">開啟</a></div>
-  </div>
-  <div class="row">
-    <div><b>規則表與待決定事項</b><span>12 條規則的建議預設值，以及 6 件要決定的事</span></div>
-    <div class="acts"><a class="btn" href="改版說明網頁/index.html#logic">開啟</a><a class="btn" href="改版說明網頁/02_功能架構與規則檢查_v0.1.md">文字版</a></div>
-  </div>
-  <div class="row">
-    <div><b>各介面改了什麼</b><span>四個介面的改版內容與雛形限制</span></div>
-    <div class="acts"><a class="btn" href="改版說明網頁/index.html#changes">開啟</a></div>
-  </div>
-  <div class="row">
-    <div><b>Kiosk 功能規劃 v0.2</b><span>預約、選位、報到的功能規劃與已定案項目</span></div>
-    <div class="acts"><a class="btn" href="01_Kiosk功能規劃_v0.2.md">開啟</a></div>
+    <div><b>每一步的詳細說明</b><span>含現場選位、逾時釋出、違規與停權</span></div>
+    <div class="acts"><a class="btn" href="改版說明網頁/index.html#flow">看說明</a></div>
   </div>
 </div>
 
-<h2 id="say"><span class="no">6</span>怎麼對外說</h2>
-<p class="lead">行銷策略草案。先深化圖書館與大專，再透過物管夥伴試社區，共享空間等計費確認後才投放。</p>
-<div class="say"><strong>空間開著，秩序就在。</strong><p>總標語，用在官網、提案與封面。預約、報到、門禁、供電與紀錄照同一套規則運作，圖書館、社區與共享空間都說得通。AI 與 3D 地圖是輔助，不放在第一句。</p></div>
-<h3 class="sh3">各場域的標語<small>對單一場域說話時，用該場域的這一句，不用總標語</small></h3>
-<div class="tw"><table><thead><tr><th scope="col">場域</th><th scope="col">標語</th><th scope="col">副句</th><th scope="col">對誰說</th></tr></thead><tbody><tr><td data-l="場域"><span>圖書館、大專</span></td><td data-l="標語"><span><b>夜間和假日，也能安心開放。</b></span></td><td data-l="副句"><span>預約、進出與設備都有規則，也有紀錄。</span></td><td data-l="對誰說"><span>館長、承辦</span></td></tr><tr><td data-l="場域"><span>社區</span></td><td data-l="標語"><span><b>公設好約，鄰居好處。</b></span></td><td data-l="副句"><span>誰先約、用多久、怎麼取消，規則寫清楚。</span></td><td data-l="對誰說"><span>管委會、物管公司</span></td></tr><tr><td data-l="場域"><span>共享空間</span></td><td data-l="標語"><span><b>會員自己來，現場照樣順。</b></span></td><td data-l="副句"><span>預約、開門、供電與釋出一次串好。</span></td><td data-l="對誰說"><span>經營者</span></td></tr></tbody></table></div>
-
-<h3 class="sh3">對誰說什麼<small>以圖書館與大專為例。採購由多個角色共同決定，每個角色聽一句話</small></h3>
-<div class="tw"><table><thead><tr><th scope="col">對象</th><th scope="col">在意的事</th><th scope="col">對他說</th><th scope="col">拿什麼證明</th></tr></thead><tbody><tr><td data-l="對象"><span>館長、單位主管</span></td><td data-l="在意的事"><span>服務量與管理責任</span></td><td data-l="對他說"><span>夜間和假日也能開放，誰進出、用了什麼都有紀錄</span></td><td data-l="拿什麼證明"><span>無人時段的一天流程、使用報表</span></td></tr><tr><td data-l="對象"><span>使用單位承辦</span></td><td data-l="在意的事"><span>佔位爭議與行政工時</span></td><td data-l="對他說"><span>佔位由規則處理，不必逐案判斷</span></td><td data-l="拿什麼證明"><span>自動釋出、記點、申訴附設備紀錄</span></td></tr><tr><td data-l="對象"><span>資訊單位</span></td><td data-l="在意的事"><span>資安與介接</span></td><td data-l="對他說"><span>沿用既有身分系統，紀錄可匯出</span></td><td data-l="拿什麼證明"><span>ISO 27001、審查文件、介接清單</span></td></tr><tr><td data-l="對象"><span>採購與會計</span></td><td data-l="在意的事"><span>預算與驗收</span></td><td data-l="對他說"><span>軟體、硬體施工、介接分開計價，可分階段導入</span></td><td data-l="拿什麼證明"><span>規格範本、分階段驗收項目</span></td></tr></tbody></table></div>
-
-<h3 class="sh3">先打哪個市場</h3>
-<div class="tw"><table><thead><tr><th scope="col">場域</th><th scope="col">順序</th><th scope="col">切入點</th><th scope="col">現在的動作</th></tr></thead><tbody><tr><td data-l="場域"><span>公共圖書館</span></td><td data-l="順序"><span>第一</span></td><td data-l="切入點"><span>夜間、假日與分館缺人力</span></td><td data-l="現在的動作"><span>主力投放，業務優先拜訪</span></td></tr><tr><td data-l="場域"><span>大專校院</span></td><td data-l="順序"><span>第一</span></td><td data-l="切入點"><span>多館、閘門、校務帳號要同一套規則</span></td><td data-l="現在的動作"><span>主力投放，以沿用既有閘門的案例開場</span></td></tr><tr><td data-l="場域"><span>社區</span></td><td data-l="順序"><span>第二</span></td><td data-l="切入點"><span>公設佔用、登記與收費爭議</span></td><td data-l="現在的動作"><span>不逐一拜訪社區，找一家物管公司合作試點</span></td></tr><tr><td data-l="場域"><span>教室與場館借用</span></td><td data-l="順序"><span>第二</span></td><td data-l="切入點"><span>申請、審核、收費、門禁分散在不同系統</span></td><td data-l="現在的動作"><span>接既有客戶轉介與加購</span></td></tr><tr><td data-l="場域"><span>共享空間</span></td><td data-l="順序"><span>第三</span></td><td data-l="切入點"><span>會員進出、櫃台人力、空位浪費</span></td><td data-l="現在的動作"><span>先確認會員與計費能否交付，再決定是否投放</span></td></tr><tr><td data-l="場域"><span>企業、機關、高端住宅</span></td><td data-l="順序"><span>第三</span></td><td data-l="切入點"><span>實名、權限分級、可舉證</span></td><td data-l="現在的動作"><span>只做試點，有案例後再投放</span></td></tr></tbody></table></div>
-
-<h3 class="sh3">分階段怎麼做</h3>
-<div class="tw"><table><thead><tr><th scope="col">時間</th><th scope="col">目標</th><th scope="col">主要動作</th><th scope="col">完成的標準</th></tr></thead><tbody><tr><td data-l="時間"><span>2027 上半年</span></td><td data-l="目標"><span>準備</span></td><td data-l="主要動作"><span>確認可交付項目與文案；取得 2 館試營運的導入前數字</span></td><td data-l="完成的標準"><span>對外說法定案，有導入前後可比的資料</span></td></tr><tr><td data-l="時間"><span>2027 第三季</span></td><td data-l="目標"><span>守住既有客戶</span></td><td data-l="主要動作"><span>升級說明會、升級方案、AI 助理試用</span></td><td data-l="完成的標準"><span>客戶名單逐一拜訪完成，有明確的升級意願</span></td></tr><tr><td data-l="時間"><span>2027 第三至四季</span></td><td data-l="目標"><span>拿下新館</span></td><td data-l="主要動作"><span>標案規格範本加效益試算；圖書館學會與年會展示</span></td><td data-l="完成的標準"><span>提案包被放進新案的規格討論</span></td></tr><tr><td data-l="時間"><span>2027 第四季起</span></td><td data-l="目標"><span>擴到新場域</span></td><td data-l="主要動作"><span>一家物管公司的社區試點、一個高端住宅試點；與門禁廠商、系統整合商合作</span></td><td data-l="完成的標準"><span>夥伴帶進第一個案子，並留下導入前後的數字</span></td></tr><tr><td data-l="時間"><span>2028</span></td><td data-l="目標"><span>靠夥伴複製</span></td><td data-l="主要動作"><span>依試點結果擴大社區；決定共享空間是否投放；串接 Teams 與 Outlook</span></td><td data-l="完成的標準"><span>夥伴案件不需原廠逐案客製</span></td></tr></tbody></table></div>
-
-<h3 class="sh3">每個通路的任務<small>社群不負責收名單，負責讓業務有東西可轉傳</small></h3>
-<div class="tw"><table><thead><tr><th scope="col">通路</th><th scope="col">任務</th><th scope="col">使用素材</th><th scope="col">節奏</th></tr></thead><tbody><tr><td data-l="通路"><span>業務一對一</span></td><td data-l="任務"><span>打開對話，約 30 分鐘評估</span></td><td data-l="使用素材"><span>轉傳圖 3 張、依角色挑一句話</span></td><td data-l="節奏"><span>拜訪前後各傳一次</span></td></tr><tr><td data-l="通路"><span>產品網站</span></td><td data-l="任務"><span>讓對方自己查證</span></td><td data-l="使用素材"><span>場域頁、資安頁、常見提問</span></td><td data-l="節奏"><span>隨交付範圍更新</span></td></tr><tr><td data-l="通路"><span>LINE 官方帳號</span></td><td data-l="任務"><span>服務既有客戶的管理者</span></td><td data-l="使用素材"><span>圖文選單、圖文訊息 3 張</span></td><td data-l="節奏"><span>每月 1 至 2 則</span></td></tr><tr><td data-l="通路"><span>Facebook</span></td><td data-l="任務"><span>品牌門面，搜尋時看得到近況</span></td><td data-l="使用素材"><span>封面、功能輪播、場域單圖</span></td><td data-l="節奏"><span>每週 1 則，先排 8 週</span></td></tr><tr><td data-l="通路"><span>研討會與年會</span></td><td data-l="任務"><span>讓決策者親手操作</span></td><td data-l="使用素材"><span>三個介面連動示範</span></td><td data-l="節奏"><span>依年度活動排程</span></td></tr></tbody></table></div>
-
-<h3 class="sh3">AI 與 2.0 怎麼說</h3>
-<div class="duo">
-  <div><h4>可以說</h4><ul class="ck"><li>AI 幫忙找空間、整理申訴依據，由人確認</li><li>2.0 即將推出，畫面為概念雛形</li><li>規則、門禁與紀錄是同一套</li></ul></div>
-  <div><h4>先不要說</h4><ul class="ck"><li>AI 全自動管理、AI 空間規劃</li><li>沒有來源的節能、省人力百分比</li><li>完全安全、零爭議</li><li>尚未確認交付的設備與介接</li></ul></div>
+<h2 id="docs"><span class="no">3</span>文件重點</h2>
+<p class="lead">時間有限的話，看重點就好。</p>
+<div class="docs">
+  <article class="doc"><h3>產品升級提案</h3><small>為什麼做、做多大　PDF 52 頁</small><ul class="ck"><li>五個時機：預算、人力、AI 需求、混合辦公、能源成本</li><li>定位：預約、門禁到設備，用同一套規則串起來</li><li>2027 年 3–5 月開發、6 月試營運、7 月上線</li></ul><div class="acts"><a class="btn main" href="SpaceMe_2027產品升級提案.pdf">開啟 PDF</a><a class="btn" href="SpaceMe_2027產品升級提案_可編輯.pptx">PPTX</a></div></article>
+  <article class="doc"><h3>系統規格書</h3><small>怎麼做　PDF 20 頁</small><ul class="ck"><li>規則只在中控台設定一次，所有入口同步生效</li><li>每個空間同一時刻只有一個狀態</li><li>網路中斷時，現場仍保留 24 小時授權</li></ul><div class="acts"><a class="btn main" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.pdf">開啟 PDF</a><a class="btn" href="系統規格書/系統架構與主流程總覽.png">架構圖</a></div></article>
+  <article class="doc"><h3>功能與規則</h3><small>還缺什麼、要決定什麼　網頁</small><ul class="ck"><li>10 個功能領域，標出已有與缺口</li><li>12 條規則，附建議預設值</li><li>6 件事等產品端決定</li></ul><div class="acts"><a class="btn main" href="改版說明網頁/index.html#logic">待決定事項</a><a class="btn" href="改版說明網頁/index.html#map">功能地圖</a></div></article>
 </div>
-<h3 class="sh3">怎麼判斷有效<small>目標值待訂，以前三個月的實際數字當基準</small></h3>
-<div class="tw"><table><thead><tr><th scope="col">看什麼</th><th scope="col">怎麼量</th><th scope="col">低於預期時</th></tr></thead><tbody><tr><td data-l="看什麼"><span>業務有沒有在用</span></td><td data-l="怎麼量"><span>每月轉傳素材的業務人數與次數</span></td><td data-l="低於預期時"><span>問業務缺哪一張，不加做新主題</span></td></tr><tr><td data-l="看什麼"><span>有沒有打開對話</span></td><td data-l="怎麼量"><span>素材帶來的評估會議數</span></td><td data-l="低於預期時"><span>換第一句話，不換通路</span></td></tr><tr><td data-l="看什麼"><span>舊客願不願意升級</span></td><td data-l="怎麼量"><span>拜訪、試用、簽約各階段的比例</span></td><td data-l="低於預期時"><span>檢查升級方案，而不是加廣告</span></td></tr><tr><td data-l="看什麼"><span>案例夠不夠用</span></td><td data-l="怎麼量"><span>取得授權、有導入前後數字的案例數</span></td><td data-l="低於預期時"><span>延後新場域投放</span></td></tr></tbody></table></div>
+<div class="list top">
+  <div class="row">
+    <div><b>其他文件</b><span>講稿與問答、報到機規劃、規格書 Word 檔</span></div>
+    <div class="acts"><a class="btn" href="講稿與QA.md">講稿與問答</a><a class="btn" href="01_Kiosk功能規劃_v0.2.md">報到機規劃</a><a class="btn" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.docx">規格書 DOCX</a></div>
+  </div>
+</div>
 
-<h3 class="sh3">最可能失敗的地方</h3>
-<div class="tw" style="padding:18px 22px"><ul class="ck"><li><b>沒有量化案例。</b>主打夜間和假日開放，卻拿不出導入前後的開放時數與使用人次。試營運開始前就要先記錄。</li><li><b>先賣了還沒完成的功能。</b>2.0 上線前只做預告，標案規格只寫可交付項目。</li><li><b>社群沒有人看。</b>LINE 好友數不足時，群發無效；前期靠業務一對一轉傳。</li><li><b>同時打太多場域。</b>社區與共享空間都還沒有案例，同時開打會分散圖書館的資源，所以一次只試一個。</li></ul></div>
-
-<h3 class="sh3">現有素材<small>草擬，尚未正式上線</small></h3>
-<div class="grid two">
+<h2 id="say"><span class="no">4</span>行銷</h2>
+<p class="lead">新市場靠行銷打開對話，再由業務接手。</p>
+<div class="say"><strong>空間開著，秩序就在。</strong><p>總標語，用在官網、提案與封面。各場域有自己的標語。</p><div class="acts"><a class="btn main" href="行銷策略.html">看行銷策略</a></div></div>
+<div class="grid two" style="margin-top:20px">
   <article class="card">
     <a class="thumb" href="產品網站_v7/index.html"><img src="雛形截圖_最新版/07_產品網站_V7.jpg" alt="產品網站首頁" loading="lazy"></a>
     <div class="body">
-      <span class="tag">官網</span>
-      <h3>產品網站 V7</h3>
-      <p>首頁、三項能力、三類場域、客戶、資安、服務與聯絡頁。</p>
+      <span class="tag">草稿</span>
+      <h3>產品網站</h3>
+      <p>首頁、能力、場域、客戶、資安。文案待更新。</p>
       <div class="acts"><a class="btn main" href="產品網站_v7/index.html">開啟網站</a></div>
     </div>
   </article>
   <article class="card">
     <a class="thumb" href="行銷圖/index.html"><img src="行銷圖/3D精細版/thumb/A2_FB封面_3D精細_1640x924.jpg" alt="行銷組圖封面" loading="lazy"></a>
     <div class="body">
-      <span class="tag">FB · LINE</span>
-      <h3>行銷組圖</h3>
+      <span class="tag">草稿</span>
+      <h3>FB、LINE 組圖</h3>
       <p>3D 精細版 16 張、白模版 17 張。</p>
-      <div class="acts"><a class="btn main" href="行銷圖/index.html">開啟行銷組圖</a></div>
+      <div class="acts"><a class="btn main" href="行銷圖/index.html">開啟組圖</a></div>
     </div>
   </article>
 </div>
 
-<div class="note">
-  <b>閱讀須知</b>
-  <ul>
-    <li>所有畫面皆為概念雛形，資料為示意。</li>
-    <li>AI 功能與行銷時程為規劃內容，以實際上線範圍為準。</li>
-    <li>場域、權限與審核目前只在連動示範的版本中，尚未併入預約者介面。</li>
-    <li>流程說明頁的截圖是 2026-12-19 的版本，與目前雛形的外觀略有不同。</li>
-  </ul>
-</div>
+<div class="note">畫面皆為概念雛形，資料為示意；情境圖非實際案場。功能與時程以實際上線範圍為準。</div>
 
 <footer>SpaceMe · Hyweb</footer>
 

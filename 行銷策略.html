@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行銷策略｜SpaceMe 2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1ede6; --card:#fbf9f5; --ink:#16161a; --mute:#6c6a66; --line:#dfd9cf;
+  --pill:#16161a; --pill-ink:#fbf9f5; --mint:#0f8f6c; --mint-bg:#d9f3ea; --warn:#8a5a12; --warn-bg:#f6e8cf;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#17171a; --card:#202024; --ink:#f2efe9; --mute:#a09d97; --line:#34343a;
+  --pill:#f2efe9; --pill-ink:#17171a; --mint:#5fe0bb; --mint-bg:#16382f; --warn:#f0c77a; --warn-bg:#3a2e17;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 "Manrope","Noto Sans TC",system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:56px 24px 80px}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.brand{font-size:13px;font-weight:700;letter-spacing:.14em;color:var(--mute);text-transform:uppercase}
+h1{margin:6px 0 0;font-size:clamp(28px,4.4vw,40px);line-height:1.2;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+.meta{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+h2{margin:48px 0 6px;font-size:20px;font-weight:700}
+.lead{margin:0 0 20px;color:var(--mute);font-size:15px;max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px}
+.card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.thumb{display:block;aspect-ratio:16/10;background:var(--line);overflow:hidden}
+.thumb img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .35s ease}
+.mks{margin:40px 0 0;padding-top:20px;border-top:1px solid var(--line);font-size:20px;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.mks small{font-size:13px;font-weight:500;color:var(--mute)}
+.mks+.mkh{margin-top:16px}
+.mkh{margin:28px 0 12px;font-size:16px;font-weight:700;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}.mkh small{font-size:13px;font-weight:500;color:var(--mute)}
+.mk{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px;align-items:start}
+.mki{display:block;text-decoration:none;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.mki img{display:block;width:100%;height:auto}
+.mki span{display:block;padding:10px 12px 12px;font-size:13px;line-height:1.45;color:var(--mute)}.mki b{display:block;color:var(--ink);font-size:14px}
+.mki:hover{border-color:var(--ink)}.mki:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.thumb:hover img{transform:scale(1.03)}
+.body{display:flex;flex-direction:column;gap:10px;padding:18px 20px 20px;flex:1}
+.tag{align-self:flex-start;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--mint-bg);color:var(--mint)}
+.tag.warn{background:var(--warn-bg);color:var(--warn)}
+h3{margin:0;font-size:18px;font-weight:700;line-height:1.35}
+.card p{margin:0;font-size:14.5px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:8px}
+a{color:inherit}
+.btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.btn.main{background:var(--pill);color:var(--pill-ink);border-color:var(--pill)}
+.btn:hover{border-color:var(--ink)}
+.btn:focus-visible,.row a:focus-visible,.thumb:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.key{display:flex;flex-direction:column;gap:10px;padding:24px;border-radius:20px;background:var(--card);border:1.5px solid var(--ink)}
+.key h3{font-size:22px}.key p{margin:0;font-size:15px;color:var(--mute)}
+.list{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto;gap:8px 20px;align-items:center;padding:16px 20px;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.row b{display:block;font-weight:700;font-size:16px}
+.row span{display:block;font-size:14px;color:var(--mute)}
+.row .acts{margin:0;padding:0}
+.note{margin-top:40px;padding:18px 20px;border:1px dashed var(--line);border-radius:16px;font-size:14px;color:var(--mute)}
+.note b{color:var(--ink)}
+.note ul{margin:8px 0 0;padding-left:20px}
+footer{margin-top:40px;font-size:13px;color:var(--mute)}
+@media (max-width:640px){.wrap{padding:36px 16px 56px}.row{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.thumb img{transition:none}}
+
+/* reading route */
+.intro{margin:14px 0 0;max-width:56ch;color:var(--mute);font-size:16px}
+.route{display:grid;grid-template-columns:repeat(6,1fr);margin:28px 0 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden}
+.route a{display:block;height:100%;padding:16px 18px 18px;text-decoration:none;border-left:1px solid var(--line)}.route li:first-child a{border-left:0}
+.route a:hover{background:var(--mint-bg)}.route a:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+.route b{display:block;font-size:16px}.route small{display:block;font-size:13px;line-height:1.5;color:var(--mute)}
+.no{font-variant-numeric:tabular-nums;font-weight:800;color:var(--mint)}
+h2{margin:64px 0 6px;font-size:24px;scroll-margin-top:20px;display:flex;gap:12px;align-items:baseline}
+/* the flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:44px 36px;margin:0;padding:0;list-style:none}
+.st{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.st>.thumb{border-radius:17px 17px 0 0}
+.st .body{padding:14px 16px 16px;gap:6px}.st h3{font-size:17px}.st p{margin:0;font-size:14px;line-height:1.55;color:var(--mute)}
+.who{font-size:13px;color:var(--mute)}.who b{color:var(--ink);font-weight:600}
+.st .acts{gap:16px;padding-top:6px}.lk{font-size:14px;font-weight:700;min-height:32px;display:inline-flex;align-items:center;text-underline-offset:4px;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.lk.sub{font-weight:500;color:var(--mute);text-decoration-color:var(--line)}.lk:hover{text-decoration-color:var(--ink)}.lk:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:4px}
+.st.go::after{content:"";position:absolute;left:100%;top:50%;width:36px;height:12px;margin-top:-6px;background:var(--mute);-webkit-mask:var(--ar) center/28px 12px no-repeat;mask:var(--ar) center/28px 12px no-repeat}
+:root{--ar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M0 6h26M21 1l5 5-5 5'/%3E%3C/svg%3E")}
+.br{position:absolute;left:16px;bottom:100%;height:44px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.s2b{grid-column:2}.s5{grid-column:3/5;display:grid;grid-template-columns:1fr 1fr}.s5>.thumb{border-radius:17px 0 0 17px;aspect-ratio:auto}
+.s5>.thumb img{object-position:left top}
+.s6{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.s6>.thumb{border-radius:17px 0 0 17px;aspect-ratio:16/9}.s6 .body{padding:22px 24px;justify-content:center}.s6 h3{font-size:19px}
+.s6 .acts{margin-top:4px}
+.link3{display:grid;grid-template-columns:1fr auto;gap:12px 28px;align-items:center;margin-top:20px;padding:22px 24px;border:1.5px solid var(--ink);border-radius:20px;background:var(--card)}
+.link3 h3{margin:0 0 4px}.link3 p{margin:0;font-size:15px;color:var(--mute);max-width:64ch}.link3 .acts{margin:0;padding:0}
+.grid.four{grid-template-columns:repeat(4,1fr)}.grid.two{grid-template-columns:repeat(2,1fr)}
+.one{display:block}.one .key h3{font-size:22px}
+.row b .tag{margin-right:10px;vertical-align:1px}
+h2+.lead{max-width:68ch}
+.sh3{margin:36px 0 12px;font-size:17px;font-weight:700;line-height:1.4}.sh3 small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.tw{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.tw table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.6}
+.tw th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:12px 18px;white-space:nowrap}
+.tw td{padding:13px 18px;border-top:1px solid var(--line);vertical-align:top}.tw td:first-child{font-weight:700}
+.tw td q{quotes:"「" "」"}
+.say{padding:26px 28px;border-radius:20px;background:var(--card);border:1.5px solid var(--ink)}.say strong{display:block;font-size:clamp(21px,3vw,28px);line-height:1.4;font-weight:800;text-wrap:balance}.say p{margin:10px 0 0;font-size:15px;color:var(--mute);max-width:64ch}
+.ck{margin:0;padding:0 0 0 20px;font-size:14.5px;line-height:1.75}.ck li{padding-left:2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}.duo>div{padding:20px 22px;border:1px solid var(--line);border-radius:20px;background:var(--card)}.duo h4{margin:0 0 8px;font-size:16px}
+@media (max-width:760px){.duo{grid-template-columns:1fr;gap:14px}.tw thead{display:none}.tw table,.tw tbody,.tw tr{display:block}.tw tr{padding:14px 16px;border-top:1px solid var(--line)}.tw tbody tr:first-child{border-top:0}
+  .tw td{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:3px 0;border:0}.tw td::before{content:attr(data-l);font-size:13px;line-height:1.8;color:var(--mute);font-weight:400}.tw td:first-child{display:block;font-size:16px;padding-bottom:6px}.tw td:first-child::before{content:none}
+  .say{padding:20px}}
+@media (max-width:1000px){.flow{grid-template-columns:repeat(2,1fr)}.grid.four{grid-template-columns:repeat(2,1fr)}.s2b,.s5{grid-column:auto}.s5{display:flex}.s5>.thumb{border-radius:17px 17px 0 0;aspect-ratio:16/10}.st.go:nth-child(2)::after{display:none}.route{grid-template-columns:1fr}.route a{display:grid;grid-template-columns:28px 1fr;gap:0 8px;border-left:0;border-top:1px solid var(--line);padding:12px 16px}.route li:first-child a{border-top:0}.route .no{grid-row:1/3}}
+@media (max-width:640px){h2{margin-top:52px;font-size:22px}.flow,.grid.four,.grid.two{grid-template-columns:1fr}.flow{gap:36px 0}.st.go::after{display:none}
+  .st.go::before{content:"";position:absolute;left:28px;top:100%;height:36px;border-left:1.5px solid var(--mute)}.br{height:36px;left:28px}
+  .s6{display:flex}.s6>.thumb{border-radius:17px 17px 0 0}.s6 .body{padding:16px}.link3{grid-template-columns:1fr;padding:20px}}
+/* phone and tablet: fixed bar with a menu button, in place of the chapter list */
+.bar{display:none}
+@media (max-width:1000px){
+  html{scroll-padding-top:calc(64px + env(safe-area-inset-top))}h2{scroll-margin-top:12px}
+  .js .bar{display:block;position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+  .bar .top{display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 24px}
+  .bar .top b{font-size:15px;font-weight:800;white-space:nowrap}.bar .now{flex:1;min-width:0;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .burger{flex:none;width:48px;height:48px;padding:0;border:0;border-radius:14px;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+  .burger i{grid-area:1/1;width:22px;height:2px;border-radius:2px;background:currentColor;transition:transform .22s ease,opacity .15s}
+  .burger i:nth-child(1){transform:translateY(-7px)}.burger i:nth-child(3){transform:translateY(7px)}
+  .burger[aria-expanded=true] i:nth-child(1){transform:rotate(45deg)}.burger[aria-expanded=true] i:nth-child(2){opacity:0}.burger[aria-expanded=true] i:nth-child(3){transform:rotate(-45deg)}
+  .burger:focus-visible,.menu a:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+  .menu{position:absolute;left:0;right:0;top:100%;max-height:calc(100vh - 57px);max-height:calc(100dvh - 57px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-bottom:1px solid var(--line);border-radius:0 0 22px 22px;padding:8px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:0 24px 40px -20px rgba(0,0,0,.35)}
+  .menu[hidden]{display:none}.menu ol{list-style:none;margin:0;padding:0}
+  .menu ol a{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 12px;border-radius:14px;text-decoration:none;font-size:17px;font-weight:700}
+  .menu ol .no{width:18px;text-align:center}
+  .menu ol a[aria-current=true]{background:var(--mint-bg)}
+  .menu p{margin:12px 12px 8px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px}.quick a{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:14px;text-decoration:none;font-size:15px;font-weight:700}
+  .shade{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.38)}.shade[hidden]{display:none}
+  .js .route,.js header .brand{display:none}
+  .wrap{padding-top:32px}
+}
+@media (max-width:640px){.bar .top{padding-left:16px}.menu{padding-left:4px;padding-right:4px}.quick{padding:0 12px}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.menu:not([hidden]){animation:mn .18s ease-out}@keyframes mn{from{opacity:0;transform:translateY(-8px)}}}
+@media (prefers-reduced-motion:reduce){.burger i{transition:none}}
+
+/* overview, short version */
+.route{grid-template-columns:repeat(4,1fr)}
+.mkt{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.fld{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.fld img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover;background:#f1efe9}
+.fld .in{padding:20px 22px 22px}.fld h3{font-size:21px;margin:10px 0 4px}.fld .sl{margin:0 0 14px;font-size:17px;font-weight:700;color:var(--mint)}
+.kv{margin:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 12px;font-size:14.5px;line-height:1.6}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.keep{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.keep img{display:block;width:100%;height:100%;min-height:128px;object-fit:cover;background:#f1efe9}.keep .in{padding:18px 22px}.keep h3{margin:8px 0 4px}.keep p{margin:0;font-size:14.5px;color:var(--mute)}
+.tag.off{background:transparent;border:1px solid var(--line);color:var(--mute)}
+.docs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.doc{display:flex;flex-direction:column;gap:6px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.doc h3{font-size:18px}.doc>small{font-size:13px;color:var(--mute)}.doc .ck{margin:6px 0 10px}
+.list.top{margin-top:20px}
+.say .acts{padding-top:16px}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;text-underline-offset:4px}
+.sub .wrap{padding-top:20px}
+@media (max-width:1000px){.docs{grid-template-columns:1fr;gap:14px}}
+@media (max-width:640px){.mkt{grid-template-columns:1fr}.keep{grid-template-columns:112px minmax(0,1fr)}.keep .in{padding:14px 16px}.fld .in{padding:16px 18px 20px}.flow.f5 .st{display:grid;grid-template-columns:116px minmax(0,1fr)}.flow.f5 .st>.thumb{border-radius:17px 0 0 17px;aspect-ratio:auto;height:100%}.flow.f5 .st .body{padding:12px 14px}.flow.f5{gap:28px 0}.flow.f5 .st.go::before{height:28px}}
+</style>
+</head>
+<body class="sub">
+<div class="wrap">
+<a class="back" href="index.html">← 回總覽</a>
+<header><div><h1>行銷策略</h1><p class="intro">Phase 2 用行銷打開兩個新市場：社區大樓新建案、高端企業商辦。圖書館與大學沿用既有業務模式。</p></div></header>
+
+<div class="say" style="margin-top:28px"><strong>空間開著，秩序就在。</strong><p>總標語，用在官網、提案與封面。對單一場域說話時，改用該場域的標語。</p></div>
+<h3 class="sh3">市場分工與標語</h3>
+<div class="tw"><table><thead><tr><th scope="col">場域</th><th scope="col">做法</th><th scope="col">標語</th><th scope="col">切入點</th><th scope="col">第一步</th></tr></thead><tbody><tr><td data-l="場域"><span>社區大樓（新建案）</span></td><td data-l="做法"><span>行銷開發</span></td><td data-l="標語"><span>公設好約，鄰居好處。</span></td><td data-l="切入點"><span>交屋前定好公設預約、收費與門禁規則</span></td><td data-l="第一步"><span>找一家建商試點</span></td></tr><tr><td data-l="場域"><span>高端企業商辦</span></td><td data-l="做法"><span>行銷開發</span></td><td data-l="標語"><span>只為對的人開門。</span></td><td data-l="切入點"><span>會議室與座位共用，權限分級、進出可查</span></td><td data-l="第一步"><span>整理可公開的企業案例</span></td></tr><tr><td data-l="場域"><span>圖書館、大學</span></td><td data-l="做法"><span>既有業務模式</span></td><td data-l="標語"><span>夜間和假日，也能安心開放。</span></td><td data-l="切入點"><span>延長開放、多館共用一套規則</span></td><td data-l="第一步"><span>業務持續拜訪與投標</span></td></tr><tr><td data-l="場域"><span>共享空間</span></td><td data-l="做法"><span>先不投放</span></td><td data-l="標語"><span>會員自己來，現場照樣順。</span></td><td data-l="切入點"><span>會員進出與空位利用</span></td><td data-l="第一步"><span>先確認會員與計費能否交付</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">對誰說什麼</h3>
+<div class="tw"><table><thead><tr><th scope="col">對象</th><th scope="col">在意的事</th><th scope="col">對他說</th><th scope="col">拿什麼證明</th></tr></thead><tbody><tr><td data-l="對象"><span>建商</span></td><td data-l="在意的事"><span>建案賣點、交屋後的糾紛</span></td><td data-l="對他說"><span>公設從交屋第一天就能預約、能管理</span></td><td data-l="拿什麼證明"><span>公設情境圖、操作雛形</span></td></tr><tr><td data-l="對象"><span>物管公司</span></td><td data-l="在意的事"><span>登記、佔用與收費爭議</span></td><td data-l="對他說"><span>誰先約、用多久、怎麼取消，規則寫清楚</span></td><td data-l="拿什麼證明"><span>預約與釋出紀錄畫面</span></td></tr><tr><td data-l="對象"><span>企業行政總務</span></td><td data-l="在意的事"><span>會議室難約、訂了沒人來</span></td><td data-l="對他說"><span>沒報到就釋出，會議室回到可預約</span></td><td data-l="拿什麼證明"><span>報到與自動釋出雛形</span></td></tr><tr><td data-l="對象"><span>企業資安單位</span></td><td data-l="在意的事"><span>誰能進、事後查不查得到</span></td><td data-l="對他說"><span>身分、時段與權限相符才開門，紀錄可匯出</span></td><td data-l="拿什麼證明"><span>權限設定、稽核紀錄、ISO 27001</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">分階段怎麼做<small>日期待產品時程確認後填入</small></h3>
+<div class="tw"><table><thead><tr><th scope="col">階段</th><th scope="col">主要動作</th><th scope="col">完成的標準</th></tr></thead><tbody><tr><td data-l="階段"><span>1 準備</span></td><td data-l="主要動作"><span>確認可交付項目；各做一份提案簡報與情境圖</span></td><td data-l="完成的標準"><span>對外說法定案</span></td></tr><tr><td data-l="階段"><span>2 測反應</span></td><td data-l="主要動作"><span>各拜訪 5 家建商與企業，記錄問題與拒絕原因</span></td><td data-l="完成的標準"><span>兩個市場各有一家願意談試點</span></td></tr><tr><td data-l="階段"><span>3 試點</span></td><td data-l="主要動作"><span>先做一個，記錄導入前後的使用次數與爭議件數</span></td><td data-l="完成的標準"><span>取得一個可公開的案例</span></td></tr><tr><td data-l="階段"><span>4 擴大</span></td><td data-l="主要動作"><span>拿案例找物管公司、商辦業主與系統整合商</span></td><td data-l="完成的標準"><span>夥伴帶進第一個案子</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">通路與素材</h3>
+<div class="tw"><table><thead><tr><th scope="col">通路</th><th scope="col">用在哪裡</th><th scope="col">需要的素材</th></tr></thead><tbody><tr><td data-l="通路"><span>一對一拜訪</span></td><td data-l="用在哪裡"><span>建商、企業的第一次對話</span></td><td data-l="需要的素材"><span>提案簡報、情境圖、操作雛形</span></td></tr><tr><td data-l="通路"><span>夥伴轉介</span></td><td data-l="用在哪裡"><span>物管公司、辦公室設計與系統整合商</span></td><td data-l="需要的素材"><span>合作說明、分工與報價方式</span></td></tr><tr><td data-l="通路"><span>產品網站</span></td><td data-l="用在哪裡"><span>讓對方自己查證</span></td><td data-l="需要的素材"><span>新增社區與商辦兩個場域頁</span></td></tr><tr><td data-l="通路"><span>FB、LINE</span></td><td data-l="用在哪裡"><span>品牌門面，讓業務有東西可轉傳</span></td><td data-l="需要的素材"><span>社區與商辦各一組圖</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">AI 與 2.0 怎麼說</h3>
+<div class="duo">
+  <div><h4>可以說</h4><ul class="ck"><li>AI 幫忙找空間、整理申訴依據，由人確認</li><li>2.0 即將推出，畫面為概念雛形</li></ul></div>
+  <div><h4>先不要說</h4><ul class="ck"><li>AI 全自動管理</li><li>沒有來源的節能、省人力百分比</li><li>尚未確認交付的設備與介接</li></ul></div>
+</div>
+<h3 class="sh3">怎麼判斷有效<small>目標值待訂</small></h3>
+<div class="tw"><table><thead><tr><th scope="col">看什麼</th><th scope="col">怎麼量</th><th scope="col">低於預期時</th></tr></thead><tbody><tr><td data-l="看什麼"><span>有沒有打開對話</span></td><td data-l="怎麼量"><span>拜訪後願意看展示的家數</span></td><td data-l="低於預期時"><span>換切入點，不先加通路</span></td></tr><tr><td data-l="看什麼"><span>願不願意試點</span></td><td data-l="怎麼量"><span>進入試點條件討論的家數</span></td><td data-l="低於預期時"><span>檢查價格與交付範圍</span></td></tr><tr><td data-l="看什麼"><span>案例夠不夠用</span></td><td data-l="怎麼量"><span>可公開、有前後數字的案例數</span></td><td data-l="低於預期時"><span>延後擴大</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">最可能失敗的地方</h3>
+<div class="tw" style="padding:18px 22px"><ul class="ck"><li><b>交屋後沒人付費。</b>建商買單，交屋後由管委會承接。年費誰付、能不能續約，試點前就要談定。</li><li><b>社區已有免費工具。</b>只講預約沒有差異，要把門禁、實名與紀錄一起賣。</li><li><b>商辦只比功能會輸。</b>企業常已有行事曆訂房，重點放在門禁權限與紀錄，並先確認能否與行事曆整合。</li><li><b>兩個市場同時開打。</b>可以同時拜訪，試點一次只做一個。</li></ul></div>
+
+<footer>SpaceMe · Hyweb</footer>
+</div>
+</body>
+</html>

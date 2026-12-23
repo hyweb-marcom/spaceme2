@@ -186,4 +186,83 @@ if VENUE == "civic":
     AMBIENT = [(9.3, 5.4), (4.8, 3.4), (7.6, 1.6), (9.9, 1.6), (15.1, 2.7), (15.1, 5.7)]
     PLANTS = (((0.9, 15.2, 0), 1.7), ((10.0, 9.0, 0), 1.7), ((18.3, 8.4, 0), 1.6), ((0.9, 0.9, 0), 1.5), ((11.5, 6.9, 0), 1.6),
               ((11.4, 1.0, 0), 1.4), ((0.9, 6.4, 0), 1.5), ((7.0, 7.6, 0), 1.4), ((3.4, 12.6, 0), 1.5))
+if VENUE == "community":
+    # residents' amenity floor of a new residential building: gym, party kitchen, lounge, screening room, play room
+    RH = 2.4
+    RUB = surf("RubberFloor", (0.20, 0.215, 0.22), (0.27, 0.285, 0.29), 0.85, 3.0)
+    PLAY = [pbr("Play_%d" % i, c, 0.6) for i, c in enumerate(((0.72, 0.42, 0.20), (0.16, 0.40, 0.36), (0.78, 0.66, 0.42), (0.55, 0.62, 0.60)))]
+    def treadmill(loc, rz=0.0):
+        g = group("Treadmill", loc, rz)
+        box("deck", (0, 0, 0.12), (0.78, 1.75, 0.16), M["plastic"], 0.03, g); box("belt", (0, -0.05, 0.205), (0.52, 1.5, 0.012), M["chair"], parent=g)
+        for s_ in (-1, 1):
+            box("mast", (s_ * 0.36, 0.72, 0.70), (0.05, 0.08, 1.05), M["alu"], 0.01, g); box("rail", (s_ * 0.36, 0.40, 0.98), (0.05, 0.62, 0.05), M["alu"], 0.01, g)
+        box("console", (0, 0.76, 1.26), (0.80, 0.07, 0.40), M["plastic"], 0.02, g); box("console_scr", (0, 0.722, 1.28), (0.56, 0.004, 0.28), M["screen"], parent=g)
+        return g
+    def bike(loc, rz=0.0):
+        g = group("Bike", loc, rz)
+        for y_ in (-0.45, 0.45): box("foot", (0, y_, 0.04), (0.5, 0.07, 0.06), M["frame"], 0.01, g)
+        box("beam", (0, 0, 0.12), (0.08, 0.95, 0.08), M["frame"], parent=g); cyl("wheel", (0, 0.32, 0.38), 0.25, 0.05, M["alu"], axis="X", parent=g)
+        box("seatpost", (0, -0.28, 0.50), (0.05, 0.05, 0.72), M["alu"], parent=g); box("saddle", (0, -0.28, 0.89), (0.20, 0.30, 0.07), M["plastic"], 0.03, g)
+        box("stem", (0, 0.42, 0.62), (0.05, 0.05, 0.92), M["alu"], parent=g); box("bars", (0, 0.36, 1.09), (0.46, 0.20, 0.04), M["plastic"], 0.015, g)
+        return g
+    # gym, back-left, behind glass
+    box("Gym_Floor", (5.1, 12.8, 0.010), (8.1, 6.1, 0.020), RUB)
+    glass_wall("Gym_Front", (1.0, 9.7), (9.2, 9.7), RH, door=(0.70, 0.86)); glass_wall("Gym_Side", (9.2, 9.7), (9.2, 15.9), RH)
+    for i in range(5): treadmill((2.0 + i * 1.35, 14.5, 0.02))
+    for i in range(4): bike((1.9 + i * 1.0, 12.2, 0.02))
+    rk = group("Dumbbell_Rack", (8.6, 12.9, 0.02), math.pi / 2)
+    for z_ in (0.42, 0.78): box("shelf", (0, 0, z_), (3.4, 0.42, 0.05), M["frame"], 0.01, rk)
+    for sx in (-1.6, 1.6): box("leg", (sx, 0, 0.42), (0.06, 0.42, 0.84), M["frame"], parent=rk)
+    for z_ in (0.52, 0.88):
+        for i in range(8):
+            for dy in (-0.12, 0.12): cyl("bell", (-1.45 + i * 0.41, dy, z_), 0.075, 0.10, M["plastic"], axis="Y", parent=rk)
+            cyl("grip", (-1.45 + i * 0.41, 0, z_), 0.02, 0.2, M["alu"], axis="Y", parent=rk)
+    for i, x in enumerate((6.4, 7.5)):
+        bg = group("Bench", (x, 11.6, 0.02), 0); box("pad", (0, 0, 0.44), (0.32, 1.25, 0.09), M["plastic"], 0.03, bg)
+        for y_ in (-0.45, 0.45): box("leg", (0, y_, 0.2), (0.42, 0.06, 0.4), M["alu"], parent=bg)
+    for i, x in enumerate((1.9, 3.1, 4.3)): box("YogaMat", (x, 10.6, 0.026), (0.68, 1.45, 0.012), (PLAY[1], M["felt"], PLAY[0])[i], 0.004)
+    ANCH["pts"]["gym"] = [5.0, 13.4, 0.9]
+    # party kitchen and long table, back-right
+    box("Kitchen_Back", (15.0, 15.65, 0.45), (7.0, 0.62, 0.90), M["oak"], 0.01); box("Kitchen_Top", (15.0, 15.64, 0.92), (7.05, 0.66, 0.04), M["white"], 0.005)
+    box("Kitchen_Upper", (15.0, 15.78, 1.85), (5.2, 0.36, 0.62), M["oak_y"], 0.01); box("Kitchen_Under_Light", (15.0, 15.62, 1.52), (5.0, 0.03, 0.02), M["led"])
+    box("Fridge", (18.2, 15.55, 1.02), (0.95, 0.75, 2.04), M["alu"], 0.02); box("Oven", (12.6, 15.32, 0.48), (0.62, 0.02, 0.56), M["plastic"], 0.01)
+    box("Island", (15.0, 13.55, 0.46), (4.4, 0.95, 0.92), M["oak_y"], 0.02); box("Island_Top", (15.0, 13.55, 0.945), (4.7, 1.15, 0.05), M["white"], 0.01)
+    cyl("Bowl", (14.2, 13.6, 1.02), 0.2, 0.1, M["brass"]); box("Hob", (15.9, 13.6, 0.975), (0.75, 0.5, 0.012), M["plastic"], 0.003)
+    for i in range(4):
+        sg = group("Stool", (13.4 + i * 1.07, 12.65, 0), 0); cyl("seat", (0, 0, 0.66), 0.19, 0.06, M["tan"], parent=sg); cyl("post", (0, 0, 0.33), 0.025, 0.64, M["brass"], parent=sg); cyl("base", (0, 0, 0.015), 0.19, 0.03, M["brass"], parent=sg)
+    tset("Party_Table", (15.0, 10.5, 0), 4.6, 1.15, 5, top=M["oak"], seat=M["tan"], rug=M["rug_pink"])
+    ANCH["pts"]["kitchen"] = [15.0, 11.4, 1.0]
+    # screening / karaoke room, right
+    box("AV_Wall_Top", (15.75, 8.2, RH / 2), (6.3, 0.12, RH), M["wall"]); box("AV_Wall_Bottom", (15.75, 4.6, RH / 2), (6.3, 0.10, RH), M["oak_y"])
+    glass_wall("AV_Front", (12.6, 4.6), (12.6, 8.2), RH, door=(0.06, 0.32))
+    box("AV_Rug", (15.8, 6.4, 0.011), (5.2, 2.9, 0.022), M["rug"])
+    box("AV_TV", (18.92, 6.4, 1.45), (0.07, 2.5, 1.35), M["plastic"], 0.01); box("AV_TV_Scr", (18.88, 6.4, 1.45), (0.004, 2.42, 1.27), M["screen"]); box("AV_Cabinet", (18.65, 6.4, 0.25), (0.5, 2.9, 0.42), M["oak"], 0.01)
+    sofa("AV_Sofa_1", (14.6, 6.4, 0), 2.6, [M["teal"], M["teal"], M["teal"]], rz=math.pi / 2)
+    sofa("AV_Sofa_2", (16.4, 7.5, 0), 1.8, [M["grey"], M["grey"]], rz=math.pi)
+    box("AV_Table", (16.2, 6.2, 0.34), (0.8, 1.3, 0.05), M["oak"], 0.01); box("AV_Table_Leg", (16.2, 6.2, 0.16), (0.5, 0.9, 0.31), M["frame"])
+    ANCH["pts"]["av"] = [15.8, 6.4, 0.9]
+    # children's play room, front-right
+    glass_wall("Play_Side", (12.6, 1.0), (12.6, 4.6), RH, door=(0.60, 0.90)); glass_wall("Play_Front", (12.6, 1.0), (18.9, 1.0), RH)
+    box("Play_Mat", (15.75, 2.8, 0.02), (5.9, 3.3, 0.04), PLAY[2], 0.01)
+    for (x, y, sx, sy, sz, m_) in ((13.7, 3.6, 0.9, 0.9, 0.42, 0), (14.6, 3.6, 0.9, 0.9, 0.70, 1), (15.5, 3.6, 0.9, 0.9, 0.42, 3), (14.0, 2.0, 0.55, 0.55, 0.55, 1), (17.9, 1.8, 0.6, 0.6, 0.6, 0)):
+        box("SoftBlock", (x, y, 0.04 + sz / 2), (sx, sy, sz), PLAY[m_], 0.05)
+    for (x, y, r_, m_) in ((15.3, 2.0, 0.24, 0), (16.1, 2.6, 0.17, 1), (14.8, 2.7, 0.13, 3)): ball("Ball", (x, y, 0.04 + r_), r_, PLAY[m_])
+    cyl("Play_Table", (17.2, 3.2, 0.27), 0.55, 0.46, M["oak"])
+    for a in range(4): cyl("Play_Stool", (17.2 + 0.85 * math.cos(a * 1.57 + 0.6), 3.2 + 0.85 * math.sin(a * 1.57 + 0.6), 0.18), 0.17, 0.28, PLAY[a])
+    ANCH["pts"]["play"] = [15.7, 2.8, 0.7]
+    # lounge and reading corner, front-left
+    box("Lounge_Rug", (6.6, 6.2, 0.009), (6.6, 4.2, 0.018), M["rug_pink"])
+    sofa("Lounge_Sofa_1", (6.6, 7.7, 0), 3.2, [M["grey"], M["grey"], M["grey"]], rz=math.pi)
+    sofa("Lounge_Sofa_2", (4.3, 6.0, 0), 2.0, [M["teal"], M["teal"]], rz=-math.pi / 2 + math.pi)
+    sofa("Lounge_Sofa_3", (8.9, 6.0, 0), 2.0, [M["tan"], M["tan"]], rz=math.pi / 2 + math.pi)
+    box("Lounge_Table", (6.6, 6.0, 0.36), (1.6, 0.9, 0.06), M["oak"], 0.015)
+    for sx in (-1, 1): box("Lounge_Table_Leg", (6.6 + sx * 0.65, 6.0, 0.165), (0.06, 0.8, 0.33), M["brass"])
+    ANCH["pts"]["lounge"] = [6.6, 6.2, 0.7]
+    bookshelf("Low_Shelf", (10.9, 5.6, 0), 3.4, rz=math.pi / 2, h=1.25, levels=3)
+    tset("Study_Table", (7.4, 2.2, 0), 3.4, 1.0, 3, top=M["oak"], seat=M["tan"])
+    counter("Concierge", (2.6, 3.2, 0)); kiosk("Kiosk_1", (1.5, 6.4, 0), rz=math.pi / 2)
+    TRACKS = [((4.7, 14.2), 6.4, "X"), ((3.6, 11.4), 5.0, "X"), ((15.0, 13.5), 4.0, "X"), ((15.7, 2.8), 4.6, "X")]
+    AMBIENT = [(6.6, 6.0), (6.4, 2.2), (8.4, 2.2), (15.0, 10.5), (13.6, 10.5), (16.4, 10.5), (15.8, 6.4), (2.9, 3.2)]
+    PLANTS = (((0.9, 8.9, 0), 1.7), ((10.1, 15.2, 0), 1.9), ((18.3, 9.2, 0), 1.6), ((0.9, 0.9, 0), 1.5), ((11.6, 1.0, 0), 1.5),
+              ((10.2, 9.0, 0), 1.6), ((3.0, 8.3, 0), 1.3), ((11.3, 8.6, 0), 1.3))
 json.dump(ANCH, open(os.path.join(OUT, "anch_%s.json" % VENUE), "w"))
