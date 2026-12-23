@@ -352,7 +352,8 @@ body.sheet #viewbtns{display:none}
   #brand{padding:0 1.6rem}
   #rail{top:auto;bottom:11rem;transform:none;flex-direction:row;width:auto;left:50%;translate:-50% 0}
   .fn .tip{display:none}.fn.end{margin:0 0 0 .9rem}.fn.end::before{display:none}
-  #kpis{left:1.6rem;right:1.6rem;top:9.6rem;flex-wrap:wrap}
+  #kpis{left:1.6rem;right:1.6rem;top:9.6rem;gap:.6rem}
+  #kpis .kp{flex:1 1 auto;min-width:0;padding:.7rem 1rem}#kpis .kp small{font-size:1rem;white-space:nowrap}#kpis .kp b{font-size:1.7rem}#kpis .kp em{font-size:1rem}
   #dock{left:1.6rem;right:1.6rem}
   #side{left:1.6rem;right:1.6rem;top:auto;bottom:18rem;width:auto;max-height:34vh}
   .sheet{left:1.6rem;right:1.6rem;bottom:18rem}
@@ -417,7 +418,7 @@ html[data-theme=light] .pmsel.lv-book{color:#0f8f80}
 <script src="shared.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
 </head>
-<body>
+<body class="light">
 <div id="v-home">
   <canvas id="gl" tabindex="0" aria-label="樓層 3D 現場"></canvas>
   <div id="noGL">無法載入 3D 場景。<br>請確認網路連線後重新整理（需要從 CDN 載入 three.js），並確認瀏覽器支援 WebGL2。</div>
@@ -435,8 +436,8 @@ html[data-theme=light] .pmsel.lv-book{color:#0f8f80}
     <div id="tr">
       <div id="who" class="glass" role="button" tabindex="0"><span>王</span><div><b>王建成</b><small>系統管理員 · 全棟權限</small></div></div>
       <div id="theme" class="glass">
-        <button class="th on" data-t="dark" title="深色模式"><svg viewBox="0 0 24 24"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg></button>
-        <button class="th" data-t="light" title="淺色模式"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6m12.4 12.4 1.6 1.6M2.5 12h2.2m14.6 0h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button>
+        <button class="th" data-t="dark" title="深色模式"><svg viewBox="0 0 24 24"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg></button>
+        <button class="th on" data-t="light" title="淺色模式"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6m12.4 12.4 1.6 1.6M2.5 12h2.2m14.6 0h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button>
       </div>
     </div>
   </header>
@@ -665,11 +666,11 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
   var W=28,D=24,H=3.3,X0=-14,X1=14,Z0=-12,Z1=12,PI=Math.PI;
   var renderer=new T.WebGLRenderer({canvas:gl,antialias:true,powerPreference:'high-performance'});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.VSMShadowMap;
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
   renderer.toneMapping=T.ACESFilmicToneMapping;
   var scene=new T.Scene(),picks=new T.Scene(),cam=new T.PerspectiveCamera(30,1,1,500),ray=new T.Raycaster(),dirty=true,built=false;
   scene.environment=new T.PMREMGenerator(renderer).fromScene(new RoomEnvironment(renderer),.04).texture;
-  var ctl=new OrbitControls(cam,gl);ctl.enableDamping=true;ctl.dampingFactor=.09;ctl.minDistance=6;ctl.maxDistance=110;ctl.minPolarAngle=.02;ctl.maxPolarAngle=1.46;
+  var ctl=new OrbitControls(cam,gl);ctl.enableDamping=true;ctl.dampingFactor=.09;ctl.minDistance=6;ctl.maxDistance=170;ctl.minPolarAngle=.02;ctl.maxPolarAngle=1.46;
   ctl.screenSpacePanning=false;ctl.zoomToCursor=true;ctl.rotateSpeed=.7;ctl.addEventListener('change',function(){dirty=true});
   /* while the view is moving, skip the expensive passes; full quality returns when it settles */
   var moving=false,mt;ctl.addEventListener('start',function(){moving=true;clearTimeout(mt)});ctl.addEventListener('end',function(){clearTimeout(mt);mt=setTimeout(function(){moving=false;dirty=true},320)});
@@ -752,7 +753,7 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
     for(i=0;i<per;i++){var t=-(per-1)*.44+i*.88;if(axis==='x'){officeChair(cx+t,cz+wid/2+.42,0,g,fab,M.black);officeChair(cx+t,cz-wid/2-.42,PI,g,fab,M.black)}
       else{officeChair(cx+wid/2+.42,cz+t,PI/2,g,fab,M.black);officeChair(cx-wid/2-.42,cz+t,-PI/2,g,fab,M.black)}}return top}
 
-  var walls={},rooms={},seats={},zone={},fills=[],sun,hemi,ground;
+  var walls={},rooms={},seats={},zone={},fills=[],sun,sky,hemi,ground;
   function addRoom(id,bx,o){rooms[id]=o;pickBox(bx[0],3,bx[2],bx[3],1.5,bx[5],{kind:'room',id:id});o.c=new T.Vector3(bx[3],1.55,bx[5]);o.size=[bx[0],3.1,bx[2]]}
   function roomKit(g,x0,x1,z0,z1,lx,lz){ /* carpet, status pad, lamp + light */
     var w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2;B(w-.1,.03,d-.1,rugMat(TX.carpet,w,d),cx,.016,cz,g).castShadow=false;
@@ -765,9 +766,10 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
     if(built)return;built=true;$('#labels').innerHTML='';LB={};
     var F=FLOORS[S.fl],Z=F.zoneObj,i,g=scene;
     hemi=new T.HemisphereLight(0xffffff,0x8a8378,.2);scene.add(hemi);
-    sun=new T.DirectionalLight(0xfff0dc,2.4);sun.position.set(-16,34,22);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.mapSize.set(4096,4096);
+    sun=new T.DirectionalLight(0xfff0dc,2.4);sun.position.set(-16,34,22);sun.target.position.set(0,0,0);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
     var sc=sun.shadow.camera;sc.left=-24;sc.right=24;sc.top=24;sc.bottom=-24;sc.near=5;sc.far=110;sc.updateProjectionMatrix();sun.shadow.bias=-.0003;sun.shadow.normalBias=.04;sun.shadow.radius=3.5;sun.shadow.blurSamples=16;
     scene.add(sun);scene.add(sun.target);
+    sky=new T.DirectionalLight(0xf3f7ff,0);sky.castShadow=true;sky.shadow.mapSize.set(1024,1024);var kc=sky.shadow.camera;kc.left=kc.bottom=-24;kc.right=kc.top=24;kc.near=5;kc.far=110;kc.updateProjectionMatrix();sky.shadow.bias=-.0006;sky.shadow.normalBias=.07;scene.add(sky);scene.add(sky.target);
     /* slab, plinth, ground */
     B(W+.7,.3,D+.7,M.floor,0,-.15,0);B(W+1.5,.9,D+1.5,M.plinth,0,-.75,0);
     ground=new T.Mesh(new T.CircleGeometry(260,64),mat(0x202124,{roughness:1}));ground.rotation.x=-PI/2;ground.position.y=-1.2;ground.receiveShadow=true;scene.add(ground);
@@ -861,7 +863,7 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
 
   function night(){return !document.body.classList.contains('light')}
   function theme(){
-    if(!built)return;var N=night(),bg=N?0x17181b:0xe6e3dc;scene.background=new T.Color(bg);scene.fog=new T.Fog(bg,120,330);ground.material.color.set(N?0x1c1d20:0xdedbd3);
+    if(!built)return;var N=night(),bg=N?0x17181b:0xe6e3dc;scene.background=new T.Color(bg);scene.fog=new T.Fog(bg,190,400);ground.material.color.set(N?0x1c1d20:0xdedbd3);
     scene.environmentIntensity=N?.045:.055;renderer.toneMappingExposure=N?1.15:1;sun.intensity=N?.22:3.1;sun.color.set(N?0xffcf9a:0xfff0dc);hemi.intensity=N?.02:.55;
     fills.forEach(function(l){l.intensity=N?9:.35});M.led.color.setRGB(N?2.8:1.9,N?1.9:1.35,N?.9:.75);M.win.color.set(N?0x25364a:0x9cc2e2);M.win.opacity=N?.55:.36;
     bloom.strength=N?.3:.16;apply();
@@ -893,18 +895,44 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
   /* keep the scene centred in the area the floating UI leaves free */
   function resize(){
     var w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;var pr=renderer.getPixelRatio();
-    renderer.setSize(w,h,false);comp.setSize(w,h);
+    renderer.setSize(w,h,false);comp.setSize(w,h);if(RF&&RF.size)RF.size(gl.width,gl.height);
     var rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||10,sb=$('#side').getBoundingClientRect(),desk=sb.left>w*.45;
     var padL=desk?$('#rail').getBoundingClientRect().right:0,padR=desk?w-sb.left:0,padT=rem*(desk?14.6:14),padB=desk?rem*8:h-sb.top;
     if(desk)HOME.d=Math.max(46,Math.min(105,60*(h/900)/Math.min((w-padL-padR)/886,(h-padT-padB)/750)));   /* far enough back for the whole floor to fit the free area */
+    else HOME.d=Math.max(60,Math.min(150,60*(h/900)/Math.min(w/930,1)));   /* phone: the whole floor fits the width */
     cam.aspect=w/h;cam.setViewOffset(w,h,(padR-padL)/2,(padB-padT)/2,w,h);cam.updateProjectionMatrix();dirty=true;
   }
   window.addEventListener('resize',resize);new ResizeObserver(resize).observe(wrap);
-  var V=new T.Vector3(),blink=true;
-  setInterval(function(){blink=!blink;var any=false;for(var id in rooms){var o=rooms[id],b=o.k==='wait'||o.k==='ghost';o.pad.visible=b?blink:true;any=any||b}if(any)dirty=true},560);
-  (function loop(){requestAnimationFrame(loop);if(!built)return;ctl.update();if(!dirty||S.view!=='home')return;dirty=false;
+  var V=new T.Vector3();
+  /* ---- refinement: while the camera rests, many renders with a slightly different sun, sky direction and sub-pixel offset are averaged.
+     The result has area-light shadows, real ambient occlusion and clean edges; any change starts it over from the plain render. ---- */
+  var RF={n:0,N:matchMedia('(pointer:coarse)').matches?28:48,base:null,a:null,b:null,on:true};
+  (function(){
+    var o={type:T.HalfFloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter},f={type:T.FloatType,depthBuffer:false,minFilter:T.NearestFilter,magFilter:T.NearestFilter};
+    if(!renderer.extensions.has('EXT_color_buffer_float')){RF.on=false;return}
+    RF.base=new T.WebGLRenderTarget(2,2,o);RF.a=new T.WebGLRenderTarget(2,2,f);RF.b=new T.WebGLRenderTarget(2,2,f);
+    var qs=new T.Scene(),qc=new T.OrthographicCamera(-1,1,1,-1,0,1),vs='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
+    var m=new T.ShaderMaterial({uniforms:{p:{value:null},q:{value:null},k:{value:1}},vertexShader:vs,fragmentShader:'uniform sampler2D p,q;uniform float k;varying vec2 u;void main(){gl_FragColor=vec4(mix(texture2D(p,u).rgb,texture2D(q,u).rgb,k),1.);}',depthTest:false,depthWrite:false,toneMapped:false});
+    qs.add(new T.Mesh(new T.PlaneGeometry(2,2),m));
+    RF.mix=function(p,q,k,to){m.uniforms.p.value=p;m.uniforms.q.value=q;m.uniforms.k.value=k;renderer.setRenderTarget(to);renderer.render(qs,qc);renderer.setRenderTarget(null)};
+    RF.size=function(w,h){RF.base.setSize(w,h);RF.a.setSize(w,h);RF.b.setSize(w,h)}})();
+  function plain(){RF.n=0;if(!RF.on||moving){comp.renderToScreen=true;comp.render();return}
+    comp.renderToScreen=false;comp.render();RF.mix(comp.readBuffer.texture,comp.readBuffer.texture,1,RF.base);RF.mix(RF.base.texture,RF.base.texture,1,null)}
+  function halton(i,b){var f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r}
+  function refine(){
+    var i=++RF.n,sp=sun.position.clone(),si=sun.intensity,hi=hemi.intensity,pm=cam.projectionMatrix.clone(),r,a,z,x=new T.Vector3(),y=new T.Vector3(),d=sp.clone().normalize(),amb=LOOK==='real'?{keep:.42,sky:1.75}:{keep:.62,sky:2.2};
+    r=.075*Math.sqrt(halton(i,2));a=2*PI*halton(i,3);x.set(0,1,0).cross(d).normalize();y.copy(d).cross(x);
+    sun.position.copy(d).addScaledVector(x,r*Math.cos(a)).addScaledVector(y,r*Math.sin(a)).multiplyScalar(sp.length());
+    z=.12+.88*halton(i,5);a=2*PI*halton(i,7);r=Math.sqrt(1-z*z);sky.position.set(r*Math.cos(a)*45,z*45,r*Math.sin(a)*45);sky.intensity=hi*amb.sky;hemi.intensity=hi*amb.keep;
+    var sz=renderer.getDrawingBufferSize(new T.Vector2());cam.projectionMatrix.elements[8]+=2*(halton(i,2)-.5)/sz.x;cam.projectionMatrix.elements[9]+=2*(halton(i,3)-.5)/sz.y;
+    ao.enabled=false;bloom.enabled=true;renderer.shadowMap.autoUpdate=true;comp.renderToScreen=false;comp.render();
+    RF.mix(RF.a.texture,comp.readBuffer.texture,1/i,RF.b);var t=RF.a;RF.a=RF.b;RF.b=t;
+    sun.position.copy(sp);sun.intensity=si;sky.intensity=0;hemi.intensity=hi;cam.projectionMatrix.copy(pm);
+    if(i>=6)RF.mix(RF.base.texture,RF.a.texture,Math.min(1,(i-5)/12),null)}
+  
+  (function loop(){requestAnimationFrame(loop);if(!built)return;ctl.update();if(S.view!=='home')return;if(!dirty){if(RF.on&&!moving&&RF.n<RF.N)refine();return}dirty=false;
     var p=cam.position;walls.N.visible=p.z>Z0;walls.E.visible=p.x<X1;walls.W.visible=p.x>X0;
-    ao.enabled=bloom.enabled=renderer.shadowMap.autoUpdate=!moving;comp.render();var w=wrap.clientWidth,h=wrap.clientHeight;
+    ao.enabled=bloom.enabled=renderer.shadowMap.autoUpdate=!moving;plain();var w=wrap.clientWidth,h=wrap.clientHeight;
     for(var k in LB){var L=LB[k];V.copy(L.pos).project(cam);L.off=V.z>1;L.x=(V.x+1)/2*w;L.y=(1-V.y)/2*h;L.el.style.display=L.off?'none':'';
       L.el.style.transform='translate(-50%,-100%) translate('+L.x.toFixed(1)+'px,'+L.y.toFixed(1)+'px)'}declutter()})();
   function declutter(){var a=[],k,L,i,j,o,q,hit;
@@ -963,7 +991,11 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
       for(id in rooms){o=rooms[id];o.light.intensity=Math.min(o.light.intensity,.5);if(o.light2)o.light2.intensity=Math.min(o.light2.intensity,.5)}
       zone.lights.forEach(function(l){l.intensity=Math.min(l.intensity,.4)});fills.forEach(function(l){l.intensity=Math.min(l.intensity,.25)});
       if(!N){var bg=line?0xf3f3f1:0xecebe7;scene.background.set(bg);scene.fog.color.set(bg);ground.material.color.set(line?0xefefed:0xe6e4df)}}
-    else ao.blendIntensity=1.15;
+    else{ao.blendIntensity=N?1.15:.9;hemi.groundColor.set(0x8a8378);
+      if(!N){   /* bright, neutral daylight, as in the marketing renders */
+        renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;sun.intensity=2.75;sun.color.set(0xfff4e6);hemi.intensity=1.45;hemi.groundColor.set(0xc9bfb0);scene.environmentIntensity=.09;bloom.strength=.1;
+        var bd=0xefede9;scene.background.set(bd);scene.fog.color.set(bd);ground.material.color.set(0xebe9e4);
+        for(id in rooms){o=rooms[id];o.pad.material.opacity*=.55;if(o.k!=='free')o.glass.opacity=.13}}}
   }
   function setLook(k,keep){if(['line','clay','real'].indexOf(k)<0)k='real';LOOK=k;if(!keep)try{localStorage.setItem(LKEY,k)}catch(e){}
     [].forEach.call(document.querySelectorAll('#lookbtns button'),function(b){b.setAttribute('aria-pressed',b.dataset.k===k)});theme()}   /* theme() restores the full lighting, then apply() ends in relook() */

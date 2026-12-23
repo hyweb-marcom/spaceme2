@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SpaceMe 2.0 雛形與文件目錄</title>
+<title>SpaceMe 2.0 產品升級</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -65,6 +65,39 @@ a{color:inherit}
 footer{margin-top:40px;font-size:13px;color:var(--mute)}
 @media (max-width:640px){.wrap{padding:36px 16px 56px}.row{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.thumb img{transition:none}}
+
+/* reading route */
+.intro{margin:14px 0 0;max-width:56ch;color:var(--mute);font-size:16px}
+.route{display:grid;grid-template-columns:repeat(5,1fr);margin:28px 0 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden}
+.route a{display:block;height:100%;padding:16px 18px 18px;text-decoration:none;border-left:1px solid var(--line)}.route li:first-child a{border-left:0}
+.route a:hover{background:var(--mint-bg)}.route a:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+.route b{display:block;font-size:16px}.route small{display:block;font-size:13px;line-height:1.5;color:var(--mute)}
+.no{font-variant-numeric:tabular-nums;font-weight:800;color:var(--mint)}
+h2{margin:64px 0 6px;font-size:24px;scroll-margin-top:20px;display:flex;gap:12px;align-items:baseline}
+/* the flow */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:44px 36px;margin:0;padding:0;list-style:none}
+.st{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px}
+.st>.thumb{border-radius:17px 17px 0 0}
+.st .body{padding:14px 16px 16px;gap:6px}.st h3{font-size:17px}.st p{margin:0;font-size:14px;line-height:1.55;color:var(--mute)}
+.who{font-size:13px;color:var(--mute)}.who b{color:var(--ink);font-weight:600}
+.st .acts{gap:16px;padding-top:6px}.lk{font-size:14px;font-weight:700;min-height:32px;display:inline-flex;align-items:center;text-underline-offset:4px;text-decoration-color:var(--mint);text-decoration-thickness:2px}
+.lk.sub{font-weight:500;color:var(--mute);text-decoration-color:var(--line)}.lk:hover{text-decoration-color:var(--ink)}.lk:focus-visible{outline:2px solid var(--mint);outline-offset:3px;border-radius:4px}
+.st.go::after{content:"";position:absolute;left:100%;top:50%;width:36px;height:12px;margin-top:-6px;background:var(--mute);-webkit-mask:var(--ar) center/28px 12px no-repeat;mask:var(--ar) center/28px 12px no-repeat}
+:root{--ar:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 12' fill='none' stroke='%23000' stroke-width='1.6'%3E%3Cpath d='M0 6h26M21 1l5 5-5 5'/%3E%3C/svg%3E")}
+.br{position:absolute;left:16px;bottom:100%;height:44px;display:flex;align-items:center;font-size:13px;font-weight:700;color:var(--mute);white-space:nowrap}
+.s2b{grid-column:2}.s5{grid-column:3/5;display:grid;grid-template-columns:1fr 1fr}.s5>.thumb{border-radius:17px 0 0 17px;aspect-ratio:auto}
+.s5>.thumb img{object-position:left top}
+.s6{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.s6>.thumb{border-radius:17px 0 0 17px;aspect-ratio:16/9}.s6 .body{padding:22px 24px;justify-content:center}.s6 h3{font-size:19px}
+.s6 .acts{margin-top:4px}
+.link3{display:grid;grid-template-columns:1fr auto;gap:12px 28px;align-items:center;margin-top:20px;padding:22px 24px;border:1.5px solid var(--ink);border-radius:20px;background:var(--card)}
+.link3 h3{margin:0 0 4px}.link3 p{margin:0;font-size:15px;color:var(--mute);max-width:64ch}.link3 .acts{margin:0;padding:0}
+.grid.four{grid-template-columns:repeat(4,1fr)}.grid.two{grid-template-columns:repeat(2,1fr)}
+.one{display:block}.one .key h3{font-size:22px}
+.row b .tag{margin-right:10px;vertical-align:1px}
+@media (max-width:1000px){.flow{grid-template-columns:repeat(2,1fr)}.grid.four{grid-template-columns:repeat(2,1fr)}.s2b,.s5{grid-column:auto}.s5{display:flex}.s5>.thumb{border-radius:17px 17px 0 0;aspect-ratio:16/10}.st.go:nth-child(2)::after{display:none}.route{grid-template-columns:1fr}.route a{display:grid;grid-template-columns:28px 1fr;gap:0 8px;border-left:0;border-top:1px solid var(--line);padding:12px 16px}.route li:first-child a{border-top:0}.route .no{grid-row:1/3}}
+@media (max-width:640px){h2{margin-top:52px;font-size:22px}.flow,.grid.four,.grid.two{grid-template-columns:1fr}.flow{gap:36px 0}.st.go::after{display:none}
+  .st.go::before{content:"";position:absolute;left:28px;top:100%;height:36px;border-left:1.5px solid var(--mute)}.br{height:36px;left:28px}
+  .s6{display:flex}.s6>.thumb{border-radius:17px 17px 0 0}.s6 .body{padding:16px}.link3{grid-template-columns:1fr;padding:20px}}
 </style>
 </head>
 <body>
@@ -73,160 +106,191 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 <header>
   <div>
     <div class="brand">SpaceMe 2.0</div>
-    <h1>雛形與文件目錄</h1>
+    <h1>產品升級總覽</h1>
+    <p class="intro">從預約、報到、使用到離場，用同一套規則管理空間。照順序看，先懂為什麼升級，再看流程，然後親手操作。</p>
   </div>
-  <div class="meta">更新：2026-12-22</div>
+  <div class="meta">更新：2026-12-23</div>
 </header>
 
-<h2>提案與規格</h2>
-<p class="lead">先看這兩份：升級提案說明為什麼做、做什麼；規格書說明怎麼做。</p>
+<ol class="route">
+  <li><a href="#why"><span class="no">1</span><b>為什麼升級</b><small>提案</small></a></li>
+  <li><a href="#flow"><span class="no">2</span><b>升級後怎麼運作</b><small>完整流程</small></a></li>
+  <li><a href="#try"><span class="no">3</span><b>親手操作</b><small>四個角色的雛形</small></a></li>
+  <li><a href="#build"><span class="no">4</span><b>規則與系統</b><small>規格書、架構</small></a></li>
+  <li><a href="#say"><span class="no">5</span><b>怎麼對外說</b><small>網站、行銷圖</small></a></li>
+</ol>
 
-<div class="keys">
-  <article class="key">
-    <span class="tag">提案</span>
-    <h3>SpaceMe 2027 產品升級提案</h3>
-    <p>產品升級的商業論證、市場與定位、產品規劃、財務與執行路徑。</p>
-    <div class="acts">
-      <a class="btn main" href="SpaceMe_2027產品升級提案.pdf">開啟 PDF</a>
-      <a class="btn" href="SpaceMe_2027產品升級提案_可編輯.pptx">下載 PPTX</a>
-    </div>
-  </article>
-  <article class="key">
-    <span class="tag">規格</span>
-    <h3>SpaceMe 2.0 系統升級規劃規格書</h3>
-    <p>2.0 系統升級的規劃規格，附系統架構與主流程總覽圖。</p>
-    <div class="acts">
-      <a class="btn main" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.pdf">開啟 PDF</a>
-      <a class="btn" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.docx">下載 DOCX</a>
-      <a class="btn" href="系統規格書/系統架構與主流程總覽.png">架構圖</a>
-    </div>
-  </article>
-</div>
+<h2 id="why"><span class="no">1</span>為什麼升級</h2>
+<p class="lead">市場與定位、產品規劃、財務與執行路徑。</p>
+<article class="key">
+  <h3>SpaceMe 2027 產品升級提案</h3>
+  <p>產品升級的商業論證。第一次看，從這份開始。</p>
+  <div class="acts">
+    <a class="btn main" href="SpaceMe_2027產品升級提案.pdf">開啟 PDF</a>
+    <a class="btn" href="SpaceMe_2027產品升級提案_可編輯.pptx">下載 PPTX</a>
+    <a class="btn" href="講稿與QA.md">講稿與 Q&amp;A</a>
+  </div>
+</article>
 
-<h2>雛形、網站與行銷圖</h2>
-<p class="lead">點開即可操作。3D 畫面需要連網，建議使用 Chrome 或 Edge。</p>
-
-<div class="grid">
-
-  <article class="card">
-    <a class="thumb" href="SpaceMe_預約者介面雛形_v12.html"><img src="雛形截圖_最新版/01_使用者預約介面_v13.jpg" alt="預約者介面畫面" loading="lazy"></a>
+<h2 id="flow"><span class="no">2</span>升級後怎麼運作</h2>
+<p class="lead">一次使用的完整流程。每一步都能打開雛形實際操作。</p>
+<ol class="flow">
+  <li class="st go">
+    <a class="thumb" href="SpaceMe_預約者介面雛形_v12.html"><img src="雛形截圖_最新版/目錄/book.jpg" alt="預約介面的 3D 樓層圖" loading="lazy"></a>
     <div class="body">
-      <span class="tag">使用者端正式方向</span>
-      <h3>預約者介面</h3>
-      <p>日曆圖像化查詢、依空間或依時間查詢、3D 預約引導，地圖可切換線稿、白模、擬真三種模式。介面已整併為頂列、篩選、視角、查詢四區。</p>
-      <div class="acts"><a class="btn main" href="SpaceMe_預約者介面雛形_v12.html">開啟雛形</a></div>
+      <h3><span class="no">1</span>　找空間與預約</h3>
+      <p>3D 樓層圖找位，時段訂到分鐘。</p>
+      <span class="who"><b>預約者</b></span>
+      <div class="acts"><a class="lk" href="SpaceMe_預約者介面雛形_v12.html">開啟預約介面</a><a class="lk sub" href="改版說明網頁/index.html#step-book">這一步的說明</a></div>
     </div>
-  </article>
-
-  <article class="card">
-    <a class="thumb" href="整合雛形_v12_App與權限/web/index.html"><img src="雛形截圖_最新版/02_整合雛形v12_入口.jpg" alt="整合雛形啟動頁畫面" loading="lazy"></a>
+  </li>
+  <li class="st go">
+    <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="雛形截圖_最新版/目錄/checkin.jpg" alt="報到機的報到畫面" loading="lazy"></a>
     <div class="body">
-      <span class="tag warn">展示跨介面連動</span>
-      <h3>整合雛形 v12：App 與權限</h3>
-      <p>預約、管理員中控台、IoT 面板共用一份資料。展示場域、身分群組、空間權限與預約審核。預約介面與中控台的地圖都可切換線稿、白模、擬真三種模式。其中的預約介面不是正式方向，僅用於展示連動。</p>
-      <div class="acts">
-        <a class="btn main" href="整合雛形_v12_App與權限/web/index.html">開啟啟動頁</a>
-        <a class="btn" href="整合雛形_v12_App與權限/說明.md">說明</a>
-      </div>
+      <h3><span class="no">2</span>　到場報到</h3>
+      <p>刷證核身，系統自動分流。</p>
+      <span class="who"><b>現場使用者</b></span>
+      <div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a><a class="lk sub" href="改版說明網頁/index.html#step-checkin">這一步的說明</a></div>
     </div>
-  </article>
-
-  <article class="card">
-    <a class="thumb" href="整合雛形_v12_App與權限/web/console.html"><img src="雛形截圖_最新版/04_整合雛形v12_管理員中控台.jpg" alt="管理員中控台畫面" loading="lazy"></a>
+  </li>
+  <li class="st go">
+    <a class="thumb" href="整合雛形_v12_App與權限/web/iot.html"><img src="雛形截圖_最新版/目錄/use.jpg" alt="IoT 控制面板" loading="lazy"></a>
     <div class="body">
-      <span class="tag">管理端</span>
-      <h3>管理員中控台</h3>
-      <p>樓層 3D 現況（可切換三種地圖模式）、待處理事項、空間權限矩陣、預約審核、身分群組、場域與邀請碼、門禁測試。屬於整合雛形 v12。</p>
-      <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/console.html">開啟中控台</a></div>
+      <h3><span class="no">3</span>　使用中與環控</h3>
+      <p>房內平板控制環境，後台同步看到。</p>
+      <span class="who"><b>空間使用者</b></span>
+      <div class="acts"><a class="lk" href="整合雛形_v12_App與權限/web/iot.html">開啟控制面板</a><a class="lk sub" href="改版說明網頁/index.html#step-use">這一步的說明</a></div>
     </div>
-  </article>
-
-  <article class="card">
-    <a class="thumb" href="整合雛形_v12_App與權限/web/iot.html"><img src="雛形截圖_最新版/05_整合雛形v12_IoT控制面板.jpg" alt="IoT 控制面板畫面" loading="lazy"></a>
+  </li>
+  <li class="st ">
+    <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="雛形截圖_最新版/目錄/release.jpg" alt="報到機的釋放畫面" loading="lazy"></a>
     <div class="body">
-      <span class="tag">空間內</span>
-      <h3>智慧空間控制台（IoT）</h3>
-      <p>空間內的照明、空調、窗簾、安防與能耗控制。屬於整合雛形 v12。</p>
-      <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/iot.html">開啟控制台</a></div>
+      <h3><span class="no">4</span>　延長與離場釋放</h3>
+      <p>延長或主動釋放，位子立刻回收。</p>
+      <span class="who"><b>現場使用者</b></span>
+      <div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a><a class="lk sub" href="改版說明網頁/index.html#step-release">這一步的說明</a></div>
     </div>
-  </article>
-
-  <article class="card">
-    <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="Kiosk雛形_v4/截圖/K00_idle.jpg" alt="Kiosk 待機畫面" loading="lazy"></a>
+  </li>
+  <li class="st s2b"><span class="br">從第 2 步分出：沒有預約</span>
+    <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="雛形截圖_最新版/目錄/walkin.jpg" alt="報到機的平面圖選位" loading="lazy"></a>
     <div class="body">
-      <span class="tag">現場機台</span>
-      <h3>Kiosk 報到 v4</h3>
-      <p>現場機台的預約、選位與報到流程。目前獨立運作，未與其他介面連動。</p>
-      <div class="acts">
-        <a class="btn main" href="Kiosk雛形_v4/index.html">開啟雛形</a>
-        <a class="btn" href="Kiosk雛形_v4/操作說明.md">操作說明</a>
-        <a class="btn" href="01_Kiosk功能規劃_v0.2.md">功能規劃</a>
-      </div>
+      <h3><span class="no">2b</span>　現場選位</h3>
+      <p>沒有預約，現場挑位即入座。</p>
+      <span class="who"><b>現場使用者</b></span>
+      <div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a><a class="lk sub" href="改版說明網頁/index.html#step-walkin">這一步的說明</a></div>
     </div>
-  </article>
-
-  <article class="card">
-    <a class="thumb" href="改版說明網頁/index.html"><img src="雛形截圖_最新版/08_改版說明網頁.jpg" alt="改版說明網頁畫面" loading="lazy"></a>
+  </li>
+  <li class="st s5"><span class="br">從第 2 步分出：逾時未報到</span>
+    <a class="thumb" href="Kiosk雛形_v4/index.html"><img src="雛形截圖_最新版/目錄/exception.jpg" alt="報到機的逾時釋出畫面" loading="lazy"></a>
     <div class="body">
-      <span class="tag">說明</span>
-      <h3>概念雛形改版說明</h3>
-      <p>以網頁說明各雛形的改版內容、功能架構與規則。</p>
-      <div class="acts">
-        <a class="btn main" href="改版說明網頁/index.html">開啟網頁</a>
-        <a class="btn" href="改版說明網頁/02_功能架構與規則檢查_v0.1.md">功能架構與規則檢查</a>
-      </div>
+      <h3><span class="no">5</span>　逾時、違規與停權</h3>
+      <p>沒來就釋出並記點，本月累計 3 次停權 30 天。被釋出的人可以立刻重新選位。</p>
+      <span class="who"><b>現場使用者、管理員</b></span>
+      <div class="acts"><a class="lk" href="Kiosk雛形_v4/index.html">開啟報到機</a><a class="lk sub" href="改版說明網頁/index.html#step-exception">這一步的說明</a></div>
     </div>
-  </article>
-
-  <article class="card">
-    <a class="thumb" href="產品網站_v7/index.html"><img src="雛形截圖_最新版/07_產品網站_V7.jpg" alt="產品網站首頁畫面" loading="lazy"></a>
+  </li>
+  <li class="st s6"><span class="br">每一步都寫入這裡</span>
+    <a class="thumb" href="整合雛形_v12_App與權限/web/console.html"><img src="雛形截圖_最新版/目錄/console.jpg" alt="管理員中控台的 3D 樓層現況" loading="lazy"></a>
     <div class="body">
-      <span class="tag">網站</span>
-      <h3>產品網站 V7</h3>
-      <p>官網原型：首頁、三項能力、三類場域、客戶、資安、服務與聯絡頁。為視覺與內容方向的原型，尚未正式上線。</p>
-      <div class="acts"><a class="btn main" href="產品網站_v7/index.html">開啟網站</a></div>
+      <h3><span class="no">6</span>　管理與治理，貫穿全流程</h3>
+      <p>規則集中設定，每個動作可追溯。即時現場、預約總表、規則設定、稽核紀錄、違規與停權、使用分析、設備健康都在中控台。</p>
+      <span class="who"><b>管理員</b></span>
+      <div class="acts"><a class="lk" href="整合雛形_v12_App與權限/web/console.html">開啟中控台</a><a class="lk sub" href="改版說明網頁/index.html#step-admin">這一步的說明</a></div>
     </div>
-  </article>
+  </li>
+</ol>
 
-  <article class="card">
-    <a class="thumb" href="行銷圖/index.html"><img src="行銷圖/3D精細版/thumb/A2_FB封面_3D精細_1640x924.jpg" alt="SpaceMe 行銷組圖封面" loading="lazy"></a>
-    <div class="body">
-      <span class="tag">FB · LINE</span>
-      <h3>行銷組圖</h3>
-      <p>3D 精細版 16 張、白模版 17 張。品牌與場域圖用 3D 場景，功能圖用雛形實際畫面。</p>
-      <div class="acts"><a class="btn main" href="行銷圖/index.html">開啟行銷組圖</a></div>
-    </div>
-  </article>
-
-</div>
-
-<h2>文件</h2>
-<p class="lead">講稿、架構圖與規劃文件。</p>
-
+<h2 id="try"><span class="no">3</span>親手操作</h2>
+<p class="lead">依角色挑一個開。3D 畫面需要連網，建議使用 Chrome 或 Edge。</p>
 <div class="list">
   <div class="row">
-    <div><b>講稿與 Q&amp;A</b><span>提案簡報逐頁講稿與問答</span></div>
-    <div class="acts"><a class="btn" href="講稿與QA.md">Markdown</a></div>
+    <div><b><small class="tag">預約者</small>預約介面</b><span>日曆、依空間或依時間查詢、3D 導覽。使用者端以這一版為準。</span></div>
+    <div class="acts"><a class="btn" href="SpaceMe_預約者介面雛形_v12.html">開啟</a></div>
   </div>
   <div class="row">
-    <div><b>系統架構與主流程總覽</b><span>架構圖</span></div>
-    <div class="acts">
-      <a class="btn" href="系統規格書/系統架構與主流程總覽.png">PNG</a>
-      <a class="btn" href="系統規格書/系統架構與主流程總覽.svg">SVG</a>
-    </div>
+    <div><b><small class="tag">現場使用者</small>報到機 Kiosk</b><span>刷證報到、現場選位、離場釋放。目前獨立運作。</span></div>
+    <div class="acts"><a class="btn" href="Kiosk雛形_v4/操作說明.md">操作說明</a><a class="btn" href="Kiosk雛形_v4/index.html">開啟</a></div>
+  </div>
+  <div class="row">
+    <div><b><small class="tag">空間使用者</small>IoT 控制面板</b><span>照明、空調、窗簾、安防與能耗。</span></div>
+    <div class="acts"><a class="btn" href="整合雛形_v12_App與權限/web/iot.html">開啟</a></div>
+  </div>
+  <div class="row">
+    <div><b><small class="tag">管理員</small>中控台</b><span>3D 樓層現況、空間權限、預約審核、規則與稽核。</span></div>
+    <div class="acts"><a class="btn" href="整合雛形_v12_App與權限/web/console.html">開啟</a></div>
+  </div>
+</div>
+<div class="link3">
+  <div>
+    <h3>示範三個介面連動</h3>
+    <p>預約、中控台、IoT 面板共用一份資料：使用者送出預約，管理員在中控台審核，會議室面板跟著更新。請在同一個瀏覽器開三個分頁並排。這裡的預約介面是示範用版本。</p>
+  </div>
+  <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/index.html">開始示範</a><a class="btn" href="整合雛形_v12_App與權限/說明.md">說明</a></div>
+</div>
+
+<h2 id="build"><span class="no">4</span>規則與系統</h2>
+<p class="lead">開發前要看的：規格、架構、狀態與規則，以及還沒決定的事。</p>
+<article class="key">
+  <h3>SpaceMe 2.0 系統升級規劃規格書</h3>
+  <p>系統升級的規劃規格，附架構與主流程總覽圖。</p>
+  <div class="acts">
+    <a class="btn main" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.pdf">開啟 PDF</a>
+    <a class="btn" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.docx">下載 DOCX</a>
+    <a class="btn" href="系統規格書/系統架構與主流程總覽.png">架構圖</a>
+  </div>
+</article>
+<div class="list" style="margin-top:20px">
+  <div class="row">
+    <div><b>功能地圖</b><span>十個功能領域，哪些雛形已有、哪些還缺</span></div>
+    <div class="acts"><a class="btn" href="改版說明網頁/index.html#map">開啟</a></div>
+  </div>
+  <div class="row">
+    <div><b>狀態與流程</b><span>預約的生命週期、刷證分流、違規與供電規則</span></div>
+    <div class="acts"><a class="btn" href="改版說明網頁/index.html#process">開啟</a></div>
+  </div>
+  <div class="row">
+    <div><b>規則表與待決定事項</b><span>12 條規則的建議預設值，以及 6 件要決定的事</span></div>
+    <div class="acts"><a class="btn" href="改版說明網頁/index.html#logic">開啟</a><a class="btn" href="改版說明網頁/02_功能架構與規則檢查_v0.1.md">文字版</a></div>
+  </div>
+  <div class="row">
+    <div><b>各介面改了什麼</b><span>四個介面的改版內容與雛形限制</span></div>
+    <div class="acts"><a class="btn" href="改版說明網頁/index.html#changes">開啟</a></div>
   </div>
   <div class="row">
     <div><b>Kiosk 功能規劃 v0.2</b><span>預約、選位、報到的功能規劃與已定案項目</span></div>
-    <div class="acts"><a class="btn" href="01_Kiosk功能規劃_v0.2.md">Markdown</a></div>
+    <div class="acts"><a class="btn" href="01_Kiosk功能規劃_v0.2.md">開啟</a></div>
   </div>
+</div>
+
+<h2 id="say"><span class="no">5</span>怎麼對外說</h2>
+<p class="lead">官網原型與社群素材。皆為草擬，尚未正式上線。</p>
+<div class="grid two">
+  <article class="card">
+    <a class="thumb" href="產品網站_v7/index.html"><img src="雛形截圖_最新版/07_產品網站_V7.jpg" alt="產品網站首頁" loading="lazy"></a>
+    <div class="body">
+      <span class="tag">官網</span>
+      <h3>產品網站 V7</h3>
+      <p>首頁、三項能力、三類場域、客戶、資安、服務與聯絡頁。</p>
+      <div class="acts"><a class="btn main" href="產品網站_v7/index.html">開啟網站</a></div>
+    </div>
+  </article>
+  <article class="card">
+    <a class="thumb" href="行銷圖/index.html"><img src="行銷圖/3D精細版/thumb/A2_FB封面_3D精細_1640x924.jpg" alt="行銷組圖封面" loading="lazy"></a>
+    <div class="body">
+      <span class="tag">FB · LINE</span>
+      <h3>行銷組圖</h3>
+      <p>3D 精細版 16 張、白模版 17 張。</p>
+      <div class="acts"><a class="btn main" href="行銷圖/index.html">開啟行銷組圖</a></div>
+    </div>
+  </article>
 </div>
 
 <div class="note">
   <b>閱讀須知</b>
   <ul>
-    <li>使用者端以「預約者介面 v12」為正式方向。場域、權限與審核目前只在整合雛形中，尚未併入。</li>
-    <li>整合雛形的三個介面需在同一個瀏覽器開啟才會連動。</li>
     <li>所有畫面皆為概念雛形，資料為示意。</li>
+    <li>場域、權限與審核目前只在連動示範的版本中，尚未併入預約者介面。</li>
+    <li>流程說明頁的截圖是 2026-12-19 的版本，與目前雛形的外觀略有不同。</li>
   </ul>
 </div>
 
