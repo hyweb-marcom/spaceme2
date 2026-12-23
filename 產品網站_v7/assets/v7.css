@@ -425,3 +425,9 @@ footer{background:var(--deep);color:#C9CBCC;padding:clamp(50px,6vw,84px) 0 clamp
   .hero .pay{letter-spacing:.1em}
   .ser{letter-spacing:.06em}
 }
+/* mobfix */
+@media (max-width:760px){
+  .vlab{display:none}
+  .steps .r{grid-template-columns:minmax(0,1fr);gap:8px}.steps .r p{grid-column:1}
+}
+/* mobfix end */

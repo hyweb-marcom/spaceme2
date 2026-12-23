@@ -35,4 +35,5 @@ hdr.classList.toggle('solid',scrollY>60);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.08,rootMargin:'0px 0px -5% 0px'});
 $$('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*100+'ms';io.observe(el);});
 $('#burger').onclick=()=>location.href='contact.html';
-</script></body></html>
+</script><script id="mobfixjs">document.querySelectorAll(".scroll-x table").forEach(function(t){var r=t.rows[0];if(!r)return;t.classList.add("mt");r.classList.add("hd");var H=[].map.call(r.cells,function(c){return c.textContent.trim()});[].forEach.call(t.rows,function(w,i){if(i)[].forEach.call(w.cells,function(c,j){c.dataset.l=H[j]||""})})})</script>
+</body></html>

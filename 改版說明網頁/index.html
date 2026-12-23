@@ -681,5 +681,19 @@ addEventListener("hashchange",route);route();
 }
 </script>
 <script>document.getElementById("thm").addEventListener("click",function(){var d=document.documentElement,n=d.dataset.theme==="light"?"dark":"light";d.dataset.theme=n;try{localStorage.setItem("spaceme-theme",n)}catch(e){}});</script>
+<style id="mobfix">
+@media (max-width:860px){
+  .top{gap:8px}.top .brand{flex:none;padding-right:6px}.top .brand span{display:none}.top .nav{flex:1 1 0;min-width:0;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain}.nav a{flex:none}.top .thm{flex:none}
+  .track{transition:height .25s}
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.kpi{min-width:0}
+}
+</style>
+<script id="mobfixjs">
+(function(){function c(){var a=document.querySelector('.top .nav [aria-current=true]'),n=a&&a.parentNode;if(n)n.scrollLeft=a.offsetLeft-(n.clientWidth-a.offsetWidth)/2}addEventListener('hashchange',function(){setTimeout(c,60)});setTimeout(c,200);
+  var q;function fit(){var t=document.getElementById('track');if(!t)return;if(innerWidth>860){t.style.height='';return}
+    var a=t.getBoundingClientRect(),h=0;[].forEach.call(t.children,function(f){var b=f.getBoundingClientRect();if(b.right>a.left+b.width/2&&b.left<a.right-b.width/2)h=Math.max(h,f.offsetHeight)});if(h)t.style.height=h+'px'}
+  function ask(){clearTimeout(q);q=setTimeout(fit,120)}
+  document.addEventListener('scroll',ask,{capture:true,passive:true});document.addEventListener('load',ask,true);addEventListener('resize',ask);addEventListener('hashchange',ask);document.addEventListener('click',ask)})();
+</script>
 </body>
 </html>

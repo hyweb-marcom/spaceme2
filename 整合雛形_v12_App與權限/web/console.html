@@ -1649,5 +1649,46 @@ if((location.hash||'').slice(1)==='perm')setTimeout(function(){setView('perm')},
 window.__spaceme={S:S,select:select,setView:setView,setFloor:setFloor,refresh:refresh,get G(){return G}};
 })();
 </script>
+<style id="mobfix">
+/* phone and portrait tablet: one 1.6rem gutter, menu bar pinned to the bottom, tables become labelled cards */
+body.light .pmsel.lv-book{color:#0b7567;border-color:#0b756766}body.light .pmsel.lv-approve{color:#805400;border-color:#80540066}body.light .pmsel.lv-hidden{color:#b23a1c;border-color:#b23a1c66}
+.fn[data-v="ai"] svg{stroke:var(--railfg)}.fn.on[data-v="ai"] svg{stroke:var(--railonfg)}
+@media (max-width:900px),(max-aspect-ratio:1/1){
+  #top{left:1.6rem;right:1.6rem;top:1.6rem;gap:.8rem;justify-content:flex-start}
+  #tabs{flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}#tabs::-webkit-scrollbar,#rail::-webkit-scrollbar{display:none}#tabs .tab{flex:none}
+  #theme{flex:none;padding:0;width:6rem;height:6rem;border-radius:50%;justify-content:center}#theme .th{width:100%;height:100%;background:none}#theme .th.on{display:none}#theme .th svg{stroke:currentColor}
+  #kpis{top:8.8rem}
+  #rail{left:1.6rem;right:1.6rem;translate:none;bottom:calc(1.6rem + env(safe-area-inset-bottom));width:auto;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:.6rem .8rem;border-radius:3rem}
+  #rail .fn{flex:0 0 4.8rem}.fn .bdg{top:.1rem;right:.1rem}
+  #dock{bottom:calc(8.6rem + env(safe-area-inset-bottom))}
+  #side{bottom:calc(16rem + env(safe-area-inset-bottom));max-height:36vh;padding:0;border-radius:2.6rem}
+  body.sheet #side{display:none}
+  .sheet,body.wide .sheet{left:1.6rem;right:1.6rem;top:8.8rem;bottom:calc(8.6rem + env(safe-area-inset-bottom));padding:2rem 1.6rem;border-radius:2.6rem}
+  .vh{flex-direction:column;align-items:flex-start;gap:1rem}.vh .acts{flex-wrap:wrap}.vh button,.vh .st{white-space:nowrap;flex:none}
+  .aic2>.st{align-self:flex-start}
+  .view.pad{padding:.4rem .2rem}.frm label{white-space:nowrap}.frm>.note{flex-basis:100%;margin:0}.rid{white-space:nowrap;display:inline-block}
+  .kr{gap:.8rem}.kr .sn{min-width:0}
+  .gh,.gr{grid-template-columns:9.4rem minmax(0,1fr);gap:.8rem}.gh div span:nth-child(even){display:none}
+  /* tables */
+  table.mt,table.mt tbody{display:block;width:100%}table.mt tr{display:block;padding:1.1rem 0;border-top:1px solid var(--w12)}table.mt tr.hd{display:none}table.mt tr.hd+tr{border-top:0}
+  table.mt td{display:grid;grid-template-columns:8.4rem minmax(0,1fr);gap:1rem;align-items:center;padding:.45rem 0;border:0;white-space:normal;text-align:left;min-width:0}
+  table.mt td[data-l]::before{content:attr(data-l);font-size:1.1rem;font-weight:700;color:var(--dimtx);line-height:1.35}
+  table.mt td:not([data-l]){display:flex;flex-wrap:wrap;gap:.6rem}table.mt td:empty{display:none}
+  table.mt td>*{justify-self:start}table.mt td button{white-space:nowrap}
+  .mtv{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;min-width:0}
+}
+</style>
+<script id="mobfixjs">
+/* copy each column heading onto its cells, so a phone can show a row as a labelled card */
+(function(){var q=false;function run(){q=false;[].forEach.call(document.querySelectorAll('.view table'),function(t){
+  var r=t.rows[0];if(!r||!r.querySelector('th'))return;if(!t.classList.contains('mt'))t.classList.add('mt');if(!r.classList.contains('hd'))r.classList.add('hd');
+  var H=[].map.call(r.cells,function(c){return c.textContent.trim()});
+  [].forEach.call(t.rows,function(w,i){if(!i)return;[].forEach.call(w.cells,function(c,j){if(c.dataset.mt)return;c.dataset.mt=1;if(H[j]&&c.colSpan<2)c.dataset.l=H[j];
+    if(c.dataset.l){var s=document.createElement('span');s.className='mtv';while(c.firstChild)s.appendChild(c.firstChild);c.appendChild(s)}})})})}
+  var phone=matchMedia('(max-width:900px),(max-aspect-ratio:1/1)');
+  function ask(){if(phone.matches&&!q){q=true;requestAnimationFrame(run)}}
+  new MutationObserver(ask).observe(document.getElementById('app'),{childList:true,subtree:true});phone.addEventListener('change',ask);ask();
+  document.getElementById('rail').addEventListener('click',function(e){var b=e.target.closest('.fn');if(b&&phone.matches)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})})})();
+</script>
 </body>
 </html>

@@ -68,7 +68,7 @@ footer{margin-top:40px;font-size:13px;color:var(--mute)}
 
 /* reading route */
 .intro{margin:14px 0 0;max-width:56ch;color:var(--mute);font-size:16px}
-.route{display:grid;grid-template-columns:repeat(5,1fr);margin:28px 0 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden}
+.route{display:grid;grid-template-columns:repeat(6,1fr);margin:28px 0 0;padding:0;list-style:none;border:1px solid var(--line);border-radius:20px;background:var(--card);overflow:hidden}
 .route a{display:block;height:100%;padding:16px 18px 18px;text-decoration:none;border-left:1px solid var(--line)}.route li:first-child a{border-left:0}
 .route a:hover{background:var(--mint-bg)}.route a:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
 .route b{display:block;font-size:16px}.route small{display:block;font-size:13px;line-height:1.5;color:var(--mute)}
@@ -94,6 +94,19 @@ h2{margin:64px 0 6px;font-size:24px;scroll-margin-top:20px;display:flex;gap:12px
 .grid.four{grid-template-columns:repeat(4,1fr)}.grid.two{grid-template-columns:repeat(2,1fr)}
 .one{display:block}.one .key h3{font-size:22px}
 .row b .tag{margin-right:10px;vertical-align:1px}
+h2+.lead{max-width:68ch}
+.sh3{margin:36px 0 12px;font-size:17px;font-weight:700;line-height:1.4}.sh3 small{display:block;font-size:14px;font-weight:400;color:var(--mute)}
+.tw{background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.tw table{width:100%;border-collapse:collapse;font-size:14.5px;line-height:1.6}
+.tw th{text-align:left;font-size:13px;font-weight:600;color:var(--mute);padding:12px 18px;white-space:nowrap}
+.tw td{padding:13px 18px;border-top:1px solid var(--line);vertical-align:top}.tw td:first-child{font-weight:700}
+.tw td q{quotes:"「" "」"}
+.say{padding:26px 28px;border-radius:20px;background:var(--card);border:1.5px solid var(--ink)}.say strong{display:block;font-size:clamp(21px,3vw,28px);line-height:1.4;font-weight:800;text-wrap:balance}.say p{margin:10px 0 0;font-size:15px;color:var(--mute);max-width:64ch}
+.ck{margin:0;padding:0 0 0 20px;font-size:14.5px;line-height:1.75}.ck li{padding-left:2px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:20px}.duo>div{padding:20px 22px;border:1px solid var(--line);border-radius:20px;background:var(--card)}.duo h4{margin:0 0 8px;font-size:16px}
+@media (max-width:760px){.duo{grid-template-columns:1fr;gap:14px}.tw thead{display:none}.tw table,.tw tbody,.tw tr{display:block}.tw tr{padding:14px 16px;border-top:1px solid var(--line)}.tw tbody tr:first-child{border-top:0}
+  .tw td{display:grid;grid-template-columns:76px minmax(0,1fr);gap:12px;padding:3px 0;border:0}.tw td::before{content:attr(data-l);font-size:13px;line-height:1.8;color:var(--mute);font-weight:400}.tw td:first-child{display:block;font-size:16px;padding-bottom:6px}.tw td:first-child::before{content:none}
+  .say{padding:20px}}
 @media (max-width:1000px){.flow{grid-template-columns:repeat(2,1fr)}.grid.four{grid-template-columns:repeat(2,1fr)}.s2b,.s5{grid-column:auto}.s5{display:flex}.s5>.thumb{border-radius:17px 17px 0 0;aspect-ratio:16/10}.st.go:nth-child(2)::after{display:none}.route{grid-template-columns:1fr}.route a{display:grid;grid-template-columns:28px 1fr;gap:0 8px;border-left:0;border-top:1px solid var(--line);padding:12px 16px}.route li:first-child a{border-top:0}.route .no{grid-row:1/3}}
 @media (max-width:640px){h2{margin-top:52px;font-size:22px}.flow,.grid.four,.grid.two{grid-template-columns:1fr}.flow{gap:36px 0}.st.go::after{display:none}
   .st.go::before{content:"";position:absolute;left:28px;top:100%;height:36px;border-left:1.5px solid var(--mute)}.br{height:36px;left:28px}
@@ -115,9 +128,10 @@ h2{margin:64px 0 6px;font-size:24px;scroll-margin-top:20px;display:flex;gap:12px
 <ol class="route">
   <li><a href="#why"><span class="no">1</span><b>為什麼升級</b><small>提案</small></a></li>
   <li><a href="#flow"><span class="no">2</span><b>升級後怎麼運作</b><small>完整流程</small></a></li>
-  <li><a href="#try"><span class="no">3</span><b>親手操作</b><small>四個角色的雛形</small></a></li>
-  <li><a href="#build"><span class="no">4</span><b>規則與系統</b><small>規格書、架構</small></a></li>
-  <li><a href="#say"><span class="no">5</span><b>怎麼對外說</b><small>網站、行銷圖</small></a></li>
+  <li><a href="#ai"><span class="no">3</span><b>AI 的角色</b><small>兩個助理、三條界線</small></a></li>
+  <li><a href="#try"><span class="no">4</span><b>親手操作</b><small>四個角色的雛形</small></a></li>
+  <li><a href="#build"><span class="no">5</span><b>規則與系統</b><small>規格書、架構</small></a></li>
+  <li><a href="#say"><span class="no">6</span><b>怎麼對外說</b><small>行銷策略、網站與組圖</small></a></li>
 </ol>
 
 <h2 id="why"><span class="no">1</span>為什麼升級</h2>
@@ -200,7 +214,37 @@ h2{margin:64px 0 6px;font-size:24px;scroll-margin-top:20px;display:flex;gap:12px
   </li>
 </ol>
 
-<h2 id="try"><span class="no">3</span>親手操作</h2>
+<h2 id="ai"><span class="no">3</span>AI 在這次升級的角色</h2>
+<p class="lead">規則引擎負責判定與執行，AI 負責讀懂需求、整理依據、提出建議。最後一步由人確認。</p>
+<div class="grid two">
+  <article class="card">
+    <a class="thumb" href="整合雛形_v12_App與權限/web/booking.html"><img src="雛形截圖_最新版/目錄/ai_booking.jpg" alt="AI 預約助理把一句話轉成可預約的選項" loading="lazy"></a>
+    <div class="body">
+      <span class="tag">預約者</span>
+      <h3>AI 預約助理</h3>
+      <p>一句話說出需求，只列出有權限且可預約的選項。</p>
+      <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/booking.html">操作雛形</a></div>
+    </div>
+  </article>
+  <article class="card">
+    <a class="thumb" href="整合雛形_v12_App與權限/web/console.html"><img src="雛形截圖_最新版/目錄/ai_ops.jpg" alt="AI 營運助理的申訴預審，列出建議、信心與依據" loading="lazy"></a>
+    <div class="body">
+      <span class="tag">管理員</span>
+      <h3>AI 營運助理</h3>
+      <p>把申訴、違規與使用紀錄整理成待決定的事項。</p>
+      <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/console.html">操作雛形</a></div>
+    </div>
+  </article>
+</div>
+<h3 class="sh3">功能與確認點</h3>
+<div class="tw"><table><thead><tr><th scope="col">功能</th><th scope="col">AI 做什麼</th><th scope="col">誰確認</th></tr></thead><tbody><tr><td data-l="功能"><span>找空間與座位</span></td><td data-l="AI 做什麼"><span>解析日期、時間、人數、設備，列出最多 3 個選項；滿檔時找前後 2 小時內最接近的時段</span></td><td data-l="誰確認"><span>預約者送出前確認</span></td></tr><tr><td data-l="功能"><span>查詢與異動</span></td><td data-l="AI 做什麼"><span>回答「我的預約」「我被記幾點」；協助改時間、取消</span></td><td data-l="誰確認"><span>預約者確認後才異動</span></td></tr><tr><td data-l="功能"><span>今日重點</span></td><td data-l="AI 做什麼"><span>列出待審申訴、快停權的人、通知送達失敗、未報到率最高的空間類型</span></td><td data-l="誰確認"><span>管理員決定要不要處理</span></td></tr><tr><td data-l="功能"><span>申訴預審</span></td><td data-l="AI 做什麼"><span>比對申訴內容與讀卡機紀錄，給建議、信心等級與回覆草稿</span></td><td data-l="誰確認"><span>管理員判定成立或駁回</span></td></tr><tr><td data-l="功能"><span>月報草稿</span></td><td data-l="AI 做什麼"><span>彙整使用率、未報到與申訴，產生可修改的草稿</span></td><td data-l="誰確認"><span>管理員修改後發出</span></td></tr><tr><td data-l="功能"><span>規則建議</span></td><td data-l="AI 做什麼"><span>依近期資料提出規則調整與理由</span></td><td data-l="誰確認"><span>管理員採用後才生效</span></td></tr></tbody></table></div>
+<h3 class="sh3">界線與現況</h3>
+<div class="duo">
+  <div><h4>AI 不做的事</h4><ul class="ck"><li>不自行送出預約、處分或修改規則</li><li>不顯示使用者沒有權限的空間與資料</li><li>不控制開門；門禁由規則與權限判定</li></ul></div>
+  <div><h4>目前做到哪裡</h4><ul class="ck"><li>雛形以固定規則解析，尚未串接語言模型</li><li>正式版規劃先以 beta 上線，每館設用量上限，超量改用固定規則回覆</li><li>採用 AI 建議的操作，會在稽核紀錄標示</li></ul></div>
+</div>
+
+<h2 id="try"><span class="no">4</span>親手操作</h2>
 <p class="lead">依角色挑一個開。3D 畫面需要連網，建議使用 Chrome 或 Edge。</p>
 <div class="list">
   <div class="row">
@@ -228,7 +272,7 @@ h2{margin:64px 0 6px;font-size:24px;scroll-margin-top:20px;display:flex;gap:12px
   <div class="acts"><a class="btn main" href="整合雛形_v12_App與權限/web/index.html">開始示範</a><a class="btn" href="整合雛形_v12_App與權限/說明.md">說明</a></div>
 </div>
 
-<h2 id="build"><span class="no">4</span>規則與系統</h2>
+<h2 id="build"><span class="no">5</span>規則與系統</h2>
 <p class="lead">開發前要看的：規格、架構、狀態與規則，以及還沒決定的事。</p>
 <article class="key">
   <h3>SpaceMe 2.0 系統升級規劃規格書</h3>
@@ -262,8 +306,34 @@ h2{margin:64px 0 6px;font-size:24px;scroll-margin-top:20px;display:flex;gap:12px
   </div>
 </div>
 
-<h2 id="say"><span class="no">5</span>怎麼對外說</h2>
-<p class="lead">官網原型與社群素材。皆為草擬，尚未正式上線。</p>
+<h2 id="say"><span class="no">6</span>怎麼對外說</h2>
+<p class="lead">行銷策略草案。先鞏固既有客戶，再主攻圖書館與大專，最後靠夥伴進入新場域。</p>
+<div class="say"><strong>把關門的時段，變成開放的時段，而且不加人。</strong><p>所有素材都從這句話展開。預約系統很多，能在無人時段把預約、報到、門禁、供電與紀錄串成一套規則的少。AI 與 3D 地圖是輔助，不放在第一句。</p></div>
+
+<h3 class="sh3">對誰說什麼<small>採購由多個角色共同決定，每個角色聽一句話</small></h3>
+<div class="tw"><table><thead><tr><th scope="col">對象</th><th scope="col">在意的事</th><th scope="col">對他說</th><th scope="col">拿什麼證明</th></tr></thead><tbody><tr><td data-l="對象"><span>館長、單位主管</span></td><td data-l="在意的事"><span>服務量與人力</span></td><td data-l="對他說"><span>不加人，把開放時間延長到晚上和假日</span></td><td data-l="拿什麼證明"><span>無人時段的一天流程、使用報表</span></td></tr><tr><td data-l="對象"><span>使用單位承辦</span></td><td data-l="在意的事"><span>佔位爭議與行政工時</span></td><td data-l="對他說"><span>佔位由規則處理，不必逐案判斷</span></td><td data-l="拿什麼證明"><span>自動釋出、記點、申訴附設備紀錄</span></td></tr><tr><td data-l="對象"><span>資訊單位</span></td><td data-l="在意的事"><span>資安與介接</span></td><td data-l="對他說"><span>沿用既有身分系統，紀錄可匯出</span></td><td data-l="拿什麼證明"><span>ISO 27001、審查文件、介接清單</span></td></tr><tr><td data-l="對象"><span>採購與會計</span></td><td data-l="在意的事"><span>預算與驗收</span></td><td data-l="對他說"><span>軟體、硬體施工、介接分開計價，可分階段導入</span></td><td data-l="拿什麼證明"><span>規格範本、分階段驗收項目</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">先打哪個市場</h3>
+<div class="tw"><table><thead><tr><th scope="col">場域</th><th scope="col">順序</th><th scope="col">切入點</th><th scope="col">現在的動作</th></tr></thead><tbody><tr><td data-l="場域"><span>公共圖書館</span></td><td data-l="順序"><span>第一</span></td><td data-l="切入點"><span>夜間、假日與分館缺人力</span></td><td data-l="現在的動作"><span>主力投放，業務優先拜訪</span></td></tr><tr><td data-l="場域"><span>大專校院</span></td><td data-l="順序"><span>第一</span></td><td data-l="切入點"><span>多館、閘門、校務帳號要同一套規則</span></td><td data-l="現在的動作"><span>主力投放，以沿用既有閘門的案例開場</span></td></tr><tr><td data-l="場域"><span>教室與場館借用</span></td><td data-l="順序"><span>第二</span></td><td data-l="切入點"><span>申請、審核、收費、門禁分散在不同系統</span></td><td data-l="現在的動作"><span>接既有客戶轉介與加購</span></td></tr><tr><td data-l="場域"><span>企業、機關、住宅</span></td><td data-l="順序"><span>第三</span></td><td data-l="切入點"><span>實名、權限分級、可舉證</span></td><td data-l="現在的動作"><span>只做試點，有案例後再投放</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">分階段怎麼做</h3>
+<div class="tw"><table><thead><tr><th scope="col">時間</th><th scope="col">目標</th><th scope="col">主要動作</th><th scope="col">完成的標準</th></tr></thead><tbody><tr><td data-l="時間"><span>2027 上半年</span></td><td data-l="目標"><span>準備</span></td><td data-l="主要動作"><span>確認可交付項目與文案；取得 2 館試營運的導入前數字</span></td><td data-l="完成的標準"><span>對外說法定案，有導入前後可比的資料</span></td></tr><tr><td data-l="時間"><span>2027 第三季</span></td><td data-l="目標"><span>守住既有客戶</span></td><td data-l="主要動作"><span>升級說明會、升級方案、AI 助理試用</span></td><td data-l="完成的標準"><span>客戶名單逐一拜訪完成，有明確的升級意願</span></td></tr><tr><td data-l="時間"><span>2027 第三至四季</span></td><td data-l="目標"><span>拿下新館</span></td><td data-l="主要動作"><span>標案規格範本加效益試算；圖書館學會與年會展示</span></td><td data-l="完成的標準"><span>提案包被放進新案的規格討論</span></td></tr><tr><td data-l="時間"><span>2027 第四季起</span></td><td data-l="目標"><span>擴到新場域</span></td><td data-l="主要動作"><span>與門禁廠商、系統整合商合作；一個住宅試點</span></td><td data-l="完成的標準"><span>夥伴帶進第一個案子</span></td></tr><tr><td data-l="時間"><span>2028</span></td><td data-l="目標"><span>靠夥伴複製</span></td><td data-l="主要動作"><span>串接 Teams 與 Outlook；與物管平台合作</span></td><td data-l="完成的標準"><span>夥伴案件不需原廠逐案客製</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">每個通路的任務<small>社群不負責收名單，負責讓業務有東西可轉傳</small></h3>
+<div class="tw"><table><thead><tr><th scope="col">通路</th><th scope="col">任務</th><th scope="col">使用素材</th><th scope="col">節奏</th></tr></thead><tbody><tr><td data-l="通路"><span>業務一對一</span></td><td data-l="任務"><span>打開對話，約 30 分鐘評估</span></td><td data-l="使用素材"><span>轉傳圖 3 張、依角色挑一句話</span></td><td data-l="節奏"><span>拜訪前後各傳一次</span></td></tr><tr><td data-l="通路"><span>產品網站</span></td><td data-l="任務"><span>讓對方自己查證</span></td><td data-l="使用素材"><span>場域頁、資安頁、常見提問</span></td><td data-l="節奏"><span>隨交付範圍更新</span></td></tr><tr><td data-l="通路"><span>LINE 官方帳號</span></td><td data-l="任務"><span>服務既有客戶的管理者</span></td><td data-l="使用素材"><span>圖文選單、圖文訊息 3 張</span></td><td data-l="節奏"><span>每月 1 至 2 則</span></td></tr><tr><td data-l="通路"><span>Facebook</span></td><td data-l="任務"><span>品牌門面，搜尋時看得到近況</span></td><td data-l="使用素材"><span>封面、功能輪播、場域單圖</span></td><td data-l="節奏"><span>每週 1 則，先排 8 週</span></td></tr><tr><td data-l="通路"><span>研討會與年會</span></td><td data-l="任務"><span>讓決策者親手操作</span></td><td data-l="使用素材"><span>三個介面連動示範</span></td><td data-l="節奏"><span>依年度活動排程</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">AI 與 2.0 怎麼說</h3>
+<div class="duo">
+  <div><h4>可以說</h4><ul class="ck"><li>AI 幫忙找空間、整理申訴依據，由人確認</li><li>2.0 即將推出，畫面為概念雛形</li><li>規則、門禁與紀錄是同一套</li></ul></div>
+  <div><h4>先不要說</h4><ul class="ck"><li>AI 全自動管理、AI 空間規劃</li><li>沒有來源的節能、省人力百分比</li><li>完全安全、零爭議</li><li>尚未確認交付的設備與介接</li></ul></div>
+</div>
+<h3 class="sh3">怎麼判斷有效<small>目標值待訂，以前三個月的實際數字當基準</small></h3>
+<div class="tw"><table><thead><tr><th scope="col">看什麼</th><th scope="col">怎麼量</th><th scope="col">低於預期時</th></tr></thead><tbody><tr><td data-l="看什麼"><span>業務有沒有在用</span></td><td data-l="怎麼量"><span>每月轉傳素材的業務人數與次數</span></td><td data-l="低於預期時"><span>問業務缺哪一張，不加做新主題</span></td></tr><tr><td data-l="看什麼"><span>有沒有打開對話</span></td><td data-l="怎麼量"><span>素材帶來的評估會議數</span></td><td data-l="低於預期時"><span>換第一句話，不換通路</span></td></tr><tr><td data-l="看什麼"><span>舊客願不願意升級</span></td><td data-l="怎麼量"><span>拜訪、試用、簽約各階段的比例</span></td><td data-l="低於預期時"><span>檢查升級方案，而不是加廣告</span></td></tr><tr><td data-l="看什麼"><span>案例夠不夠用</span></td><td data-l="怎麼量"><span>取得授權、有導入前後數字的案例數</span></td><td data-l="低於預期時"><span>延後新場域投放</span></td></tr></tbody></table></div>
+
+<h3 class="sh3">最可能失敗的地方</h3>
+<div class="tw" style="padding:18px 22px"><ul class="ck"><li><b>沒有量化案例。</b>主打不加人，卻拿不出導入前後的數字。試營運開始前就要先記錄。</li><li><b>先賣了還沒完成的功能。</b>2.0 上線前只做預告，標案規格只寫可交付項目。</li><li><b>社群沒有人看。</b>LINE 好友數不足時，群發無效；前期靠業務一對一轉傳。</li><li><b>同時打太多場域。</b>企業與住宅會分散人力，沒有案例前不投放。</li></ul></div>
+
+<h3 class="sh3">現有素材<small>草擬，尚未正式上線</small></h3>
 <div class="grid two">
   <article class="card">
     <a class="thumb" href="產品網站_v7/index.html"><img src="雛形截圖_最新版/07_產品網站_V7.jpg" alt="產品網站首頁" loading="lazy"></a>
@@ -289,6 +359,7 @@ h2{margin:64px 0 6px;font-size:24px;scroll-margin-top:20px;display:flex;gap:12px
   <b>閱讀須知</b>
   <ul>
     <li>所有畫面皆為概念雛形，資料為示意。</li>
+    <li>AI 功能與行銷時程為規劃內容，以實際上線範圍為準。</li>
     <li>場域、權限與審核目前只在連動示範的版本中，尚未併入預約者介面。</li>
     <li>流程說明頁的截圖是 2026-12-19 的版本，與目前雛形的外觀略有不同。</li>
   </ul>
