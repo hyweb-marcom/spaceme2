@@ -111,9 +111,38 @@ h2+.lead{max-width:68ch}
 @media (max-width:640px){h2{margin-top:52px;font-size:22px}.flow,.grid.four,.grid.two{grid-template-columns:1fr}.flow{gap:36px 0}.st.go::after{display:none}
   .st.go::before{content:"";position:absolute;left:28px;top:100%;height:36px;border-left:1.5px solid var(--mute)}.br{height:36px;left:28px}
   .s6{display:flex}.s6>.thumb{border-radius:17px 17px 0 0}.s6 .body{padding:16px}.link3{grid-template-columns:1fr;padding:20px}}
+/* phone and tablet: fixed bar with a menu button, in place of the chapter list */
+.bar{display:none}
+@media (max-width:1000px){
+  html{scroll-padding-top:calc(64px + env(safe-area-inset-top))}h2{scroll-margin-top:12px}
+  .js .bar{display:block;position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+  .bar .top{display:flex;align-items:center;gap:12px;height:56px;padding:0 8px 0 24px}
+  .bar .top b{font-size:15px;font-weight:800;white-space:nowrap}.bar .now{flex:1;min-width:0;font-size:14px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .burger{flex:none;width:48px;height:48px;padding:0;border:0;border-radius:14px;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+  .burger i{grid-area:1/1;width:22px;height:2px;border-radius:2px;background:currentColor;transition:transform .22s ease,opacity .15s}
+  .burger i:nth-child(1){transform:translateY(-7px)}.burger i:nth-child(3){transform:translateY(7px)}
+  .burger[aria-expanded=true] i:nth-child(1){transform:rotate(45deg)}.burger[aria-expanded=true] i:nth-child(2){opacity:0}.burger[aria-expanded=true] i:nth-child(3){transform:rotate(-45deg)}
+  .burger:focus-visible,.menu a:focus-visible{outline:2px solid var(--mint);outline-offset:-3px}
+  .menu{position:absolute;left:0;right:0;top:100%;max-height:calc(100vh - 57px);max-height:calc(100dvh - 57px - env(safe-area-inset-top));overflow-y:auto;overscroll-behavior:contain;background:var(--card);border-bottom:1px solid var(--line);border-radius:0 0 22px 22px;padding:8px 12px calc(18px + env(safe-area-inset-bottom));box-shadow:0 24px 40px -20px rgba(0,0,0,.35)}
+  .menu[hidden]{display:none}.menu ol{list-style:none;margin:0;padding:0}
+  .menu ol a{display:flex;align-items:center;gap:14px;min-height:50px;padding:0 12px;border-radius:14px;text-decoration:none;font-size:17px;font-weight:700}
+  .menu ol .no{width:18px;text-align:center}
+  .menu ol a[aria-current=true]{background:var(--mint-bg)}
+  .menu p{margin:12px 12px 8px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+  .quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 4px}.quick a{display:flex;align-items:center;justify-content:center;min-height:46px;border:1px solid var(--line);border-radius:14px;text-decoration:none;font-size:15px;font-weight:700}
+  .shade{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.38)}.shade[hidden]{display:none}
+  .js .route,.js header .brand{display:none}
+  .wrap{padding-top:32px}
+}
+@media (max-width:640px){.bar .top{padding-left:16px}.menu{padding-left:4px;padding-right:4px}.quick{padding:0 12px}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}.menu:not([hidden]){animation:mn .18s ease-out}@keyframes mn{from{opacity:0;transform:translateY(-8px)}}}
+@media (prefers-reduced-motion:reduce){.burger i{transition:none}}
 </style>
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
+<div class="bar"><div class="top"><b>SpaceMe 2.0</b><span class="now" id="now"></span><button class="burger" id="burger" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></div>
+<nav class="menu" id="menu" aria-label="章節選單" hidden><ol><li><a href="#why"><span class="no">1</span>為什麼升級</a></li><li><a href="#flow"><span class="no">2</span>升級後怎麼運作</a></li><li><a href="#ai"><span class="no">3</span>AI 的角色</a></li><li><a href="#try"><span class="no">4</span>親手操作</a></li><li><a href="#build"><span class="no">5</span>規則與系統</a></li><li><a href="#say"><span class="no">6</span>怎麼對外說</a></li></ol><p>直接開啟雛形</p><div class="quick"><a href="SpaceMe_預約者介面雛形_v12.html">預約介面</a><a href="Kiosk雛形_v4/index.html">報到機 Kiosk</a><a href="整合雛形_v12_App與權限/web/iot.html">IoT 控制面板</a><a href="整合雛形_v12_App與權限/web/console.html">中控台</a></div></nav></div><div class="shade" id="shade" hidden></div>
 <div class="wrap">
 
 <header>
@@ -368,5 +397,22 @@ h2+.lead{max-width:68ch}
 <footer>SpaceMe · Hyweb</footer>
 
 </div>
+<script>
+(function(){
+  var b=document.getElementById('burger'),m=document.getElementById('menu'),s=document.getElementById('shade'),n=document.getElementById('now'),L=[].slice.call(m.querySelectorAll('ol a')),
+      H=L.map(function(a){return document.querySelector(a.getAttribute('href'))}),mq=matchMedia('(max-width:1000px)');
+  function set(o,back){m.hidden=s.hidden=!o;b.setAttribute('aria-expanded',o);b.setAttribute('aria-label',o?'關閉選單':'開啟選單');if(back)b.focus()}
+  function spy(){var c=-1;H.forEach(function(h,i){if(h.getBoundingClientRect().top<140)c=i});
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)c=H.length-1;
+    L.forEach(function(a,i){if(i===c)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')});
+    n.textContent=c<0?'':(c+1)+'　'+L[c].lastChild.textContent}
+  b.onclick=function(){set(m.hidden)};s.onclick=function(){set(false)};
+  m.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!m.hidden)set(false,true)});
+  document.querySelector('.bar').addEventListener('focusout',function(e){if(e.relatedTarget&&!this.contains(e.relatedTarget))set(false)});
+  mq.addEventListener('change',function(){set(false)});addEventListener('pageshow',function(){set(false)});
+  addEventListener('scroll',spy,{passive:true});addEventListener('resize',spy);spy();
+})();
+</script>
 </body>
 </html>
