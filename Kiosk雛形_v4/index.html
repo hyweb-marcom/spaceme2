@@ -766,7 +766,7 @@ function groupDone(b){b.st="in";log("核身與進出","討論室達最低人數�
   finish({eb:"報到完成",h:"人數到齊，門已開啟",sp:b.sp,lab:"討論室",big:spName(b.sp),time:rng(b.s,b.e),qr:false,map:false,tiles:rtile("users",b.att.length+" 人已到場","門已開啟")+rtile("bolt","設備已開啟","照明、空調與投影")+rtile("clock","時段結束","自動斷電，請提前收拾")})}
 
 const ACT={
-  tap(){document.querySelectorAll('#demo .p').forEach(e=>e.classList.add("flash"));setTimeout(()=>document.querySelectorAll('#demo .p').forEach(e=>e.classList.remove("flash")),1200);toast("雛形以右側「示範控制」模擬刷證，請點一個身分。")},
+  tap(){if(window.__demoOpen&&window.__demoOpen())return;document.querySelectorAll('#demo .p').forEach(e=>e.classList.add("flash"));setTimeout(()=>document.querySelectorAll('#demo .p').forEach(e=>e.classList.remove("flash")),1200);toast("雛形以右側「示範控制」模擬刷證，請點一個身分。")},
   browse(){go("pick",{ro:true,sel:null})},
   home(){if(S.scr==="help"&&S.prev&&S.prev!=="auth"&&S.prev!=="idle")return go(S.prev);S.user?logout():logout(true)},
   home2(){go(S.prevM||"idle")},
@@ -828,12 +828,35 @@ setInterval(()=>{
   else if(S.warn){S.warnLeft--;if(S.warnLeft<=0){log("系統操作","閒置逾時，自動登出",S.user?whoOf(S.user):"未刷證",KIOSK);logout(true)}else render()}
 },1000);
 // 依視窗縮放 1080×1920 畫面
-function fit(){const narrow=innerWidth<=760,dw=narrow?0:340+28,k=Math.max(.2,Math.min((innerHeight-52)/1920,(innerWidth-dw-52)/1080,narrow?(innerWidth-52)/1080:9));
+function fit(){const narrow=innerWidth<=760,dw=narrow?0:340+28,k=Math.max(.14,Math.min((innerHeight-(narrow?88:52))/1920,(innerWidth-dw-(narrow?28:52))/1080,narrow?(innerWidth-28)/1080:9));
   $("#stage").style.transform="scale("+k+")";$("#clip").style.width=1080*k+"px";$("#clip").style.height=1920*k+"px"}
 // Kiosk 預設淺色。主題用自己的設定值，不跟控制面板、預約介面連動。
 function setTheme(t){$("#stage").classList.toggle("light",t!=="dark");$("#clip").style.background=t==="dark"?"#161410":"#f0eee9";try{localStorage.setItem("spaceme-kiosk-theme",t)}catch(e){}}
 let th="light";try{th=localStorage.getItem("spaceme-kiosk-theme")||"light"}catch(e){}
 addEventListener("resize",fit);fit();setTheme(th==="dark"?"dark":"light");reset();
+</script>
+<style id="mobfix">
+#demoBar{display:none}
+@media (max-width:760px){
+  html,body{height:100%;overflow:hidden}
+  #shell{height:100%;min-height:0;overflow:hidden;justify-content:flex-start;padding:8px 8px 0;gap:0}#frame{padding:6px;border-radius:16px}#clip{border-radius:11px}
+  #demoBar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:41;display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border:0;border-radius:26px;background:#f6f5f1;color:#1a1c1e;font:700 15px/1.2 var(--font);text-align:left}
+  #demoBar span{flex:1}#demoBar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}#demoBar[aria-expanded=true] svg.ar{transform:rotate(180deg)}
+  #demo{display:none}
+  #shell.demo #demo{display:block;position:fixed;left:8px;right:8px;bottom:calc(68px + env(safe-area-inset-bottom));z-index:40;width:auto;max-width:none;max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;border-radius:24px;box-shadow:0 -20px 60px rgba(0,0,0,.45)}
+  #demo button{min-height:40px}
+}
+</style>
+<script id="mobfixjs">
+/* phone: the kiosk fills the screen, the card reader panel opens from a bar */
+(function(){
+  var sh=document.getElementById('shell'),d=document.getElementById('demo'),b=document.createElement('button');b.type='button';b.id='demoBar';b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','demo');
+  b.innerHTML='<svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18"/></svg><span></span><svg class="ar" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';document.body.appendChild(b);
+  function open(o){sh.classList.toggle('demo',o);b.setAttribute('aria-expanded',o);b.querySelector('span').textContent=o?'收合，回到報到機':'選一張證件來刷'}
+  open(false);b.addEventListener('click',function(){open(!sh.classList.contains('demo'))});
+  d.addEventListener('click',function(e){var t=e.target.closest('[data-d]');if(t&&t.dataset.d==='tap')open(false)});
+  window.__demoOpen=function(){if(innerWidth<=760){open(true);return true}};
+})();
 </script>
 </body>
 </html>

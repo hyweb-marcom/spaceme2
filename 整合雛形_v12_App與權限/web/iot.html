@@ -2647,5 +2647,43 @@ setTimeout(function(){toast('SpaceMe 已連線 · 4 個樓層、12 個空間')},
 window.addEventListener('load',moveInd);
 })();
 </script>
+<style id="mobfix">
+#roombtn,#imore,#rail .more{display:none}
+html[data-layout="ph"] #tabs,html[data-layout="ph"] #menubtn{display:none}
+html[data-layout="ph"] #ui{grid-template-areas:"room room theme" "win win win";padding-bottom:calc(10rem + env(safe-area-inset-bottom))}
+html[data-layout="ph"] #roombtn{grid-area:room;display:flex;align-items:center;gap:1rem;min-width:0;height:5.4rem;padding:0 1.8rem;border-radius:2.7rem;font-size:1.6rem;font-weight:700;color:var(--txt);text-align:left}
+#roombtn span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#roombtn svg{flex:none;width:2.2rem;height:2.2rem;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html[data-layout="ph"] #theme .th.on{display:none}html[data-layout="ph"] #theme{width:5.4rem;justify-content:center}html[data-layout="ph"] #theme .th{background:none}html[data-layout="ph"] #theme .th svg{stroke:var(--txt)}
+html[data-layout="ph"] #rail{position:fixed;left:1.4rem;right:1.4rem;bottom:calc(1.4rem + env(safe-area-inset-bottom));z-index:12;overflow:visible;justify-content:space-between;padding:.5rem;border-radius:2.6rem;gap:0}
+html[data-layout="ph"] #rail .fn{display:none;flex:1 1 0;width:auto;height:auto;margin:0;padding:.7rem 0 .6rem;border-radius:2.1rem;flex-direction:column;align-items:center;gap:.3rem}
+html[data-layout="ph"] #rail .fn:is([data-v=home],[data-v=light],[data-v=hvac],[data-v=blind],.more){display:flex}
+html[data-layout="ph"] #rail .fn::after{content:attr(data-s);position:static;width:auto;height:auto;background:none;font-size:1.1rem;font-weight:700;line-height:1.2;color:var(--railfg)}html[data-layout="ph"] #rail .fn.on::after{color:var(--railonfg)}
+#imore{box-sizing:border-box}
+html[data-layout="tp"] .tab{padding:0 1.15rem;gap:.6rem}
+html[data-layout="ph"] #imore:not([hidden]){position:fixed;left:1.4rem;right:1.4rem;bottom:calc(9rem + env(safe-area-inset-bottom));z-index:12;display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;padding:1.2rem .8rem;border-radius:2.6rem}
+#imore button{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1rem 0;border-radius:1.6rem;font-size:1.15rem;font-weight:700;color:var(--txt)}#imore button.on{background:var(--w16)}
+#imore svg{width:2.3rem;height:2.3rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html[data-layout="ph"] #toast{bottom:calc(9.2rem + env(safe-area-inset-bottom))}
+</style>
+<script id="mobfixjs">
+/* phone: room name on top, five labelled buttons at the bottom, the rest in a grid */
+(function(){
+  var $=function(q){return document.querySelector(q)},ui=$('#ui'),rail=$('#rail'),tabs=$('#tabs'),S={home:'總覽',light:'照明',hvac:'空調',blind:'窗簾'},L={cal:'行事曆',sec:'安防',energy:'能耗',set:'設定'},pages=[].slice.call(rail.querySelectorAll('.fn[data-v]'));
+  pages.forEach(function(f){if(S[f.dataset.v])f.dataset.s=S[f.dataset.v]});
+  var rb=document.createElement('button');rb.type='button';rb.id='roombtn';rb.className='glass';rb.setAttribute('aria-label','切換樓層與空間');rb.innerHTML=$('#menubtn svg').outerHTML+'<span></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';ui.insertBefore(rb,tabs);
+  rb.addEventListener('click',function(){$('#menubtn').click()});
+  var more=document.createElement('button');more.type='button';more.className='fn more';more.dataset.s='更多';more.setAttribute('aria-label','更多頁面');more.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';rail.appendChild(more);
+  var g=document.createElement('div');g.id='imore';g.className='glass';g.hidden=true;ui.appendChild(g);
+  function add(label,icon,fn,v){var b=document.createElement('button');b.type='button';if(v)b.dataset.p=v;b.innerHTML=icon+label;b.addEventListener('click',function(){g.hidden=true;fn();setTimeout(mark,0)});g.appendChild(b)}
+  pages.forEach(function(f){var v=f.dataset.v;if(L[v])add(L[v],f.querySelector('svg').outerHTML,function(){f.click()},v)});
+  add('最愛','<svg viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></svg>',function(){var t=[].filter.call(tabs.querySelectorAll('.tab'),function(t){return /最愛/.test(t.textContent)})[0];if(t)t.click()});
+  function mark(){var on=rail.querySelector('.fn.on[data-v]'),v=on&&on.dataset.v;more.classList.toggle('on',!!v&&!S[v]);[].forEach.call(g.children,function(b){b.classList.toggle('on',!!v&&b.dataset.p===v)});
+    var t=tabs.querySelector('.tab.on');if(t)rb.querySelector('span').textContent=t.textContent.trim()}
+  more.addEventListener('click',function(e){e.stopPropagation();g.hidden=!g.hidden});
+  document.addEventListener('pointerdown',function(e){if(!g.hidden&&!g.contains(e.target)&&!more.contains(e.target))g.hidden=true});
+  rail.addEventListener('click',function(e){var b=e.target.closest('.fn');if(b&&b!==more){g.hidden=true;setTimeout(mark,0);if(document.documentElement.dataset.layout==='ph')scrollTo(0,0)}});
+  new MutationObserver(mark).observe(tabs,{subtree:true,childList:true,attributes:true,attributeFilter:['class']});mark();
+})();
+</script>
 </body>
 </html>

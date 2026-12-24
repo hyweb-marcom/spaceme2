@@ -940,6 +940,7 @@ render();requestAnimationFrame(frame);if(mapMode)$("#load").style.opacity=0;
   #panel{top:var(--r3)!important;left:var(--m);right:var(--m);bottom:calc(var(--m) + var(--sb));padding:16px}
   #panel section>header{flex-wrap:wrap;gap:12px}#panel section>header strong{white-space:nowrap}#panel section>header .seg{width:100%}#panel .seg button{flex:1;padding:0 8px}.seg.big{width:100%;align-self:stretch}
   .frow{gap:12px}.frow .f{flex:1 1 calc(50% - 6px)!important;min-width:0}.frow>button{flex:1 1 100%!important;width:100%;justify-content:center;height:48px}
+  body:has(#pop:not([hidden])) :is(.stats,.modes,.rail){display:none!important}
   .steps{flex-wrap:nowrap}.steps button{white-space:nowrap}.steps li:not(.on) button{font-size:0;gap:0;padding:4px}
   :not(li)>.acts:has(>.cta){display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}:not(li)>.acts:has(>.cta)>*{width:100%;justify-content:center;text-align:center;padding-left:10px;padding-right:10px}:not(li)>.acts>.cta{grid-column:1/-1;order:-1}
   .rows .row.head{row-gap:2px;position:static}.rows .row.head .who{grid-column:1/-1;white-space:nowrap}.rows .row.head .who+*{grid-column:2}

@@ -44,7 +44,7 @@ th{color:var(--mut);font-weight:700}
 </div>
 <div class="st" id="st"></div>
 
-<h2>示範劇本（約 5 分鐘）</h2>
+<details><summary>示範劇本（約 5 分鐘，12 步）</summary>
 <ol>
   <li><b>App 與場域</b>：用手機寬度開預約介面即為 App 外觀。選單「我的場域」輸入邀請碼 EAST2027，東區據點的樓層才會出現。</li>
   <li><b>空間權限</b>：陳怡君是一般員工。5F 研發樓層「僅可查看」，預約會被擋；3F 大會議室「需審核」，送出後到中控台「空間權限 → 預約審核」核准，App 收到推播。中控台可改權限矩陣、身分群組期限、邀請碼，並用「門禁測試」模擬刷卡。</li>
@@ -59,9 +59,9 @@ th{color:var(--mut);font-weight:700}
   <li><b>角色</b>：點中控台右上角姓名切換角色。稽核唯讀不能操作，現場人員只能代為報到與處理卡片。</li>
   <li><b>IoT 面板</b>：按「釋放空間」需預約人刷證；選「其他人刷證」會被拒絕並寫入稽核。</li>
 </ol>
-<p class="note">所有操作都寫進同一份稽核紀錄（中控台「稽核紀錄」），標示來源是預約介面、中控台或 IoT 面板。</p>
+<p class="note">所有操作都寫進同一份稽核紀錄（中控台「稽核紀錄」），標示來源是預約介面、中控台或 IoT 面板。</p></details>
 
-<h2>示範用資料</h2>
+<details><summary>示範用資料</summary>
 <table>
 <tr><th>項目</th><th>值</th></tr>
 <tr><td>預設登入</td><td>陳怡君（營運處，單一登入）</td></tr>
@@ -70,7 +70,7 @@ th{color:var(--mut);font-weight:700}
 <tr><td>已註冊的手機</td><td>0912345678</td></tr>
 <tr><td>停權中的人</td><td>李佩珊（近 30 天 3 次，停權 30 天）</td></tr>
 <tr><td>待審申訴</td><td>林志豪：讀卡機沒反應</td></tr>
-</table>
+</table></details>
 <p class="note">資料以「今天」為基準產生，每天第一次開啟會重新產生。要從頭再演一次，按下面的按鈕。</p>
 <p style="margin-top:14px"><button id="reset">重設示範資料</button></p>
 
@@ -83,5 +83,11 @@ function draw(){var d=SM.d,c=function(a,f){return a.filter(f).length},
 draw();SM.on(draw);
 document.getElementById('reset').onclick=function(){if(!confirm('重設後，所有分頁的示範資料都會回到初始狀態。確定嗎？'))return;SM.reset();try{sessionStorage.clear()}catch(e){}draw();alert('已重設，其他已開啟的分頁會自動重新載入。')};
 </script>
+<style id="mobfix">
+:root{color-scheme:only light;--bg:#f1ede6;--fg:#16161a;--mut:#6b675f;--line:#ddd7cc;--card:#fbf9f5;--red:#b23a1c}
+body{background:var(--bg)}li b{color:#0f8f6c}.st span{background:#fff;border:1px solid var(--line)}.st span.hot{background:#fbe6df;color:#9a3216}button{background:var(--card)}button:hover{background:#fff}
+details{margin-top:14px;border:1px solid var(--line);border-radius:20px;background:var(--card)}summary{cursor:pointer;padding:16px 20px;font-size:17px;font-weight:700}details>:not(summary){margin-left:20px;margin-right:20px}details>:last-child{margin-bottom:20px}
+@media (max-width:700px){body{padding:24px 16px 40px}.grid{gap:10px;margin:20px 0}a.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:16px 18px;border-radius:20px}a.card .go{grid-column:2;grid-row:1/4;align-self:center;margin:0}a.card .sub{font-size:14px;margin:0}}
+</style>
 </body>
 </html>
