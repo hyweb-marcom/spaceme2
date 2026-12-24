@@ -381,6 +381,7 @@ td.tm{font-variant-numeric:tabular-nums;white-space:nowrap}
 /* v10 admin pages */
 [hidden]{display:none!important}
 .fn .bdg{position:absolute;top:.2rem;right:.2rem;min-width:1.7rem;height:1.7rem;padding:0 .4rem;border-radius:1rem;background:var(--red);color:#fff;font-size:1rem;font-weight:700;font-style:normal;display:grid;place-items:center;line-height:1}
+body:not(.light) .sheet{background:rgba(22,23,26,.95)}
 body.wide .sheet{right:2.4rem}body.wide #side{display:none}
 #who{cursor:pointer}#who:hover{filter:brightness(1.08)}
 .frm{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:.8rem}
@@ -418,7 +419,7 @@ html[data-theme=light] .pmsel.lv-book{color:#0f8f80}
 <script src="shared.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
 </head>
-<body class="light">
+<body>
 <div id="v-home">
   <canvas id="gl" tabindex="0" aria-label="樓層 3D 現場"></canvas>
   <div id="noGL">無法載入 3D 場景。<br>請確認網路連線後重新整理（需要從 CDN 載入 three.js），並確認瀏覽器支援 WebGL2。</div>
@@ -436,8 +437,8 @@ html[data-theme=light] .pmsel.lv-book{color:#0f8f80}
     <div id="tr">
       <div id="who" class="glass" role="button" tabindex="0"><span>王</span><div><b>王建成</b><small>系統管理員 · 全棟權限</small></div></div>
       <div id="theme" class="glass">
-        <button class="th" data-t="dark" title="深色模式"><svg viewBox="0 0 24 24"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg></button>
-        <button class="th on" data-t="light" title="淺色模式"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6m12.4 12.4 1.6 1.6M2.5 12h2.2m14.6 0h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button>
+        <button class="th on" data-t="dark" title="深色模式"><svg viewBox="0 0 24 24"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8z"/></svg></button>
+        <button class="th" data-t="light" title="淺色模式"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M4.2 4.2l1.6 1.6m12.4 12.4 1.6 1.6M2.5 12h2.2m14.6 0h2.2M4.2 19.8l1.6-1.6M18.2 5.8l1.6-1.6"/></svg></button>
       </div>
     </div>
   </header>
@@ -930,7 +931,7 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
     sun.position.copy(sp);sun.intensity=si;sky.intensity=0;hemi.intensity=hi;cam.projectionMatrix.copy(pm);
     if(i>=6)RF.mix(RF.base.texture,RF.a.texture,Math.min(1,(i-5)/12),null)}
   
-  (function loop(){requestAnimationFrame(loop);if(!built)return;ctl.update();if(S.view!=='home')return;if(!dirty){if(RF.on&&!moving&&RF.n<RF.N)refine();return}dirty=false;
+  (function loop(){requestAnimationFrame(loop);if(!built)return;ctl.update();if(S.view!=='home'&&!dirty)return;if(!dirty){if(RF.on&&!moving&&RF.n<RF.N)refine();return}dirty=false;
     var p=cam.position;walls.N.visible=p.z>Z0;walls.E.visible=p.x<X1;walls.W.visible=p.x>X0;
     ao.enabled=bloom.enabled=renderer.shadowMap.autoUpdate=!moving;plain();var w=wrap.clientWidth,h=wrap.clientHeight;
     for(var k in LB){var L=LB[k];V.copy(L.pos).project(cam);L.off=V.z>1;L.x=(V.x+1)/2*w;L.y=(1-V.y)/2*h;L.el.style.display=L.off?'none':'';
