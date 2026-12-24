@@ -934,7 +934,8 @@ render();requestAnimationFrame(frame);if(mapMode)$("#load").style.opacity=0;
 .seg:has(>button){height:auto;border-radius:99px;transition:none}
 @media (max-width:760px){
   :root{--r1:calc(var(--m) + var(--st) + var(--h) + 8px);--r2:calc(var(--m) + var(--st) + 2*var(--h) + 16px);--r3:calc(var(--m) + var(--st) + 3*var(--h) + 24px)}
-  .views{top:var(--r1)}.tabs{top:var(--r2)}.stats,.rail,.toast{top:var(--r3)}.modes{top:calc(var(--r3) + 149px)}
+  .views{top:var(--r1)}.tabs{top:var(--r2)}.stats,.toast{top:var(--r3)}.modes{top:var(--r3);flex-direction:row;width:auto;height:var(--h);padding:4px 6px}.modes button{width:36px;height:36px}
+  .rail{left:var(--m);right:auto;top:auto;bottom:calc(var(--m) + var(--sb) + 104px);padding:0}.rail button:not(:last-of-type),.rail hr,.rail output{display:none!important}.rail button{width:var(--h);height:var(--h)}
   body:not([data-view=map]) .side .tabs button{width:auto;height:38px;padding:0 4px}
   #panel{top:var(--r3)!important;left:var(--m);right:var(--m);bottom:calc(var(--m) + var(--sb));padding:16px}
   #panel section>header{flex-wrap:wrap;gap:12px}#panel section>header strong{white-space:nowrap}#panel section>header .seg{width:100%}#panel .seg button{flex:1;padding:0 8px}.seg.big{width:100%;align-self:stretch}

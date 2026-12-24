@@ -896,14 +896,14 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
   function resize(){
     var w=wrap.clientWidth,h=wrap.clientHeight;if(!w||!h)return;var pr=renderer.getPixelRatio();
     renderer.setSize(w,h,false);comp.setSize(w,h);if(RF&&RF.size)RF.size(gl.width,gl.height);
-    var rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||10,sb=$('#side').getBoundingClientRect(),desk=sb.left>w*.45;
-    var padL=desk?$('#rail').getBoundingClientRect().right:0,padR=desk?w-sb.left:0,padT=rem*(desk?14.6:14),padB=desk?rem*8:h-sb.top;
+    var rem=parseFloat(getComputedStyle(document.documentElement).fontSize)||10,sb=$('#side').getBoundingClientRect(),desk=w>900&&w>=h,low=!desk&&h<520,pk=$('#peek'),pt=pk&&pk.offsetParent!==null?pk.getBoundingClientRect().top:0;
+    var padL=desk?$('#rail').getBoundingClientRect().right:0,padR=desk||(low&&sb.height)?w-sb.left:0,padT=rem*(desk?14.6:low||sb.height?8:14),padB=desk?rem*8:low?rem*9:h-((sb.height?sb.top:0)||pt||h-rem*14);UI0=desk?-1e4:low||sb.height?rem*8:rem*14.2;UI1=desk?1e5:h-padB;
     if(desk)HOME.d=Math.max(46,Math.min(105,60*(h/900)/Math.min((w-padL-padR)/886,(h-padT-padB)/750)));   /* far enough back for the whole floor to fit the free area */
-    else HOME.d=Math.max(60,Math.min(150,60*(h/900)/Math.min(w/930,1)));   /* phone: the whole floor fits the width */
+    else HOME.d=Math.max(60,Math.min(165,60*(h/900)/Math.min(w/1210,1,low?(h-rem*17)/700:1)));   /* phone: the whole floor fits the width */
     cam.aspect=w/h;cam.setViewOffset(w,h,(padR-padL)/2,(padB-padT)/2,w,h);cam.updateProjectionMatrix();dirty=true;
   }
   window.addEventListener('resize',resize);new ResizeObserver(resize).observe(wrap);
-  var V=new T.Vector3();
+  var V=new T.Vector3(),UI0,UI1;
   /* ---- refinement: while the camera rests, many renders with a slightly different sun, sky direction and sub-pixel offset are averaged.
      The result has area-light shadows, real ambient occlusion and clean edges; any change starts it over from the plain render. ---- */
   var RF={n:0,N:matchMedia('(pointer:coarse)').matches?28:48,base:null,a:null,b:null,on:true};
@@ -937,6 +937,7 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
       L.el.style.transform='translate(-50%,-100%) translate('+L.x.toFixed(1)+'px,'+L.y.toFixed(1)+'px)'}declutter()})();
   function declutter(){var a=[],k,L,i,j,o,q,hit;
     for(k in LB){L=LB[k];if(L.off)continue;var c=L.el.className,key=c+L.el.textContent;if(L.key!==key){L.w=L.el.offsetWidth;L.h=L.el.offsetHeight;L.key=key}
+      if(L.y-L.h<UI0||L.y>UI1){L.el.style.display='none';continue}
       a.push({L:L,p:c.indexOf(' sel')>=0?0:/ (wait|ghost)/.test(c)?1:/ (live|soon)/.test(c)?2:c.indexOf(' tag')>=0?4:3,x0:L.x-L.w/2,x1:L.x+L.w/2,y0:L.y-L.h,y1:L.y})}
     a.sort(function(m,n){return m.p-n.p});var kept=[];
     for(i=0;i<a.length;i++){o=a[i];hit=false;for(j=0;j<kept.length;j++){q=kept[j];if(o.x0<q.x1-2&&q.x0<o.x1-2&&o.y0<q.y1-2&&q.y0<o.y1-2){hit=true;break}}
@@ -1652,18 +1653,39 @@ window.__spaceme={S:S,select:select,setView:setView,setFloor:setFloor,refresh:re
 <style id="mobfix">
 /* phone and portrait tablet: one 1.6rem gutter, menu bar pinned to the bottom, tables become labelled cards */
 body.light .pmsel.lv-book{color:#0b7567;border-color:#0b756766}body.light .pmsel.lv-approve{color:#805400;border-color:#80540066}body.light .pmsel.lv-hidden{color:#b23a1c;border-color:#b23a1c66}
+@media (min-width:901px) and (min-aspect-ratio:1/1){#peek,#more,#rail .more{display:none!important}}
 .fn[data-v="ai"] svg{stroke:var(--railfg)}.fn.on[data-v="ai"] svg{stroke:var(--railonfg)}
 @media (max-width:900px),(max-aspect-ratio:1/1){
   #top{left:1.6rem;right:1.6rem;top:1.6rem;gap:.8rem;justify-content:flex-start}
   #tabs{flex:1 1 0;min-width:0;overflow-x:auto;scrollbar-width:none;justify-content:flex-start}#tabs::-webkit-scrollbar,#rail::-webkit-scrollbar{display:none}#tabs .tab{flex:none}
   #theme{flex:none;padding:0;width:6rem;height:6rem;border-radius:50%;justify-content:center}#theme .th{width:100%;height:100%;background:none}#theme .th.on{display:none}#theme .th svg{stroke:currentColor}
-  #kpis{top:8.8rem}
-  #rail{left:1.6rem;right:1.6rem;translate:none;bottom:calc(1.6rem + env(safe-area-inset-bottom));width:auto;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:.6rem .8rem;border-radius:3rem}
-  #rail .fn{flex:0 0 4.8rem}.fn .bdg{top:.1rem;right:.1rem}
-  #dock{bottom:calc(8.6rem + env(safe-area-inset-bottom))}
-  #side{bottom:calc(16rem + env(safe-area-inset-bottom));max-height:36vh;padding:0;border-radius:2.6rem}
-  body.sheet #side{display:none}
-  .sheet,body.wide .sheet{left:1.6rem;right:1.6rem;top:8.8rem;bottom:calc(8.6rem + env(safe-area-inset-bottom));padding:2rem 1.6rem;border-radius:2.6rem}
+  #kpis{top:8.6rem;gap:0;border-radius:2rem;background:var(--lblbg);border:1px solid var(--w14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  #kpis .kp{flex:1 1 0;padding:.6rem .4rem;background:none;border:0;box-shadow:none;text-align:center;border-radius:0;-webkit-backdrop-filter:none;backdrop-filter:none}#kpis .kp+.kp{border-left:1px solid var(--w12)}
+  #kpis .kp b{font-size:1.6rem}
+  /* four main pages plus a menu that names every page */
+  #rail{left:1.6rem;right:1.6rem;translate:none;bottom:calc(1.6rem + env(safe-area-inset-bottom));width:auto;justify-content:space-between;padding:.5rem;border-radius:2.6rem;overflow:visible}
+  #rail .fn{flex:1 1 0;width:auto;height:auto;margin:0;padding:.7rem 0 .6rem;border-radius:2.1rem;display:none;flex-direction:column;align-items:center;gap:.3rem}
+  #rail .fn:is([data-v=home],[data-v=cal],[data-v=ai],[data-v=ppl],.more){display:flex}
+  #rail .fn::after{content:attr(data-s);font-size:1.1rem;font-weight:700;line-height:1.2;color:var(--railfg)}#rail .fn.on::after{color:var(--railonfg)}
+  #rail .fn .bdg{top:.3rem;right:calc(50% - 2.2rem)}
+  #more{position:absolute;left:1.6rem;right:1.6rem;bottom:calc(9.2rem + env(safe-area-inset-bottom));z-index:9;padding:1.2rem;border-radius:2.6rem;display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;max-height:60vh;overflow-y:auto}#more[hidden]{display:none}
+  #more button{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1.2rem .2rem;border-radius:1.6rem;font-size:1.2rem;font-weight:700;color:var(--tx)}#more button.on{background:var(--w14)}
+  #more svg{width:2.4rem;height:2.4rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  /* status panel and time line stay folded until asked for */
+  #peek{position:absolute;left:1.6rem;right:1.6rem;bottom:calc(9.2rem + env(safe-area-inset-bottom));z-index:3;display:flex;align-items:center;gap:1rem;min-height:4.8rem;padding:0 1.8rem;border-radius:2.4rem;font-size:1.4rem;font-weight:700;color:var(--tx);text-align:left}
+  #peek i{flex:none;width:.9rem;height:.9rem;border-radius:50%;background:var(--red)}#peek i[hidden]{display:none}#peek span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #peek svg{flex:none;width:2rem;height:2rem;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+  #side,#dock{display:none}
+  body.fold-open:not(.sheet) #side{display:flex}body.fold-open:not(.sheet):not(.picked) #dock{display:flex}
+  body.fold-open #peek svg{transform:rotate(180deg)}body.sheet #peek,#more:not([hidden])~#peek{display:none}
+  body.fold-open:not(.sheet) #kpis{display:none}
+  #dock{bottom:calc(14.8rem + env(safe-area-inset-bottom))}
+  #side{bottom:calc(22.2rem + env(safe-area-inset-bottom));max-height:38vh;padding:0;border-radius:2.6rem}
+  body.picked #side{bottom:calc(14.8rem + env(safe-area-inset-bottom));max-height:46vh}
+  @media (max-height:520px){#kpis,body.fold-open:not(.sheet):not(.picked) #dock{display:none}#peek{right:auto;min-height:4.4rem}
+    body.fold-open:not(.sheet) #side,body.picked:not(.sheet) #side{left:auto;top:8.6rem;width:min(46vw,40rem);max-height:none;bottom:calc(9.2rem + env(safe-area-inset-bottom))}#more{grid-template-columns:repeat(8,1fr)}}
+  #side .cv:first-child:not(:last-child) .note{display:none}
+  .sheet,body.wide .sheet{left:1.6rem;right:1.6rem;top:8.8rem;bottom:calc(9.2rem + env(safe-area-inset-bottom));padding:2rem 1.6rem;border-radius:2.6rem}
   .vh{flex-direction:column;align-items:flex-start;gap:1rem}.vh .acts{flex-wrap:wrap}.vh button,.vh .st{white-space:nowrap;flex:none}
   .aic2>.st{align-self:flex-start}
   .view.pad{padding:.4rem .2rem}.frm label{white-space:nowrap}.frm>.note{flex-basis:100%;margin:0}.rid{white-space:nowrap;display:inline-block}
@@ -1689,6 +1711,29 @@ body.light .pmsel.lv-book{color:#0b7567;border-color:#0b756766}body.light .pmsel
   function ask(){if(phone.matches&&!q){q=true;requestAnimationFrame(run)}}
   new MutationObserver(ask).observe(document.getElementById('app'),{childList:true,subtree:true});phone.addEventListener('change',ask);ask();
   document.getElementById('rail').addEventListener('click',function(e){var b=e.target.closest('.fn');if(b&&phone.matches)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})})})();
+/* phone: short menu, page grid, and a fold for the status panel */
+(function(){
+  var app=document.getElementById('app'),rail=document.getElementById('rail'),side=document.getElementById('side'),B=document.body,S={home:'現場',cal:'預約',ai:'AI',ppl:'人員'},
+      pages=[].slice.call(rail.querySelectorAll('.fn'));
+  pages.forEach(function(f){if(S[f.dataset.v])f.dataset.s=S[f.dataset.v]});
+  var more=document.createElement('button');more.type='button';more.className='fn more';more.dataset.s='更多';more.setAttribute('aria-label','更多頁面');more.setAttribute('aria-expanded','false');
+  more.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></svg>';rail.appendChild(more);
+  var g=document.createElement('div');g.id='more';g.className='glass';g.hidden=true;
+  pages.forEach(function(f){if(S[f.dataset.v])return;var b=document.createElement('button');b.type='button';b.dataset.p=f.dataset.v;b.innerHTML=f.querySelector('svg').outerHTML+f.querySelector('.tip').textContent;g.appendChild(b)});app.appendChild(g);
+  function menu(o){g.hidden=!o;more.setAttribute('aria-expanded',o)}
+  function mark(){var on=rail.querySelector('.fn.on:not(.more)'),v=on&&on.dataset.v;more.classList.toggle('on',!!v&&!S[v]);[].forEach.call(g.children,function(b){b.classList.toggle('on',b.dataset.p===v)})}
+  rail.addEventListener('click',function(e){var b=e.target.closest('.fn');if(!b)return;if(b===more){e.stopPropagation();menu(g.hidden)}else{menu(false);fold(false);setTimeout(mark,0)}},true);
+  g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;menu(false);rail.querySelector('.fn[data-v="'+b.dataset.p+'"]').click();setTimeout(mark,0)});
+  var pk=document.createElement('button');pk.type='button';pk.id='peek';pk.className='glass';pk.setAttribute('aria-controls','side');pk.innerHTML='<i></i><span></span><svg viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>';app.appendChild(pk);
+  var was=false,mq=matchMedia('(max-width:900px),(max-aspect-ratio:1/1)');
+  function fold(o){if(B.classList.contains('fold-open')!==o){B.classList.toggle('fold-open',o);if(mq.matches)requestAnimationFrame(function(){dispatchEvent(new Event('resize'))})}text()}
+  function text(){var o=B.classList.contains('fold-open'),n=side.querySelector('.ch span'),k=n?parseInt(n.textContent,10)||0:0;pk.setAttribute('aria-expanded',o);
+    pk.querySelector('i').hidden=o||!k;pk.querySelector('span').textContent=o?'收合，回到 3D 現場':k?'待處理 '+k+' 項':'樓層現況'}
+  function sync(){var p=!!side.querySelector('[data-act="close"]');B.classList.toggle('picked',p);if(p&&!was)fold(true);else if(!p&&was)fold(false);else text();was=p}
+  pk.addEventListener('click',function(){var o=B.classList.contains('fold-open');if(o&&was){var c=side.querySelector('[data-act="close"]');if(c){c.click();return}}fold(!o)});
+  document.addEventListener('pointerdown',function(e){if(!g.hidden&&!g.contains(e.target)&&!more.contains(e.target))menu(false)});
+  new MutationObserver(sync).observe(side,{childList:true});sync();mark();
+})();
 </script>
 </body>
 </html>
