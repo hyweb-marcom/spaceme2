@@ -138,13 +138,12 @@ h2+.lead{max-width:68ch}
 
 /* overview, short version */
 .route{grid-template-columns:repeat(4,1fr)}
-.mkt{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.wrap{max-width:1440px}
+.mkt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .fld{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .fld img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#f1efe9}
-.fld .in{padding:20px 22px 22px}.fld h3{font-size:21px;margin:10px 0 4px}.fld .sl{margin:0 0 14px;font-size:17px;font-weight:700;color:var(--mint)}
-.kv{margin:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 12px;font-size:14.5px;line-height:1.6}.kv dt{color:var(--mute)}.kv dd{margin:0}
-.keep{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.keep img{display:block;width:100%;height:100%;min-height:128px;object-fit:cover;background:#f1efe9}.keep .in{padding:18px 22px}.keep h3{margin:8px 0 4px}.keep p{margin:0;font-size:14.5px;color:var(--mute)}
+.fld .in{padding:20px 22px 22px}.fld h3{font-size:20px;margin:10px 0 4px}.fld .sl{margin:0 0 14px;font-size:17px;font-weight:700;color:var(--mint)}
+.kv{margin:0;display:grid;grid-template-columns:48px minmax(0,1fr);gap:6px 12px;font-size:14.5px;line-height:1.6}.kv dt{color:var(--mute)}.kv dd{margin:0}
 .tag.off{background:transparent;border:1px solid var(--line);color:var(--mute)}
 .docs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.doc{display:flex;flex-direction:column;gap:6px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:20px}
 .doc h3{font-size:18px}.doc>small{font-size:13px;color:var(--mute)}.doc .ck{margin:6px 0 10px}
@@ -152,8 +151,10 @@ h2+.lead{max-width:68ch}
 .say .acts{padding-top:16px}
 .back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;text-underline-offset:4px}
 .sub .wrap{padding-top:20px}
+@media (max-width:1100px){.mkt{grid-template-columns:1fr 1fr}}
+.sub .wrap{max-width:1200px}
 @media (max-width:1000px){.docs{grid-template-columns:1fr;gap:14px}}
-@media (max-width:640px){.mkt{grid-template-columns:1fr}.keep{grid-template-columns:112px minmax(0,1fr)}.keep .in{padding:14px 16px}.fld .in{padding:16px 18px 20px}.flow.f5 .st{display:grid;grid-template-columns:116px minmax(0,1fr)}.flow.f5 .st>.thumb{border-radius:17px 0 0 17px;aspect-ratio:auto;height:100%}.flow.f5 .st .body{padding:12px 14px}.flow.f5{gap:28px 0}.flow.f5 .st.go::before{height:28px}}
+@media (max-width:640px){.mkt{grid-template-columns:1fr}.fld .in{padding:16px 18px 20px}.flow.f5 .st{display:grid;grid-template-columns:116px minmax(0,1fr)}.flow.f5 .st>.thumb{border-radius:17px 0 0 17px;aspect-ratio:auto;height:100%}.flow.f5 .st .body{padding:12px 14px}.flow.f5{gap:28px 0}.flow.f5 .st.go::before{height:28px}}
 </style>
 <script>document.documentElement.classList.add("js")</script>
 </head>
@@ -168,7 +169,7 @@ h2+.lead{max-width:68ch}
     <h1>產品策略規劃</h1>
     <p class="intro">先看要打哪裡，再看產品怎麼運作。細節放在文件裡。</p>
   </div>
-  <div class="meta">草案　2026-12-23</div>
+  <div class="meta">草案　2026-12-24</div>
 </header>
 
 <ol class="route">
@@ -179,12 +180,13 @@ h2+.lead{max-width:68ch}
 </ol>
 
 <h2 id="market"><span class="no">1</span>Phase 2 主攻場域</h2>
-<p class="lead">兩個新市場用行銷開發，既有市場由業務繼續推。</p>
+<p class="lead">圖書館與大學由業務繼續推，三個新市場用行銷開發。</p>
 <div class="mkt">
-  <article class="fld"><img src="雛形截圖_最新版/目錄/photo_tower.jpg" alt="新建住宅大樓外觀與一樓門廳"><div class="in"><span class="tag">行銷開發</span><h3>社區大樓（新建案）</h3><p class="sl">公設好約，鄰居好處。</p><dl class="kv"><dt>對誰說</dt><dd>建商、物管公司</dd><dt>切入點</dt><dd>交屋前就把公設預約與門禁規則定好</dd><dt>第一步</dt><dd>找一家建商試點</dd></dl></div></article>
-  <article class="fld"><img src="雛形截圖_最新版/目錄/photo_office.jpg" alt="高樓層企業辦公室的座位區"><div class="in"><span class="tag">行銷開發</span><h3>高端企業商辦</h3><p class="sl">只為對的人開門。</p><dl class="kv"><dt>對誰說</dt><dd>行政總務、資安單位</dd><dt>切入點</dt><dd>會議室與座位共用，進出權限要分級、可查</dd><dt>第一步</dt><dd>整理可公開的企業案例</dd></dl></div></article>
+  <article class="fld"><img src="雛形截圖_最新版/目錄/photo_library.jpg" alt="圖書館的閱覽座位與書架"><div class="in"><span class="tag off">既有業務推廣</span><h3>圖書館、大學</h3><p class="sl">夜間和假日，也能安心開放。</p><dl class="kv"><dt>對誰說</dt><dd>館長、承辦單位</dd><dt>切入點</dt><dd>延長開放、多館共用一套規則</dd><dt>第一步</dt><dd>業務持續拜訪與投標</dd></dl></div></article>
+  <article class="fld"><img src="雛形截圖_最新版/目錄/photo_office.jpg" alt="高樓層企業辦公室的座位區"><div class="in"><span class="tag">行銷開發</span><h3>企業商辦</h3><p class="sl">只為對的人開門。</p><dl class="kv"><dt>對誰說</dt><dd>行政總務、資安單位</dd><dt>切入點</dt><dd>會議室與座位共用，權限分級</dd><dt>第一步</dt><dd>整理可公開的企業案例</dd></dl></div></article>
+  <article class="fld"><img src="雛形截圖_最新版/目錄/photo_hotel.jpg" alt="旅宿大廳的接待櫃台"><div class="in"><span class="tag">行銷開發</span><h3>旅宿空間</h3><p class="sl">設施好約，旅客好住。</p><dl class="kv"><dt>對誰說</dt><dd>飯店集團、旅宿業者</dd><dt>切入點</dt><dd>先做會議室、宴會廳與住客設施</dd><dt>第一步</dt><dd>確認能否串接訂房系統</dd></dl></div></article>
+  <article class="fld"><img src="雛形截圖_最新版/目錄/photo_tower.jpg" alt="新建住宅大樓外觀與一樓門廳"><div class="in"><span class="tag">行銷開發</span><h3>社區住宅大樓</h3><p class="sl">公設好約，鄰居好處。</p><dl class="kv"><dt>對誰說</dt><dd>建商、物管公司</dd><dt>切入點</dt><dd>新建案交屋前，先定好公設規則</dd><dt>第一步</dt><dd>找一家建商試點</dd></dl></div></article>
 </div>
-<article class="keep"><img src="雛形截圖_最新版/目錄/photo_library.jpg" alt="圖書館的閱覽座位與書架"><div class="in"><span class="tag off">既有業務模式</span><h3>圖書館、大學</h3><p>由業務持續拜訪與投標，不另做行銷投放。標語：夜間和假日，也能安心開放。</p></div></article>
 
 <h2 id="flow"><span class="no">2</span>系統流程與雛形</h2>
 <p class="lead">點任何一步，直接操作那個畫面。建議用 Chrome 或 Edge。</p>

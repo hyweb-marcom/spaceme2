@@ -138,13 +138,12 @@ h2+.lead{max-width:68ch}
 
 /* overview, short version */
 .route{grid-template-columns:repeat(4,1fr)}
-.mkt{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.wrap{max-width:1440px}
+.mkt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .fld{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
 .fld img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#f1efe9}
-.fld .in{padding:20px 22px 22px}.fld h3{font-size:21px;margin:10px 0 4px}.fld .sl{margin:0 0 14px;font-size:17px;font-weight:700;color:var(--mint)}
-.kv{margin:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px 12px;font-size:14.5px;line-height:1.6}.kv dt{color:var(--mute)}.kv dd{margin:0}
-.keep{display:grid;grid-template-columns:200px minmax(0,1fr);align-items:center;margin-top:20px;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.keep img{display:block;width:100%;height:100%;min-height:128px;object-fit:cover;background:#f1efe9}.keep .in{padding:18px 22px}.keep h3{margin:8px 0 4px}.keep p{margin:0;font-size:14.5px;color:var(--mute)}
+.fld .in{padding:20px 22px 22px}.fld h3{font-size:20px;margin:10px 0 4px}.fld .sl{margin:0 0 14px;font-size:17px;font-weight:700;color:var(--mint)}
+.kv{margin:0;display:grid;grid-template-columns:48px minmax(0,1fr);gap:6px 12px;font-size:14.5px;line-height:1.6}.kv dt{color:var(--mute)}.kv dd{margin:0}
 .tag.off{background:transparent;border:1px solid var(--line);color:var(--mute)}
 .docs{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.doc{display:flex;flex-direction:column;gap:6px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:20px}
 .doc h3{font-size:18px}.doc>small{font-size:13px;color:var(--mute)}.doc .ck{margin:6px 0 10px}
@@ -152,27 +151,29 @@ h2+.lead{max-width:68ch}
 .say .acts{padding-top:16px}
 .back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:700;text-underline-offset:4px}
 .sub .wrap{padding-top:20px}
+@media (max-width:1100px){.mkt{grid-template-columns:1fr 1fr}}
+.sub .wrap{max-width:1200px}
 @media (max-width:1000px){.docs{grid-template-columns:1fr;gap:14px}}
-@media (max-width:640px){.mkt{grid-template-columns:1fr}.keep{grid-template-columns:112px minmax(0,1fr)}.keep .in{padding:14px 16px}.fld .in{padding:16px 18px 20px}.flow.f5 .st{display:grid;grid-template-columns:116px minmax(0,1fr)}.flow.f5 .st>.thumb{border-radius:17px 0 0 17px;aspect-ratio:auto;height:100%}.flow.f5 .st .body{padding:12px 14px}.flow.f5{gap:28px 0}.flow.f5 .st.go::before{height:28px}}
+@media (max-width:640px){.mkt{grid-template-columns:1fr}.fld .in{padding:16px 18px 20px}.flow.f5 .st{display:grid;grid-template-columns:116px minmax(0,1fr)}.flow.f5 .st>.thumb{border-radius:17px 0 0 17px;aspect-ratio:auto;height:100%}.flow.f5 .st .body{padding:12px 14px}.flow.f5{gap:28px 0}.flow.f5 .st.go::before{height:28px}}
 </style>
 </head>
 <body class="sub">
 <div class="wrap">
 <a class="back" href="index.html">← 回總覽</a>
-<header><div><h1>行銷策略</h1><p class="intro">Phase 2 用行銷打開兩個新市場：社區大樓新建案、高端企業商辦。圖書館與大學沿用既有業務模式。</p></div></header>
+<header><div><h1>行銷策略</h1><p class="intro">圖書館與大學沿用既有業務模式。Phase 2 用行銷打開三個新市場：企業商辦、旅宿空間、社區住宅大樓。</p></div></header>
 
 <div class="say" style="margin-top:28px"><strong>空間開著，秩序就在。</strong><p>總標語，用在官網、提案與封面。對單一場域說話時，改用該場域的標語。</p></div>
 <h3 class="sh3">市場分工與標語</h3>
-<div class="tw"><table><thead><tr><th scope="col">場域</th><th scope="col">做法</th><th scope="col">標語</th><th scope="col">切入點</th><th scope="col">第一步</th></tr></thead><tbody><tr><td data-l="場域"><span>社區大樓（新建案）</span></td><td data-l="做法"><span>行銷開發</span></td><td data-l="標語"><span>公設好約，鄰居好處。</span></td><td data-l="切入點"><span>交屋前定好公設預約、收費與門禁規則</span></td><td data-l="第一步"><span>找一家建商試點</span></td></tr><tr><td data-l="場域"><span>高端企業商辦</span></td><td data-l="做法"><span>行銷開發</span></td><td data-l="標語"><span>只為對的人開門。</span></td><td data-l="切入點"><span>會議室與座位共用，權限分級、進出可查</span></td><td data-l="第一步"><span>整理可公開的企業案例</span></td></tr><tr><td data-l="場域"><span>圖書館、大學</span></td><td data-l="做法"><span>既有業務模式</span></td><td data-l="標語"><span>夜間和假日，也能安心開放。</span></td><td data-l="切入點"><span>延長開放、多館共用一套規則</span></td><td data-l="第一步"><span>業務持續拜訪與投標</span></td></tr><tr><td data-l="場域"><span>共享空間</span></td><td data-l="做法"><span>先不投放</span></td><td data-l="標語"><span>會員自己來，現場照樣順。</span></td><td data-l="切入點"><span>會員進出與空位利用</span></td><td data-l="第一步"><span>先確認會員與計費能否交付</span></td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th scope="col">場域</th><th scope="col">做法</th><th scope="col">標語</th><th scope="col">切入點</th><th scope="col">第一步</th></tr></thead><tbody><tr><td data-l="場域"><span>圖書館、大學</span></td><td data-l="做法"><span>既有業務推廣</span></td><td data-l="標語"><span>夜間和假日，也能安心開放。</span></td><td data-l="切入點"><span>延長開放、多館共用一套規則</span></td><td data-l="第一步"><span>業務持續拜訪與投標</span></td></tr><tr><td data-l="場域"><span>企業商辦</span></td><td data-l="做法"><span>行銷開發</span></td><td data-l="標語"><span>只為對的人開門。</span></td><td data-l="切入點"><span>會議室與座位共用，權限分級、進出可查</span></td><td data-l="第一步"><span>整理可公開的企業案例</span></td></tr><tr><td data-l="場域"><span>旅宿空間</span></td><td data-l="做法"><span>行銷開發</span></td><td data-l="標語"><span>設施好約，旅客好住。</span></td><td data-l="切入點"><span>先做會議室、宴會廳與住客設施，不碰客房訂房</span></td><td data-l="第一步"><span>確認能否串接訂房系統</span></td></tr><tr><td data-l="場域"><span>社區住宅大樓</span></td><td data-l="做法"><span>行銷開發</span></td><td data-l="標語"><span>公設好約，鄰居好處。</span></td><td data-l="切入點"><span>新建案交屋前，先定好公設預約、收費與門禁規則</span></td><td data-l="第一步"><span>找一家建商試點</span></td></tr><tr><td data-l="場域"><span>共享空間</span></td><td data-l="做法"><span>先不投放</span></td><td data-l="標語"><span>會員自己來，現場照樣順。</span></td><td data-l="切入點"><span>會員進出與空位利用</span></td><td data-l="第一步"><span>先確認會員與計費能否交付</span></td></tr></tbody></table></div>
 
 <h3 class="sh3">對誰說什麼</h3>
-<div class="tw"><table><thead><tr><th scope="col">對象</th><th scope="col">在意的事</th><th scope="col">對他說</th><th scope="col">拿什麼證明</th></tr></thead><tbody><tr><td data-l="對象"><span>建商</span></td><td data-l="在意的事"><span>建案賣點、交屋後的糾紛</span></td><td data-l="對他說"><span>公設從交屋第一天就能預約、能管理</span></td><td data-l="拿什麼證明"><span>公設情境圖、操作雛形</span></td></tr><tr><td data-l="對象"><span>物管公司</span></td><td data-l="在意的事"><span>登記、佔用與收費爭議</span></td><td data-l="對他說"><span>誰先約、用多久、怎麼取消，規則寫清楚</span></td><td data-l="拿什麼證明"><span>預約與釋出紀錄畫面</span></td></tr><tr><td data-l="對象"><span>企業行政總務</span></td><td data-l="在意的事"><span>會議室難約、訂了沒人來</span></td><td data-l="對他說"><span>沒報到就釋出，會議室回到可預約</span></td><td data-l="拿什麼證明"><span>報到與自動釋出雛形</span></td></tr><tr><td data-l="對象"><span>企業資安單位</span></td><td data-l="在意的事"><span>誰能進、事後查不查得到</span></td><td data-l="對他說"><span>身分、時段與權限相符才開門，紀錄可匯出</span></td><td data-l="拿什麼證明"><span>權限設定、稽核紀錄、ISO 27001</span></td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th scope="col">對象</th><th scope="col">在意的事</th><th scope="col">對他說</th><th scope="col">拿什麼證明</th></tr></thead><tbody><tr><td data-l="對象"><span>企業行政總務</span></td><td data-l="在意的事"><span>會議室難約、訂了沒人來</span></td><td data-l="對他說"><span>沒報到就釋出，會議室回到可預約</span></td><td data-l="拿什麼證明"><span>報到與自動釋出雛形</span></td></tr><tr><td data-l="對象"><span>企業資安單位</span></td><td data-l="在意的事"><span>誰能進、事後查不查得到</span></td><td data-l="對他說"><span>身分、時段與權限相符才開門，紀錄可匯出</span></td><td data-l="拿什麼證明"><span>權限設定、稽核紀錄、ISO 27001</span></td></tr><tr><td data-l="對象"><span>旅宿業者</span></td><td data-l="在意的事"><span>設施登記靠人工、住客與外部訪客混用</span></td><td data-l="對他說"><span>會議室、宴會廳與住客設施，同一套規則預約與開門</span></td><td data-l="拿什麼證明"><span>預約、門禁與釋出雛形</span></td></tr><tr><td data-l="對象"><span>建商</span></td><td data-l="在意的事"><span>建案賣點、交屋後的糾紛</span></td><td data-l="對他說"><span>公設從交屋第一天就能預約、能管理</span></td><td data-l="拿什麼證明"><span>公設情境圖、操作雛形</span></td></tr><tr><td data-l="對象"><span>物管公司</span></td><td data-l="在意的事"><span>登記、佔用與收費爭議</span></td><td data-l="對他說"><span>誰先約、用多久、怎麼取消，規則寫清楚</span></td><td data-l="拿什麼證明"><span>預約與釋出紀錄畫面</span></td></tr></tbody></table></div>
 
 <h3 class="sh3">分階段怎麼做<small>日期待產品時程確認後填入</small></h3>
-<div class="tw"><table><thead><tr><th scope="col">階段</th><th scope="col">主要動作</th><th scope="col">完成的標準</th></tr></thead><tbody><tr><td data-l="階段"><span>1 準備</span></td><td data-l="主要動作"><span>確認可交付項目；各做一份提案簡報與情境圖</span></td><td data-l="完成的標準"><span>對外說法定案</span></td></tr><tr><td data-l="階段"><span>2 測反應</span></td><td data-l="主要動作"><span>各拜訪 5 家建商與企業，記錄問題與拒絕原因</span></td><td data-l="完成的標準"><span>兩個市場各有一家願意談試點</span></td></tr><tr><td data-l="階段"><span>3 試點</span></td><td data-l="主要動作"><span>先做一個，記錄導入前後的使用次數與爭議件數</span></td><td data-l="完成的標準"><span>取得一個可公開的案例</span></td></tr><tr><td data-l="階段"><span>4 擴大</span></td><td data-l="主要動作"><span>拿案例找物管公司、商辦業主與系統整合商</span></td><td data-l="完成的標準"><span>夥伴帶進第一個案子</span></td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th scope="col">階段</th><th scope="col">主要動作</th><th scope="col">完成的標準</th></tr></thead><tbody><tr><td data-l="階段"><span>1 準備</span></td><td data-l="主要動作"><span>確認可交付項目；各做一份提案簡報與情境圖</span></td><td data-l="完成的標準"><span>對外說法定案</span></td></tr><tr><td data-l="階段"><span>2 測反應</span></td><td data-l="主要動作"><span>每個市場各拜訪 5 家，記錄問題與拒絕原因</span></td><td data-l="完成的標準"><span>至少一個市場有客戶願意談試點</span></td></tr><tr><td data-l="階段"><span>3 試點</span></td><td data-l="主要動作"><span>先做一個，記錄導入前後的使用次數與爭議件數</span></td><td data-l="完成的標準"><span>取得一個可公開的案例</span></td></tr><tr><td data-l="階段"><span>4 擴大</span></td><td data-l="主要動作"><span>拿案例找商辦業主、旅宿集團、物管公司與系統整合商</span></td><td data-l="完成的標準"><span>夥伴帶進第一個案子</span></td></tr></tbody></table></div>
 
 <h3 class="sh3">通路與素材</h3>
-<div class="tw"><table><thead><tr><th scope="col">通路</th><th scope="col">用在哪裡</th><th scope="col">需要的素材</th></tr></thead><tbody><tr><td data-l="通路"><span>一對一拜訪</span></td><td data-l="用在哪裡"><span>建商、企業的第一次對話</span></td><td data-l="需要的素材"><span>提案簡報、情境圖、操作雛形</span></td></tr><tr><td data-l="通路"><span>夥伴轉介</span></td><td data-l="用在哪裡"><span>物管公司、辦公室設計與系統整合商</span></td><td data-l="需要的素材"><span>合作說明、分工與報價方式</span></td></tr><tr><td data-l="通路"><span>產品網站</span></td><td data-l="用在哪裡"><span>讓對方自己查證</span></td><td data-l="需要的素材"><span>新增社區與商辦兩個場域頁</span></td></tr><tr><td data-l="通路"><span>FB、LINE</span></td><td data-l="用在哪裡"><span>品牌門面，讓業務有東西可轉傳</span></td><td data-l="需要的素材"><span>社區與商辦各一組圖</span></td></tr></tbody></table></div>
+<div class="tw"><table><thead><tr><th scope="col">通路</th><th scope="col">用在哪裡</th><th scope="col">需要的素材</th></tr></thead><tbody><tr><td data-l="通路"><span>一對一拜訪</span></td><td data-l="用在哪裡"><span>企業、旅宿業者、建商的第一次對話</span></td><td data-l="需要的素材"><span>提案簡報、情境圖、操作雛形</span></td></tr><tr><td data-l="通路"><span>夥伴轉介</span></td><td data-l="用在哪裡"><span>物管公司、辦公室設計、訂房系統與系統整合商</span></td><td data-l="需要的素材"><span>合作說明、分工與報價方式</span></td></tr><tr><td data-l="通路"><span>產品網站</span></td><td data-l="用在哪裡"><span>讓對方自己查證</span></td><td data-l="需要的素材"><span>新增商辦、旅宿、社區三個場域頁</span></td></tr><tr><td data-l="通路"><span>FB、LINE</span></td><td data-l="用在哪裡"><span>品牌門面，讓業務有東西可轉傳</span></td><td data-l="需要的素材"><span>商辦、旅宿、社區各一組圖</span></td></tr></tbody></table></div>
 
 <h3 class="sh3">AI 與 2.0 怎麼說</h3>
 <div class="duo">
@@ -183,7 +184,7 @@ h2+.lead{max-width:68ch}
 <div class="tw"><table><thead><tr><th scope="col">看什麼</th><th scope="col">怎麼量</th><th scope="col">低於預期時</th></tr></thead><tbody><tr><td data-l="看什麼"><span>有沒有打開對話</span></td><td data-l="怎麼量"><span>拜訪後願意看展示的家數</span></td><td data-l="低於預期時"><span>換切入點，不先加通路</span></td></tr><tr><td data-l="看什麼"><span>願不願意試點</span></td><td data-l="怎麼量"><span>進入試點條件討論的家數</span></td><td data-l="低於預期時"><span>檢查價格與交付範圍</span></td></tr><tr><td data-l="看什麼"><span>案例夠不夠用</span></td><td data-l="怎麼量"><span>可公開、有前後數字的案例數</span></td><td data-l="低於預期時"><span>延後擴大</span></td></tr></tbody></table></div>
 
 <h3 class="sh3">最可能失敗的地方</h3>
-<div class="tw" style="padding:18px 22px"><ul class="ck"><li><b>交屋後沒人付費。</b>建商買單，交屋後由管委會承接。年費誰付、能不能續約，試點前就要談定。</li><li><b>社區已有免費工具。</b>只講預約沒有差異，要把門禁、實名與紀錄一起賣。</li><li><b>商辦只比功能會輸。</b>企業常已有行事曆訂房，重點放在門禁權限與紀錄，並先確認能否與行事曆整合。</li><li><b>兩個市場同時開打。</b>可以同時拜訪，試點一次只做一個。</li></ul></div>
+<div class="tw" style="padding:18px 22px"><ul class="ck"><li><b>交屋後沒人付費。</b>建商買單，交屋後由管委會承接。年費誰付、能不能續約，試點前就要談定。</li><li><b>社區已有免費工具。</b>只講預約沒有差異，要把門禁、實名與紀錄一起賣。</li><li><b>商辦只比功能會輸。</b>企業常已有行事曆訂房，重點放在門禁權限與紀錄，並先確認能否與行事曆整合。</li><li><b>旅宿卡在訂房系統。</b>住客身分在訂房系統裡，不能串接就只能做會議與活動空間。</li><li><b>三個市場同時開打。</b>可以同時拜訪，試點一次只做一個。</li></ul></div>
 
 <footer>SpaceMe · Hyweb</footer>
 </div>
