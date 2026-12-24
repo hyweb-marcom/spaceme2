@@ -130,7 +130,17 @@ body.light #bg::after{background:rgba(240,238,233,.35)}
 .lbl.sel{border-color:var(--m2);box-shadow:0 0 0 .3rem rgba(126,232,208,.22)}
 .lbl.live i{background:var(--m3)}.lbl.wait i,.lbl.soon i{background:var(--amb)}
 .lbl.ghost i{background:var(--red)}
-.lbl.wait i,.lbl.ghost i{animation:pulse 1.2s infinite}
+/* status dots send out ripples, two rings one after the other: green / blue slow, amber quicker, red quickest. Free seats stay still. */
+@keyframes ripple{0%{transform:scale(1);opacity:0}8%{opacity:1}100%{transform:scale(var(--rs,3.4));opacity:0}}
+.lbl.live i,.lbl.wait i,.lbl.soon i,.lbl.ghost i,.al.bad>i,#peek i{position:relative;--rd:2.6s;--rc:var(--m3)}
+.lbl.wait i,.lbl.soon i{--rd:2s;--rc:var(--amb)}.lbl.ghost i,.al.bad>i,#peek i{--rd:1.6s;--rc:var(--red)}
+.lbl.live i::before,.lbl.live i::after,.lbl.wait i::before,.lbl.wait i::after,.lbl.soon i::before,.lbl.soon i::after,.lbl.ghost i::before,.lbl.ghost i::after,.al.bad>i::before,.al.bad>i::after,#peek i::before,#peek i::after,#rips i::before,#rips i::after{content:'';position:absolute;inset:0;border-radius:50%;box-sizing:border-box;border:1.5px solid var(--rc);background:color-mix(in srgb,var(--rc) 28%,transparent);pointer-events:none;opacity:0;animation:ripple var(--rd) cubic-bezier(.2,.6,.4,1) var(--dl,0s) infinite}
+.lbl i::after,.al>i::after,#peek i::after,#rips i::after{animation-delay:calc(var(--dl,0s) - var(--rd)/2)!important}
+#rips{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#rips span{position:absolute;left:0;top:0;width:0;height:0;--rc:#00e6b8;--rd:2.6s}
+#rips .away{--rc:#6aa8ff;--rd:3s}#rips .wait,#rips .soon{--rc:#ffb340;--rd:2s}#rips .ghost{--rc:#ff5a45;--rd:1.6s}#rips .free,#rips .resv{display:none}
+#rips i{position:absolute;left:calc(var(--d)/-2);top:calc(var(--d)/-2);width:var(--d);height:var(--d);--rs:3.2}
+@media (prefers-reduced-motion:reduce){.lbl i::before,.lbl i::after,.al>i::before,.al>i::after,#peek i::before,#peek i::after,#rips{display:none!important}}
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 #kpis{position:absolute;left:2rem;top:2rem;display:flex;align-items:flex-start;gap:1rem;pointer-events:none}
 .kp{padding:.9rem 1.5rem;border-radius:1.8rem;background:var(--lblbg);border:1px solid var(--w14);min-width:10.5rem;white-space:nowrap;
@@ -302,7 +312,7 @@ body[data-style=blue]{background:radial-gradient(120% 100% at 38% 44%,#3149c4 0%
 #side .cv{background:linear-gradient(135deg,var(--sheen1) 0%,transparent 38%,transparent 62%,var(--sheen2) 100%),var(--glassbg);
   -webkit-backdrop-filter:blur(36px) saturate(1.6);backdrop-filter:blur(36px) saturate(1.6);border-color:var(--gbd);box-shadow:var(--ghl)}
 .sheet{inset:auto;left:10.4rem;right:47rem;top:10.4rem;bottom:2.4rem;border-radius:3.2rem;padding:2.8rem}
-body.sheet #kpis,body.sheet #dock,body.sheet #hint,body.sheet #labels{display:none}
+body.sheet #kpis,body.sheet #dock,body.sheet #hint,body.sheet #rips,body.sheet #labels{display:none}
 .lbl.tag{pointer-events:none;padding:.45rem 1rem;opacity:.9}.lbl.tag b{font-size:1.1rem}
 .tab.off{opacity:.38;cursor:not-allowed}
 #v-home{overflow:hidden;cursor:grab;touch-action:none}#v-home.drag{cursor:grabbing}
@@ -422,6 +432,7 @@ html[data-theme=light] .pmsel.lv-book{color:#0f8f80}
 <body>
 <div id="v-home">
   <canvas id="gl" tabindex="0" aria-label="樓層 3D 現場"></canvas>
+  <div id="rips" aria-hidden="true"></div>
   <div id="noGL">無法載入 3D 場景。<br>請確認網路連線後重新整理（需要從 CDN 載入 three.js），並確認瀏覽器支援 WebGL2。</div>
   <div id="labels"></div>
   <div id="tipb"></div>
@@ -881,7 +892,7 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
         s.k==='soon'?hm(s.b.s)+' 開始':s.k==='ghost'?'無預約佔用':(s.next?'空閒 · 下一場 '+hm(s.next.s):'空閒')});
     F.seats.forEach(function(s){var o=seats[s.id],k=seatSt(s).k;if(c[k]!=null)c[k]++;on=k!=='free';
       setRGB(o.sp.material,COL[k],on?2.4:1);o.sp.scale.setScalar(on?.62:.26);o.sp.material.opacity=on?1:.85;o.sp.material.transparent=true;
-      o.pad.material.color.set(COL[k]);o.pad.material.opacity=k==='free'?0:k==='resv'?.22:.6;
+      o.k=k;o.pad.material.color.set(COL[k]);o.pad.material.opacity=k==='free'?0:k==='resv'?.22:.6;
       var pw=s.plug!=null?s.plug:(k==='live'||k==='away');o.scr.material=pw?M.scrOn:M.scrOff});
     var Z=F.zoneObj,ze=eff(Z),zl=ze.light?ze.bri/100:0;zone.lamp.emissiveIntensity=zl*(N?2.4:1.2);zone.lights.forEach(function(l){l.intensity=zl*(N?10:.6)});
     zone.pad.material.opacity=0;
@@ -935,7 +946,13 @@ function make3(T,OrbitControls,RBG,RoomEnvironment,EffectComposer,RenderPass,GTA
     var p=cam.position;walls.N.visible=p.z>Z0;walls.E.visible=p.x<X1;walls.W.visible=p.x>X0;
     ao.enabled=bloom.enabled=renderer.shadowMap.autoUpdate=!moving;plain();var w=wrap.clientWidth,h=wrap.clientHeight;
     for(var k in LB){var L=LB[k];V.copy(L.pos).project(cam);L.off=V.z>1;L.x=(V.x+1)/2*w;L.y=(1-V.y)/2*h;L.el.style.display=L.off?'none':'';
-      L.el.style.transform='translate(-50%,-100%) translate('+L.x.toFixed(1)+'px,'+L.y.toFixed(1)+'px)'}declutter()})();
+      L.el.style.transform='translate(-50%,-100%) translate('+L.x.toFixed(1)+'px,'+L.y.toFixed(1)+'px)'}declutter();ripples(w,h)})();
+  /* one ripple per occupied seat, drawn in HTML over its lamp so the 3D picture does not have to be redrawn */
+  function ripples(w,h){var bx=$('#rips'),n=0,f=h/(2*Math.tan(cam.fov*PI/360)),ids={};
+    for(var id in seats){var o=seats[id],e=o.rip;ids[id]=1;if(!e||e.parentNode!==bx){e=o.rip=document.createElement('span');e.dataset.s=id;e.innerHTML='<i></i>';e.firstChild.style.setProperty('--dl',(-(n*.83)%2.6).toFixed(2)+'s');bx.appendChild(e)}n++;
+      if(e.className!==(o.k||'free'))e.className=o.k||'free';o.sp.getWorldPosition(V);var d=V.distanceTo(cam.position);V.project(cam);
+      e.style.display=V.z>1||!o.sp.visible?'none':'';e.style.transform='translate('+((V.x+1)/2*w).toFixed(1)+'px,'+((1-V.y)/2*h).toFixed(1)+'px)';e.style.setProperty('--d',(o.sp.scale.x*f/d*.9).toFixed(1)+'px')}
+    for(var i=bx.children.length;i--;){var c=bx.children[i],q=seats[c.dataset.s];if(!q||q.rip!==c)c.remove()}}
   function declutter(){var a=[],k,L,i,j,o,q,hit;
     for(k in LB){L=LB[k];if(L.off)continue;var c=L.el.className,key=c+L.el.textContent;if(L.key!==key){L.w=L.el.offsetWidth;L.h=L.el.offsetHeight;L.key=key}
       if(L.y-L.h<UI0||L.y>UI1){L.el.style.display='none';continue}
