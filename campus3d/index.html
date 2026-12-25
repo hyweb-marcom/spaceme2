@@ -33,17 +33,18 @@ body.embed #ui,body.embed #hint{display:none}
 body.embed #tools{right:10px;top:10px;gap:6px}body.embed #tools button{height:30px;font-size:12px;padding:0 12px}
 @media (max-width:520px){body.embed #tools #spin{display:none}body.embed #tools button{height:28px;font-size:11px;padding:0 10px}}
 body.embed #tools #full{display:none}
-@media (max-width:640px){.lb span{font-size:11px;padding:4px 8px}.lb span i,.lb span u{display:none}.lb::after{height:9px}#ui h1{display:none}#hint{display:none}
+@media (max-width:640px){#ui button{padding:0 12px;font-size:13px}.lb span{font-size:11px;padding:4px 8px}.lb span i,.lb span u{display:none}.lb::after{height:9px}#ui h1{display:none}#hint{display:none}
   body:not(.embed) #tools{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));left:12px;right:12px;justify-content:center}}
 .lb span u{text-decoration:none;font-weight:600}
 </style>
+<script src="trees.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
 <canvas id="gl" tabindex="0" aria-label="園區 3D 模型，可拖曳旋轉"></canvas>
 <div id="poster"></div>
 <div id="labels"></div>
-<div id="ui"><div class="pill"><h1>SpaceMe 園區 3D</h1><button type="button" data-site="hq">總部園區</button><button type="button" data-site="east">東區據點</button></div></div>
+<div id="ui"><div class="pill"><h1>SpaceMe 園區 3D</h1><button type="button" data-site="hq">總部園區</button><button type="button" data-site="east">東區據點</button><button type="button" data-site="south">南部分館</button></div></div>
 <div id="tools"><button type="button" id="spin" aria-pressed="true" title="自動旋轉">自動旋轉</button><button type="button" id="home" title="回到預設視角">重設視角</button><button type="button" id="full" title="回目錄">回目錄</button></div>
 <div id="hint">左右拖曳旋轉 · 滾輪或雙指縮放</div>
 <div id="msg">載入 3D 模型…</div>
@@ -57,13 +58,14 @@ import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
 
 const Q=new URLSearchParams(location.search),EMBED=Q.get("embed")==="1";
-let SITE=Q.get("site")==="east"?"east":"hq";
+const SITES=["hq","east","south"];
+let SITE=SITES.includes(Q.get("site"))?Q.get("site"):"hq";
 document.body.classList.toggle("embed",EMBED);
 const $=s=>document.querySelector(s),cv=$("#gl"),msg=$("#msg"),poster=$("#poster"),LB=$("#labels");
 const PHONE=matchMedia("(max-width:760px),(pointer:coarse)").matches;
-const NAMES={hq:{A:["A棟","行政總部"],B:["B棟","會議中心"],C:["C棟","研發大樓"],D:["D棟","共享辦公"],E:["E棟","員工會所"],F:["F棟","圖書館"],G:["G棟","多功能大廳"]},east:{X:["東區據點","單棟"]}};
+const NAMES={hq:{A:["A棟","行政總部"],B:["B棟","會議中心"],C:["C棟","研發大樓"],D:["D棟","共享辦公"],E:["E棟","員工會所"],F:["F棟","圖書館"],G:["G棟","多功能大廳"]},east:{X:["東區據點","單棟"]},south:{S:["南部分館","異地分館"]}};
 /* default views match the offline stills, so the poster and the live model line up */
-const VIEW={hq:{t:[8,22,-12],d:480,az:.489,el:.646,min:150,max:1000},east:{t:[-2,14,0],d:226,az:-.436,el:.628,min:70,max:480}};
+const VIEW={hq:{t:[8,22,-12],d:480,az:.489,el:.646,min:150,max:1000},east:{t:[-2,14,0],d:226,az:-.436,el:.628,min:70,max:480},south:{t:[-10,8,-4],d:235,az:.524,el:.628,min:80,max:480}};
 
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"})}catch(e){}
@@ -98,7 +100,7 @@ function matFor(m){const n=m.name||"",c=m.color.clone();let o;
     /* context massing: a faint window grid from world position, so there is no texture to download */
     o.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vW;varying vec3 vN2;").replace("#include <begin_vertex>","#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;vN2=normalize(mat3(modelMatrix)*normal);");
       s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vW;varying vec3 vN2;").replace("#include <color_fragment>","#include <color_fragment>\nfloat fy=fract(vW.y/3.3);float fx=fract((vW.x+vW.z)/2.6);float w=step(.42,fy)*step(fy,.92)*step(.3,fx)*step(abs(vN2.y),.5);diffuseColor.rgb*=mix(1.,.6,w);")}}
-  else if(/^(lawn|sedum|ctxroofg)/.test(n))o=new THREE.MeshStandardMaterial({color:c,roughness:.95,metalness:0,envMapIntensity:.22});
+  else if(/^(lawn|sedum|ctxroofg|meadow)/.test(n))o=new THREE.MeshStandardMaterial({color:c,roughness:.95,metalness:0,envMapIntensity:.22});
   else o=new THREE.MeshStandardMaterial({color:c,roughness:Math.max(.35,m.roughness??.7),metalness:Math.min(.6,m.metalness??0),envMapIntensity:.34});
   o.name=n;return o}
 
@@ -115,14 +117,53 @@ function treeGeo(kind,seed,lo){const R=rng(seed),P=[];
   const leaf=mergeGeometries(P);
   let trunk=null;if(kind!==3){trunk=new THREE.CylinderGeometry(.02*H+.05,.024*H+.1,cz,lo?4:6,1,true);trunk.translate(0,cz/2,0);trunk.deleteAttribute("uv");trunk=trunk.toNonIndexed();trunk.computeVertexNormals()}
   return {leaf,trunk}}
-const LEAFC=[[0x4f9a3c,0x3d8436],[0x3f8440,0x2f7438],[0x86b548,0x74a43c],[0xe0aa2e,0xd09124]];
-function addTrees(T,D){const near=t=>Math.abs(t[1])<D.hx+70&&Math.abs(t[2])<D.hy+70;const mL=new THREE.MeshStandardMaterial({roughness:.9,metalness:0,envMapIntensity:.25}),mT=new THREE.MeshStandardMaterial({color:0x5b4a3c,roughness:.95});
-  const R=rng(7),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),col=new THREE.Color();
-  for(let lo=0;lo<2;lo++)for(let k=0;k<4;k++)for(let v=0;v<(k===3||lo?1:2);v++){const L=T.filter((t,i)=>t[0]===k&&near(t)===!lo&&(k===3||lo||i%2===v));if(!L.length)continue;
-    const g=treeGeo(k,31+k*7+v,lo),im=new THREE.InstancedMesh(g.leaf,mL,L.length),it=g.trunk?new THREE.InstancedMesh(g.trunk,mT,L.length):null;
-    L.forEach((t,i)=>{q.setFromAxisAngle(up,R()*6.283);const s=t[4]*(k===3?1:.94+R()*.14);m4.compose(B2T(t[1],t[2],t[3]),q,new THREE.Vector3(s,s*(.94+R()*.14),s));im.setMatrixAt(i,m4);if(it)it.setMatrixAt(i,m4);
-      const c=LEAFC[t[5]]||LEAFC[0];col.setHex(c[0]).lerp(new THREE.Color(c[1]),R());col.multiplyScalar(.9+R()*.24);im.setColorAt(i,col)});
-    im.castShadow=!(PHONE&&lo);im.receiveShadow=false;im.frustumCulled=false;root.add(im);if(it){it.castShadow=false;it.frustumCulled=false;root.add(it)}}}
+/* Trees are pictures of the trees in the offline scenes: each was rendered from 16 compass bearings at the viewer's fixed tilt,
+   under the same sun, so the picture chosen for the current bearing is lit from the right side. A plain low-poly crown that
+   is never drawn to the screen stands in the same place and casts the shadow. */
+const TREE=window.SM3D&&window.SM3D.trees;let treeTex=null,treeMat=null;
+function treeMaterial(){if(treeMat)return treeMat;
+  treeTex=new THREE.TextureLoader().load(TREE.img,t=>{treeMat.uniforms.map.value=t;treeMat.visible=true});treeTex.colorSpace=THREE.SRGBColorSpace;treeTex.anisotropy=4;
+  treeMat=new THREE.ShaderMaterial({visible:false,fog:true,toneMapped:false,alphaToCoverage:true,side:THREE.DoubleSide,
+    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},uRight:{value:new THREE.Vector3(1,0,0)},uUp:{value:new THREE.Vector3(0,1,0)},uCosEl:{value:.8},uRow:{value:new THREE.Vector3()},uGrid:{value:new THREE.Vector2(TREE.cols,TREE.rows)},uTint:{value:1.2}}]),
+    vertexShader:`uniform vec3 uRight,uUp;uniform float uCosEl;attribute vec3 iPos;attribute vec4 iInfo;varying vec2 vC;varying float vCol,vTint;
+      #include <fog_pars_vertex>
+      void main(){vC=uv;vCol=iInfo.y;vTint=iInfo.w;vec2 q=vec2(uv.x-.5,uv.y-iInfo.z)*iInfo.x;
+        vec3 pa=iPos+uRight*q.x+uUp*q.y;                       /* a card facing the camera: shows the picture as it was rendered */
+        vec3 pb=iPos+uRight*q.x+vec3(0.,1.,0.)*(q.y/uCosEl);   /* an upright card: gives the depth, so walls behind a tree stay behind it */
+        vec4 mvPosition=viewMatrix*vec4(pa,1.);vec4 ca=projectionMatrix*mvPosition,cb=projectionMatrix*viewMatrix*vec4(pb,1.);
+        gl_Position=vec4(ca.xy,cb.z/cb.w*ca.w,ca.w);
+        #include <fog_vertex>
+      }`,
+    fragmentShader:`uniform sampler2D map;uniform vec3 uRow;uniform vec2 uGrid;uniform float uTint;varying vec2 vC;varying float vCol,vTint;
+      #include <common>
+      #include <fog_pars_fragment>
+      vec4 cell(float row){vec2 c=clamp(vC,.006,.994);return texture2D(map,vec2((vCol+c.x)/uGrid.x,1.-(row+1.-c.y)/uGrid.y));}
+      void main(){vec4 a=cell(uRow.x),b=cell(uRow.y);float al=mix(a.a,b.a,uRow.z);if(al<.35)discard;
+        vec3 c=(a.rgb*a.a*(1.-uRow.z)+b.rgb*b.a*uRow.z)/max(al,1e-4);
+        gl_FragColor=vec4(c*vTint*uTint,clamp((al-.5)/max(fwidth(al),1e-4)+.5,0.,1.));
+        #include <colorspace_fragment>
+        #include <fog_fragment>
+      }`});
+  treeMat.extensions={derivatives:true};return treeMat}
+function treeFrame(){if(!treeMat)return;const e=cam.matrixWorld.elements,u=treeMat.uniforms;u.uRight.value.set(e[0],e[1],e[2]);u.uUp.value.set(e[4],e[5],e[6]);
+  u.uCosEl.value=Math.max(.2,Math.sin(ctl.getPolarAngle()));
+  /* compass bearing of the camera, in the offline scene's convention */
+  let f=((Math.PI-ctl.getAzimuthalAngle())/(2*Math.PI))*TREE.rows;f=((f%TREE.rows)+TREE.rows)%TREE.rows;const r=Math.floor(f);u.uRow.value.set(r,(r+1)%TREE.rows,f-r)}
+const KIND=["round","oval","small","shrub"];
+function addTrees(T,D){const R=rng(7),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0);
+  /* shadow casters */
+  const mS=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+  for(let k=0;k<3;k++){const L=T.filter(t=>t[0]===k);if(!L.length)continue;const g=treeGeo(k,31+k*7,1),im=new THREE.InstancedMesh(g.leaf,mS,L.length);
+    L.forEach((t,i)=>{q.setFromAxisAngle(up,R()*6.283);m4.compose(B2T(t[1],t[2],t[3]),q,new THREE.Vector3(t[4],t[4],t[4]));im.setMatrixAt(i,m4)});im.castShadow=true;im.frustumCulled=false;root.add(im)}
+  if(!TREE)return;
+  /* the pictures */
+  const pick={};TREE.list.forEach((s,i)=>{const k=s.n.replace(/\d+$/,"")+s.leaf;(pick[k]=pick[k]||[]).push(i)});
+  const n=T.length,pos=new Float32Array(n*3),info=new Float32Array(n*4);
+  T.forEach((t,i)=>{const c=pick[KIND[t[0]]+t[5]]||pick[KIND[t[0]]+"0"]||[0],col=c[Math.floor(R()*c.length)],S=TREE.list[col],p=B2T(t[1],t[2],t[3]);
+    pos[i*3]=p.x;pos[i*3+1]=p.y;pos[i*3+2]=p.z;info[i*4]=2*S.R*t[4];info[i*4+1]=col;info[i*4+2]=S.ay;info[i*4+3]=.92+R()*.16});
+  const g=new THREE.InstancedBufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute([0,0,0,1,0,0,1,1,0,0,1,0],3));g.setAttribute("uv",new THREE.Float32BufferAttribute([0,0,1,0,1,1,0,1],2));g.setIndex([0,1,2,0,2,3]);
+  g.setAttribute("iPos",new THREE.InstancedBufferAttribute(pos,3));g.setAttribute("iInfo",new THREE.InstancedBufferAttribute(info,4));g.instanceCount=n;
+  const mesh=new THREE.Mesh(g,treeMaterial());mesh.frustumCulled=false;root.add(mesh)}
 function carGeo(){const b=new THREE.BoxGeometry(4.4,.75,1.8);b.translate(0,.62,0);const c=new THREE.BoxGeometry(2.3,.6,1.62);c.translate(-.15,1.28,0);const g=mergeGeometries([b.toNonIndexed(),c.toNonIndexed()]);g.deleteAttribute("uv");
   /* darker cabin: vertex colours */
   const n=g.attributes.position.count,col=new Float32Array(n*3);for(let i=0;i<n;i++){const top=i>=36;col[i*3]=col[i*3+1]=col[i*3+2]=top?.28:1}g.setAttribute("color",new THREE.BufferAttribute(col,3));return g}
@@ -168,7 +209,7 @@ function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Ma
   ctl.minPolarAngle=ctl.maxPolarAngle=Math.PI/2-V.el;ctl.minDistance=V.min;ctl.maxDistance=d*1.12;ctl.update()}
 /* haze: everything from the edge of the model outward fades into the background colour, whatever the zoom */
 function setFog(){if(!D)return;const V=VIEW[SITE],I=D.inst,E=Math.min(I.ext[1],-I.ext[0],I.ext[3],-I.ext[2])-30,d=cam.position.distanceTo(ctl.target),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+V.t[1]);scene.fog.far=far;scene.fog.near=far*.66}
-function fitSun(D){const r=Math.max(D.hx,D.hy)+(SITE==="hq"?120:150);sun.position.set(-.575*r*2.6,.695*r*2.6,.432*r*2.6);sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix()}
+function fitSun(D){const r=Math.max(D.hx,D.hy)+(SITE==="hq"?120:150);  /* shadows cover the site and the blocks next to it */sun.position.set(-.575*r*2.6,.695*r*2.6,.432*r*2.6);sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix()}
 async function load(site){const my=load.tok=(load.tok||0)+1;SITE=site;ready=false;msg.classList.remove("off");msg.textContent="載入 3D 模型…";poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
   document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
   try{const D0=await loadData(site);if(my!==load.tok)return;D=D0;const [m,g]=await Promise.all([parse(b64buf(D.glb)),parse(b64buf(D.ground))]);if(my!==load.tok)return;
@@ -186,7 +227,7 @@ let paused=false;document.addEventListener("visibilitychange",()=>{paused=docume
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());if(paused||!ready)return;
   /* nothing is drawn while the frame is hidden (a closed dialog, another tab of the console) */
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(w!==lw||h!==lh)size();
-  if(movers)movers.step(dt);ctl.update(dt);setFog();renderer.render(scene,cam);placeLabels()}
+  if(movers)movers.step(dt);ctl.update(dt);setFog();treeFrame();renderer.render(scene,cam);placeLabels()}
 requestAnimationFrame(frame);
 function spinBtn(){$("#spin").setAttribute("aria-pressed",ctl.autoRotate);$("#spin").style.opacity=ctl.autoRotate?1:.6}
 ctl.addEventListener("start",()=>{userMoved=true;if(ctl.autoRotate){ctl.autoRotate=false;spinBtn()}});
@@ -195,7 +236,7 @@ $("#ui").addEventListener("click",e=>{const b=e.target.closest("[data-site]");if
 /* ---------- embedding API ---------- */
 function post(m){if(parent!==window)try{parent.postMessage(m,"*")}catch(e){}}
 addEventListener("message",e=>{const m=e.data||{};if(m.type==="sm3d-labels"){labelState=m.items||{};if(m.sel!==undefined){labelState.__sel=m.sel;if(m.sel&&ctl.autoRotate){ctl.autoRotate=false;spinBtn()}}paintLabels()}
-  else if(m.type==="sm3d-site"&&(m.site==="hq"||m.site==="east")&&m.site!==SITE)load(m.site);
+  else if(m.type==="sm3d-site"&&SITES.includes(m.site)&&m.site!==SITE)load(m.site);
   else if(m.type==="sm3d-pause")paused=!!m.on});
 window.__sm3d={get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
 load(SITE);

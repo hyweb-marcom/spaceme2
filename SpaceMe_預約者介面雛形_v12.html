@@ -504,7 +504,7 @@ var SITES=[
    {id:"F",n:"F棟",use:"圖書館",floors:[{fl:"1F",id:"HQF-1F",demo:17}]},
    {id:"G",n:"G棟",use:"多功能大廳",floors:[{fl:"1F",id:"HQG-1F",demo:3}]}]},
  {id:"東區據點",kind:"單棟",city:"台北信義",hours:"09:00–18:00，週日休館",d3:"east",blds:[{id:"",n:"",use:"",floors:[{fl:"2F",id:"E-2F",demo:10}]}]},
- {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",blds:[{id:"",n:"",use:"",floors:[{fl:"1F",id:"S-1F",demo:12}]}]}];
+ {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",d3:"south",bid:"S",blds:[{id:"",n:"",use:"",floors:[{fl:"1F",id:"S-1F",demo:12}]}]}];
 var O={},selSite=null,selBld=null,el=null,lastFocus=null,fr=null,frSite=null,frReady=false,frLab="";
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function cnt(f){var n=O.count?O.count(f.id):null;return n==null?f.demo:n}
@@ -529,7 +529,7 @@ function ensure(){if(el)return;el=document.createElement("div");el.className="mv
     else if(m.type==="sm3d-pick"&&!el.hidden){var S=site(selSite);if(S.campus&&S.d3===m.site&&selBld!==m.id){selBld=m.id;draw()}}})}
 function post(m){if(fr&&fr.contentWindow)try{fr.contentWindow.postMessage(m,"*")}catch(e){}}
 function labels(S){if(!fr||!frReady||S.d3!==frSite)return;var it={};
-  if(S.campus)S.blds.forEach(function(b){it[b.id]={text:b.n,sub:b.use,n:bcnt(b)}});else it.X={text:S.id,sub:"",n:bcnt(S.blds[0])};
+  if(S.campus)S.blds.forEach(function(b){it[b.id]={text:b.n,sub:b.use,n:bcnt(b)}});else it[S.bid||"X"]={text:S.id,sub:"",n:bcnt(S.blds[0])};
   var m={type:"sm3d-labels",items:it,sel:S.campus?selBld:null},k=JSON.stringify(m);if(k!==frLab){frLab=k;post(m)}}
 function sync3d(S,ok){var mp=el.querySelector(".mv-map"),want=!!(ok&&S.d3);mp.hidden=!want;if(!want){post({type:"sm3d-pause",on:true});return}
   mp.querySelector(".mv-tag").textContent=S.campus?"可旋轉 3D · 拖曳旋轉 · 點選棟別":"可旋轉 3D · 拖曳旋轉、縮放";
