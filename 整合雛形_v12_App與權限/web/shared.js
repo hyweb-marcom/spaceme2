@@ -18,26 +18,34 @@ var RT=["sms","line","teams","push"];
 var SITE={corp:{n:"企業",ch:["inapp","email","teams","push"],auth:"corp"},lib:{n:"圖書館",ch:["inapp","push","email","line","sms"],auth:"lib"},pub:{n:"對外開放場地",ch:["inapp","push","email","sms","line"],auth:"pub"}};
 var EVK={book:["預約","預約成功",0],bookfail:["預約","週期預約部分未成立",1],change:["預約","預約變更、延長與取消",0],admin:["預約","管理員取消或場地停用",1],invite:["預約","與會者邀請寄送結果",0],
   remind:["報到與使用","報到提醒（開始前 15 分）",0],release:["報到與使用","即將釋出（寬限剩 5 分）",1],endsoon:["報到與使用","即將結束（結束前 5 分）",0],idle:["報到與使用","無人提前釋出",1],
-  vio:["違規","記點、停權與申訴",1],acct:["帳號","帳號安全、審核與停用",1],news:["公告","場域公告",0]};
+  vio:["違規","記點、停權與申訴",1],acct:["帳號","帳號安全、審核與停用",1],news:["公告","館別公告",0]};
 var TYPE_N={seat:"座位",room:"會議室",booth:"電話亭"};
-var ROLES={sys:{n:"系統管理員",d:"全部權限"},site:{n:"場域管理員",d:"總部大樓、東區據點"},desk:{n:"現場人員",d:"報到、現場處理"},audit:{n:"稽核唯讀",d:"只能查看與匯出"}};
+var ROLES={sys:{n:"系統管理員",d:"全部權限"},site:{n:"館別管理員",d:"總部園區、東區據點"},desk:{n:"現場人員",d:"報到、現場處理"},audit:{n:"稽核唯讀",d:"只能查看與匯出"}};
 var PERM={sys:"*",
   site:["acct.edit","app.review","appeal.review","bk.cancel","space.edit","notice.publish","checkin.proxy","vio.edit","card.edit","req.handle","noti.retry"],
   desk:["checkin.proxy","card.edit","bk.cancel"],audit:[]};
 
 /* demo catalogue (mirrors the booking prototype's floors) */
-var SPACES={"R-01":["大會議室","room","總部大樓 3F"],"R-02":["討論室","room","總部大樓 3F"],"R-03":["沙發交流區","room","總部大樓 3F"],"P-01":["電話亭 1","booth","總部大樓 3F"],"P-02":["電話亭 2","booth","總部大樓 3F"],"P-03":["電話亭 3","booth","總部大樓 3F"],
-  "A-01":["座位 A-01","seat","總部大樓 3F"],"A-03":["座位 A-03","seat","總部大樓 3F"],"B-02":["座位 B-02","seat","總部大樓 3F"],"C-04":["座位 C-04","seat","總部大樓 3F"],"D-02":["座位 D-02","seat","總部大樓 3F"],
-  "5F-R-11":["大會議室","room","總部大樓 5F"],"5F-R-12":["會議室 B","room","總部大樓 5F"],"5F-R-13":["討論室 1","room","總部大樓 5F"],"5F-R-14":["討論室 2","room","總部大樓 5F"],"5F-P-11":["電話亭 A","booth","總部大樓 5F"],"5F-P-12":["電話亭 B","booth","總部大樓 5F"],
-  "E2-R-21":["多功能室","room","東區據點 2F"],"E2-R-22":["討論室 1","room","東區據點 2F"],"E2-R-23":["討論室 2","room","東區據點 2F"],"E2-P-21":["專注艙","booth","東區據點 2F"]};
+var SPACES={"R-01":["大會議室","room","總部園區 A棟 3F"],"R-02":["討論室","room","總部園區 A棟 3F"],"R-03":["沙發交流區","room","總部園區 A棟 3F"],"P-01":["電話亭 1","booth","總部園區 A棟 3F"],"P-02":["電話亭 2","booth","總部園區 A棟 3F"],"P-03":["電話亭 3","booth","總部園區 A棟 3F"],
+  "A-01":["座位 A-01","seat","總部園區 A棟 3F"],"A-03":["座位 A-03","seat","總部園區 A棟 3F"],"B-02":["座位 B-02","seat","總部園區 A棟 3F"],"C-04":["座位 C-04","seat","總部園區 A棟 3F"],"D-02":["座位 D-02","seat","總部園區 A棟 3F"],
+  "5F-R-11":["大會議室","room","總部園區 A棟 5F"],"5F-R-12":["會議室 B","room","總部園區 A棟 5F"],"5F-R-13":["討論室 1","room","總部園區 A棟 5F"],"5F-R-14":["討論室 2","room","總部園區 A棟 5F"],"5F-P-11":["電話亭 A","booth","總部園區 A棟 5F"],"5F-P-12":["電話亭 B","booth","總部園區 A棟 5F"],
+  "E2-R-21":["多功能室","room","東區據點 2F"],"E2-R-22":["討論室 1","room","東區據點 2F"],"E2-R-23":["討論室 2","room","東區據點 2F"],"E2-P-21":["專注艙","booth","東區據點 2F"],
+  "B2-R-31":["國際會議廳","room","總部園區 B棟 2F"],"B2-R-32":["會議室 1","room","總部園區 B棟 2F"],"B2-R-33":["會議室 2","room","總部園區 B棟 2F"],"B2-P-31":["電話亭","booth","總部園區 B棟 2F"],
+  "C12-R-41":["專案室 1","room","總部園區 C棟 12F"],"C12-R-42":["專案室 2","room","總部園區 C棟 12F"],"C12-R-43":["實驗討論室","room","總部園區 C棟 12F"],"C12-P-41":["專注艙 A","booth","總部園區 C棟 12F"],"C12-P-42":["專注艙 B","booth","總部園區 C棟 12F"],
+  "D6-R-51":["共享會議室","room","總部園區 D棟 6F"],"D6-R-52":["討論室","room","總部園區 D棟 6F"],"D6-P-51":["電話亭","booth","總部園區 D棟 6F"],
+  "E1-R-61":["交誼廳","room","總部園區 E棟 1F"],"E1-R-62":["多功能教室","room","總部園區 E棟 1F"],
+  "F1-R-71":["研究小間 1","room","總部園區 F棟 1F"],"F1-R-72":["研究小間 2","room","總部園區 F棟 1F"],"F1-R-73":["團體討論室","room","總部園區 F棟 1F"],
+  "G1-R-81":["多功能大廳","room","總部園區 G棟 1F"],"G1-R-82":["貴賓室","room","總部園區 G棟 1F"],
+  "S1-R-91":["研習教室","room","南部分館 1F"],"S1-R-92":["討論室 1","room","南部分館 1F"],"S1-R-93":["討論室 2","room","南部分館 1F"],"S1-P-91":["專注艙","booth","南部分館 1F"]};
 
 function seed(){
-  var d={ver:1,day:TODAY,rev:0,gen:Math.random().toString(36).slice(2,10),seq:100,ctype:"corp",flags:{},
+  var d={ver:2,day:TODAY,rev:0,gen:Math.random().toString(36).slice(2,10),seq:100,ctype:"corp",flags:{},
     rules:{early:10,grace:{seat:15,room:10,booth:10},idle:15,co2:1000,pts:3,win:30,ban:30,
       maxH:{seat:240,room:180,booth:60},dayH:480,active:3,ahead:14,ext:15,extWin:15,lateX:30,cutDelay:5,
       power:true,cut:true,ghost:true,hist:[]},
-    sites:{"總部大樓":{open:480,close:1200,off:[],closed:[{date:addDays(TODAY,13),note:"元旦補假（示意）"}],ex:[{date:addDays(TODAY,3),open:480,close:720,note:"消防安全檢查，下午不開放"}]},
-           "東區據點":{open:540,close:1080,off:[0],closed:[{date:addDays(TODAY,13),note:"元旦補假（示意）"}],ex:[]}},
+    sites:{"總部園區":{open:480,close:1200,off:[],closed:[{date:addDays(TODAY,13),note:"元旦補假（示意）"}],ex:[{date:addDays(TODAY,3),open:480,close:720,note:"消防安全檢查，下午不開放"}]},
+           "東區據點":{open:540,close:1080,off:[0],closed:[{date:addDays(TODAY,13),note:"元旦補假（示意）"}],ex:[]},
+           "南部分館":{open:510,close:1260,off:[1],closed:[],ex:[]}},
     spaces:{"5F-P-12":{st:"maint",note:"隔音門更換",until:addDays(TODAY,2),by:"王建成",at:stamp(TODAY,540)}},
     blocks:[{id:"K1",sid:"R-01",date:addDays(TODAY,2),s:780,e:900,reason:"董事會（行政保留）",by:"王建成",at:stamp(TODAY,545)}],
     users:{},apps:[],codes:[],appeals:[],vio:[],bans:[],bk:[],notis:[],news:[],reqs:[],cards:[],audit:[]};
@@ -61,8 +69,8 @@ function seed(){
   var b1=V("u5",9,"A-03",540,720),b2=V("u5",5,"5F-R-12",600,660),b3=V("u5",1,"P-01",660,690);
   d.bans.push({id:"BN1",u:"u5",at:b3.at,from:addDays(TODAY,-1),to:addDays(TODAY,-1+d.rules.ban),st:"active",vids:[b1.vid,b2.vid,b3.vid],by:"系統（R-07）",reason:"近 "+d.rules.win+" 天違規達 "+d.rules.pts+" 次"});
   V("u8",6,"E2-R-22",600,690);V("u6",20,"B-02",600,720);
-  d.news=[{id:"N1",date:addDays(TODAY,-4),cat:"場域公告",title:"總部大樓 5F 電話亭 B 暫停使用",body:"更換隔音門，"+addDays(TODAY,2).slice(5).replace("-","/")+" 前暫停預約。已預約者已另行通知。",site:"總部大樓",by:"王建成",at:stamp(addDays(TODAY,-4),600)},
-    {id:"N2",date:addDays(TODAY,-6),cat:"場域公告",title:"東區據點 2F 開放預約",body:"多功能室、討論室與 12 個座位即日起開放預約。",site:"東區據點",by:"王建成",at:stamp(addDays(TODAY,-6),540)},
+  d.news=[{id:"N1",date:addDays(TODAY,-4),cat:"館別公告",title:"總部園區 5F 電話亭 B 暫停使用",body:"更換隔音門，"+addDays(TODAY,2).slice(5).replace("-","/")+" 前暫停預約。已預約者已另行通知。",site:"總部園區",by:"王建成",at:stamp(addDays(TODAY,-4),600)},
+    {id:"N2",date:addDays(TODAY,-6),cat:"館別公告",title:"東區據點 2F 開放預約",body:"多功能室、討論室與 12 個座位即日起開放預約。",site:"東區據點",by:"王建成",at:stamp(addDays(TODAY,-6),540)},
     {id:"N3",date:addDays(TODAY,-14),cat:"系統公告",title:"規則更新：違規改採近 30 天滾動計算",body:"自本日起，違規次數改以近 30 天計算；停權生效時點數歸零，期滿自動恢復。",site:"全部",by:"系統管理員",at:stamp(addDays(TODAY,-14),540)}];
   d.reqs=[{id:"Q1",u:"u4",kind:"export",at:stamp(addDays(TODAY,-2),640),st:"pending",due:addDays(TODAY,13)}];
   /* v11: 30 days of history for other members, so reports and AI insights have something to read. Past dates only. */
@@ -78,15 +86,15 @@ function seed(){
     d.notis.push({id:"M9001",u:"u7",to:"",ev:"remind",title:"預約即將開始",body:"5F 電話亭 A 10:00 開始，請準時報到。",ref:{},t:stamp(addDays(TODAY,-1),590),read:true,dl:[["inapp","ok",""],["sms","fail","沒有手機號碼"]],quiet:false,by:"系統"});
     d.notis.push({id:"M9002",u:"u7",to:"",ev:"change",title:"預約已取消",body:"3F 討論室 14:00 的預約已取消。",ref:{},t:stamp(addDays(TODAY,-2),700),read:true,dl:[["inapp","ok",""],["sms","fail","沒有手機號碼"]],quiet:false,by:"系統"});
   })();
-  /* v12: tenants (場域), identity groups and space-access policies */
-  d.sitesJoin={"總部大樓":{how:"單一登入",code:""},"東區據點":{how:"邀請碼",code:"EAST2027"}};
-  Object.keys(d.users).forEach(function(u){d.users[u].sites=u==="u1"?["總部大樓"]:["總部大樓","東區據點"]});
-  d.users.u11={id:"u11",name:"陳柏宇",unit:"外部顧問（合作廠商）",email:"poyu.chen@partner.example.com",phone:"0933000111",card:"",role:"一般使用者",via:"邀請碼",status:"active",created:addDays(TODAY,-10),agreed:"2026/12/09",nset:null,sites:["總部大樓"]};
+  /* v12: tenants (館別), identity groups and space-access policies */
+  d.sitesJoin={"總部園區":{how:"單一登入",code:""},"東區據點":{how:"邀請碼",code:"EAST2027"},"南部分館":{how:"邀請碼",code:"SOUTH2027"}};
+  Object.keys(d.users).forEach(function(u){d.users[u].sites=["總部園區","東區據點"]});
+  d.users.u11={id:"u11",name:"陳柏宇",unit:"外部顧問（合作廠商）",email:"poyu.chen@partner.example.com",phone:"0933000111",card:"",role:"一般使用者",via:"邀請碼",status:"active",created:addDays(TODAY,-10),agreed:"2026/12/09",nset:null,sites:["總部園區"]};
   d.groups=[{id:"staff",n:"全體員工",auto:true,note:"單一登入的員工自動加入"},{id:"mgr",n:"主管"},{id:"rd",n:"研發部門"},{id:"ext",n:"外部合作夥伴",note:"不屬於全體員工；權限有期限"}];
   d.members=[{u:"u4",g:"mgr",until:""},{u:"u10",g:"mgr",until:""},{u:"u2",g:"rd",until:""},{u:"u6",g:"rd",until:addDays(TODAY,5)},{u:"u11",g:"ext",until:addDays(TODAY,20)}];
   d.policies=[
     {id:"PL1",n:"3F 大會議室（董事會用）",m:{ids:["R-01"]},lv:{mgr:"book",staff:"approve",rd:"approve",ext:"hidden"}},
-    {id:"PL2",n:"總部 5F 研發樓層",m:{where:"總部大樓 5F"},lv:{rd:"book",mgr:"book",staff:"view",ext:"hidden"}},
+    {id:"PL2",n:"總部 5F 研發樓層",m:{where:"總部園區 A棟 5F"},lv:{rd:"book",mgr:"book",staff:"view",ext:"hidden"}},
     {id:"PL3",n:"電話亭與專注艙",m:{type:"booth"},lv:{staff:"book",mgr:"book",rd:"book",ext:"hidden"}},
     {id:"PL4",n:"開放座位",m:{type:"seat"},lv:{staff:"book",mgr:"book",rd:"book",ext:"book"}},
     {id:"PL9",n:"其他空間（預設）",m:{},lv:{staff:"book",mgr:"book",rd:"book",ext:"hidden"}}];
@@ -97,7 +105,7 @@ var listeners=[],last="";
 var SM={d:null,TODAY:TODAY,addDays:addDays,hm:hm,iso:iso,h32:h32,stamp:stamp,CHN:CHN,RT:RT,SITE:SITE,EVK:EVK,TYPE_N:TYPE_N,ROLES:ROLES,SPACES:SPACES,
   load:function(){var raw=null;try{raw=localStorage.getItem(KEY)}catch(e){}
     var d=null;try{d=raw&&JSON.parse(raw)}catch(e){}
-    if(!d||d.ver!==1||d.day!==TODAY){d=seed();SM.d=d;SM.save(true)}else{SM.d=d;last=raw}return d},
+    if(!d||d.ver!==2||d.day!==TODAY){d=seed();SM.d=d;SM.save(true)}else{SM.d=d;last=raw}return d},
   save:function(force){var s=JSON.stringify(SM.d);if(!force&&s===last)return false;SM.d.rev++;s=JSON.stringify(SM.d);last=s;try{localStorage.setItem(KEY,s)}catch(e){}return true},
   reset:function(){SM.d=seed();SM.save(true);listeners.forEach(function(f){f("reset")})},
   on:function(f){listeners.push(f)},
@@ -116,7 +124,7 @@ var SM={d:null,TODAY:TODAY,addDays:addDays,hm:hm,iso:iso,h32:h32,stamp:stamp,CHN
     return true},
 
   /* site hours & space state */
-  siteOf:function(sid){var s=SPACES[sid];return s?s[2].split(" ")[0]:(String(sid).indexOf("E2-")===0?"東區據點":"總部大樓")},
+  siteOf:function(sid){var s=SPACES[sid];return s?s[2].split(" ")[0]:(String(sid).indexOf("E2-")===0?"東區據點":String(sid).indexOf("S1-")===0?"南部分館":"總部園區")},
   hours:function(site,date){var S=SM.d.sites[site];if(!S)return {open:480,close:1200};var r={open:S.open,close:S.close,closed:false,note:""};
     var dw=new Date(date+"T00:00").getDay();if(S.off.indexOf(dw)>=0){r.closed=true;r.note="每週"+"日一二三四五六"[dw]+"休館"}
     S.closed.forEach(function(c){if(c.date===date){r.closed=true;r.note=c.note||"休館"}});
@@ -199,14 +207,14 @@ SM.groupsOf=function(u){var x=SM.d.users[u];if(!x)return [];var g=SM.d.members.f
 SM.policyOf=function(sp){var P=SM.d.policies;for(var i=0;i<P.length;i++){var m=P[i].m;
   if(m.ids&&m.ids.indexOf(sp.id)<0)continue;if(m.where&&sp.where!==m.where)continue;if(m.type&&sp.type!==m.type)continue;if(m.site&&String(sp.where).indexOf(m.site)!==0)continue;return P[i]}return null};
 SM.perm=function(u,sp){if(typeof sp==="string")sp=SM.space(sp);var x=SM.d.users[u];if(!x)return {lv:"hidden",why:"未登入"};
-  var site=String(sp.where||"").split(" ")[0];if(x.sites&&site&&x.sites.indexOf(site)<0)return {lv:"hidden",why:"尚未加入「"+site+"」場域",join:site};
+  var site=String(sp.where||"").split(" ")[0];if(x.sites&&site&&x.sites.indexOf(site)<0)return {lv:"hidden",why:"尚未加入「"+site+"」館別",join:site};
   var p=SM.policyOf(sp);if(!p)return {lv:"book",why:""};var gs=SM.groupsOf(u),best="hidden",bg="";
   gs.forEach(function(g){var l=p.lv[g]||"hidden";if(LV.indexOf(l)>LV.indexOf(best)){best=l;bg=g}});
   var gn=function(id){var g=SM.d.groups.filter(function(y){return y.id===id})[0];return g?g.n:id};
   return {lv:best,policy:p,group:bg,why:best==="book"?"":best==="approve"?"「"+p.n+"」需管理員審核（"+gn(bg)+"）":best==="view"?"「"+p.n+"」僅開放"+Object.keys(p.lv).filter(function(k){return p.lv[k]==="book"}).map(gn).join("、")+"預約":"沒有權限"}};
 SM.joinSite=function(u,code){var x=SM.d.users[u];code=String(code||"").trim().toUpperCase();var hit=null;Object.keys(SM.d.sitesJoin).forEach(function(k){if(SM.d.sitesJoin[k].code&&SM.d.sitesJoin[k].code===code)hit=k});
   if(!hit)return {err:"邀請碼不正確或已過期"};if(x.sites.indexOf(hit)>=0)return {err:"你已經加入「"+hit+"」"};x.sites.push(hit);
-  SM.audit("帳號與權限","以邀請碼加入場域「"+hit+"」",x.name,hit,"—",x.name,"SpaceMe App");return {site:hit}};
+  SM.audit("帳號與權限","以邀請碼加入館別「"+hit+"」",x.name,hit,"—",x.name,"SpaceMe App");return {site:hit}};
 SM.setPolicyLv=function(pid,g,lv,by,keep){var p=SM.d.policies.filter(function(y){return y.id===pid})[0];if(!p)return null;var old=p.lv[g]||"hidden";if(old===lv)return {n:0};p.lv[g]=lv;
   var hit=[];SM.d.bk.forEach(function(b){if((b.st==="wait"||b.st==="pend")&&b.date>=TODAY&&SM.policyOf(SM.space(b.id))===p&&SM.groupsOf(b.u).indexOf(g)>=0){var pm=SM.perm(b.u,b.id);if(LV.indexOf(pm.lv)<LV.indexOf("approve"))hit.push(b)}});
   hit.forEach(function(b){var sp=SM.space(b.id);if(keep){SM.notify(b.u,"admin","空間權限已調整",sp.name+" 的權限已變更；你 "+b.date.slice(5).replace("-","/")+" "+hm(b.s)+" 的預約保留，之後無法再預約。",{no:b.no},{by:by})}else{b.st="cancel";b.cby="admin";b.why="權限調整";SM.notify(b.u,"admin","管理員已取消你的預約",b.date.slice(5).replace("-","/")+" "+hm(b.s)+" "+sp.name+" 因空間權限調整已取消，不記違規。",{no:b.no},{by:by})}});
@@ -216,7 +224,7 @@ SM.approveBk=function(no,ok,by,reason){var b=SM.findBk(no);if(!b||b.st!=="pend")
   SM.audit("預約異動",(ok?"核准":"駁回")+"需審核的預約"+(reason?"："+reason:""),SM.uname(b.u),sp.name+" "+b.date.slice(5)+" "+hm(b.s),"R-10",by);
   SM.notify(b.u,ok?"book":"admin",ok?"預約申請已核准":"預約申請未核准",b.date.slice(5).replace("-","/")+" "+hm(b.s)+"–"+hm(b.e)+" "+sp.name+(ok?" 已核准，請準時報到。":" 未核准。原因："+reason+"。"),{no:b.no},{by:by});return {b:b}};
 SM.expirePend=function(){var nm=nowMin(),n=0;SM.d.bk.forEach(function(b){if(b.st==="pend"&&(b.date<TODAY||(b.date===TODAY&&b.s<=nm))){b.st="cancel";b.cby="system";b.why="審核逾時";n++;SM.notify(b.u,"admin","預約申請已逾時","「"+SM.space(b.id).name+"」在開始前未完成審核，已自動取消，不記違規。",{no:b.no},{})}});return n};
-(function(){var d=SM.d;if(!d.policies){var s=seed();["sitesJoin","groups","members","policies"].forEach(function(k){d[k]=s[k]});Object.keys(d.users).forEach(function(u){d.users[u].sites=s.users[u]?s.users[u].sites:["總部大樓"]});d.users.u11=s.users.u11;SM.save(true)}})();
+(function(){var d=SM.d;if(!d.policies){var s=seed();["sitesJoin","groups","members","policies"].forEach(function(k){d[k]=s[k]});Object.keys(d.users).forEach(function(u){d.users[u].sites=s.users[u]?s.users[u].sites:["總部園區"]});d.users.u11=s.users.u11;SM.save(true)}})();
 
 window.addEventListener("storage",function(e){if(e.key!==KEY||!e.newValue)return;var inc;try{inc=JSON.parse(e.newValue)}catch(x){return}
   if(SM.d&&inc.gen===SM.d.gen&&inc.rev<=SM.d.rev)return;   /* stale write that arrived late */
