@@ -45,7 +45,7 @@ body.embed #tools #full{display:none}
 <div id="labels"></div>
 <div id="ui"><div class="pill"><h1>SpaceMe 園區 3D</h1><button type="button" data-site="hq">總部園區</button><button type="button" data-site="east">東區據點</button></div></div>
 <div id="tools"><button type="button" id="spin" aria-pressed="true" title="自動旋轉">自動旋轉</button><button type="button" id="home" title="回到預設視角">重設視角</button><button type="button" id="full" title="回目錄">回目錄</button></div>
-<div id="hint">拖曳旋轉 · 滾輪或雙指縮放 · 右鍵平移</div>
+<div id="hint">左右拖曳旋轉 · 滾輪或雙指縮放</div>
 <div id="msg">載入 3D 模型…</div>
 <script type="module">
 /* SpaceMe 園區 3D 檢視器：即時 3D，可旋轉縮放，道路上的車輛會行駛。
@@ -72,10 +72,9 @@ renderer.setPixelRatio(Math.min(devicePixelRatio||1,PHONE?1.5:2));
 renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-(function(){const c=document.createElement("canvas");c.width=4;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,"#a9cbef");gr.addColorStop(.5,"#e6ebe8");gr.addColorStop(1,"#e6ebe8");g.fillStyle=gr;g.fillRect(0,0,4,256);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;scene.background=t})();scene.fog=new THREE.Fog(0xe6ebe8,900,2600);
+scene.background=new THREE.Color(0xe6ebe8);scene.fog=new THREE.Fog(0xe6ebe8,900,2600);
 const cam=new THREE.PerspectiveCamera(32,1,5,6000);
-const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=1.36;ctl.minPolarAngle=.25;ctl.rotateSpeed=.6;ctl.zoomSpeed=.9;ctl.panSpeed=.7;
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=false;ctl.rotateSpeed=.6;ctl.zoomSpeed=.9;  /* turn and zoom only: the tilt is fixed, so the far edge of the model never comes into view */
 ctl.autoRotate=!matchMedia("(prefers-reduced-motion:reduce)").matches;ctl.autoRotateSpeed=.45;ctl.screenSpacePanning=false;
 /* light: a bright, soft day */
 const hemi=new THREE.HemisphereLight(0xdfeaff,0xb4b8a6,.56);scene.add(hemi);
@@ -134,8 +133,9 @@ function addCars(C,D){const g=carGeo(),m=new THREE.MeshStandardMaterial({roughne
   /* moving traffic: each car keeps to one lane of one road (right-hand traffic), queues behind the car ahead,
      waits at a red light before a crossing, and wraps round at the edge of the model */
   const R=rng(99),L=[],lim=Math.min(D.ext[1],D.hx+440),limy=Math.min(D.ext[3],D.hy+440),XR=D.xr.filter(x=>Math.abs(x)<lim),YR=D.yr.filter(y=>Math.abs(y)<limy);
-  XR.forEach((x,ri)=>{const n=Math.round(limy/(Math.abs(x)<D.hx+30?34:60));for(let i=0;i<n;i++){const dir=i%2?1:-1;L.push({ax:0,ri,c:x+dir*2,dir,p:(R()*2-1)*limy,v:9+R()*5,cur:0,lim:limy})}});
-  YR.forEach((y,ri)=>{const n=Math.round(lim/(Math.abs(y)<D.hy+30?34:60));for(let i=0;i<n;i++){const dir=i%2?1:-1;L.push({ax:1,ri,c:y-dir*2,dir,p:(R()*2-1)*lim,v:9+R()*5,cur:0,lim})}});
+  const lane=(ax,ri,c,dir,len,near)=>{const n=Math.max(2,Math.round(2*len/(near?42:64)));for(let i=0;i<n;i++)L.push({ax,ri,c,dir,p:-len+(i+R()*.6)*(2*len/n),v:9+R()*5,cur:0,lim:len})};
+  XR.forEach((x,ri)=>{const nr=Math.abs(x)<D.hx+30;lane(0,ri,x+2,1,limy,nr);lane(0,ri,x-2,-1,limy,nr)});
+  YR.forEach((y,ri)=>{const nr=Math.abs(y)<D.hy+30;lane(1,ri,y-2,1,lim,nr);lane(1,ri,y+2,-1,lim,nr)});
   const mv=new THREE.InstancedMesh(g,m,L.length);L.forEach((c,i)=>mv.setColorAt(i,col.setHex(CARC[Math.floor(R()*CARC.length)])));mv.castShadow=true;mv.frustumCulled=false;mv.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(mv);
   const lanes={};L.forEach(c=>{(lanes[c.ax+"|"+c.c]=lanes[c.ax+"|"+c.c]||[]).push(c)});
   const CYC=22,STOP=11,green=(ax,i,j,t)=>{const ph=(t+((i*7+j*13)%5)*4.4)%CYC;return ax===0?ph<9:(ph>=11&&ph<20)};
@@ -162,9 +162,13 @@ function placeLabels(){const w=cv.clientWidth,h=cv.clientHeight;labels.forEach(l
 function focusOn(g){const t=B2T(g.x,g.y,g.top*.45);ctl.target.lerp(t,.85);ctl.autoRotate=false;spinBtn()}
 
 /* ---------- site ---------- */
-/* on a tall, narrow screen the camera backs away so the whole site still fits across */
-function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Math.pow(1.3/(cam.aspect||1.6),.8)),d=V.d*k;ctl.target.copy(t);cam.position.set(t.x+d*Math.cos(V.el)*Math.sin(V.az),t.y+d*Math.sin(V.el),t.z+d*Math.cos(V.el)*Math.cos(V.az));ctl.minDistance=V.min;ctl.maxDistance=V.max*k;ctl.update()}
-function fitSun(D){const r=Math.max(D.hx,D.hy)+(SITE==="hq"?120:150);sun.position.set(-.575*r*2.6,.695*r*2.6,.432*r*2.6);sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix();scene.fog.near=r*3.2;scene.fog.far=r*9}
+/* on a tall, narrow screen the camera backs away so the whole site still fits across.
+   The tilt is locked to the default view; zooming out stops just past it. */
+function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Math.pow(1.3/(cam.aspect||1.6),.6)),d=V.d*k;ctl.target.copy(t);cam.position.set(t.x+d*Math.cos(V.el)*Math.sin(V.az),t.y+d*Math.sin(V.el),t.z+d*Math.cos(V.el)*Math.cos(V.az));
+  ctl.minPolarAngle=ctl.maxPolarAngle=Math.PI/2-V.el;ctl.minDistance=V.min;ctl.maxDistance=d*1.12;ctl.update()}
+/* haze: everything from the edge of the model outward fades into the background colour, whatever the zoom */
+function setFog(){if(!D)return;const V=VIEW[SITE],I=D.inst,E=Math.min(I.ext[1],-I.ext[0],I.ext[3],-I.ext[2])-30,d=cam.position.distanceTo(ctl.target),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+V.t[1]);scene.fog.far=far;scene.fog.near=far*.66}
+function fitSun(D){const r=Math.max(D.hx,D.hy)+(SITE==="hq"?120:150);sun.position.set(-.575*r*2.6,.695*r*2.6,.432*r*2.6);sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix()}
 async function load(site){const my=load.tok=(load.tok||0)+1;SITE=site;ready=false;msg.classList.remove("off");msg.textContent="載入 3D 模型…";poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
   document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
   try{const D0=await loadData(site);if(my!==load.tok)return;D=D0;const [m,g]=await Promise.all([parse(b64buf(D.glb)),parse(b64buf(D.ground))]);if(my!==load.tok)return;
@@ -182,7 +186,7 @@ let paused=false;document.addEventListener("visibilitychange",()=>{paused=docume
 function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());if(paused||!ready)return;
   /* nothing is drawn while the frame is hidden (a closed dialog, another tab of the console) */
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(w!==lw||h!==lh)size();
-  if(movers)movers.step(dt);ctl.update(dt);renderer.render(scene,cam);placeLabels()}
+  if(movers)movers.step(dt);ctl.update(dt);setFog();renderer.render(scene,cam);placeLabels()}
 requestAnimationFrame(frame);
 function spinBtn(){$("#spin").setAttribute("aria-pressed",ctl.autoRotate);$("#spin").style.opacity=ctl.autoRotate?1:.6}
 ctl.addEventListener("start",()=>{userMoved=true;if(ctl.autoRotate){ctl.autoRotate=false;spinBtn()}});
