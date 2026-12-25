@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SpaceMe 園區 3D</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#e9ece6;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;color:#15171a;-webkit-text-size-adjust:100%}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#poster{position:fixed;inset:0;background:#e9ece6 center/cover no-repeat;transition:opacity .6s;pointer-events:none}
+#poster.off{opacity:0}
+#msg{position:fixed;left:50%;bottom:22px;translate:-50% 0;padding:8px 16px;border-radius:99px;background:rgba(20,22,26,.72);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;transition:opacity .4s;pointer-events:none}
+#msg.off{opacity:0}
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.lb{position:absolute;left:0;top:0;translate:-50% -100%;display:grid;justify-items:center;pointer-events:auto;cursor:pointer;background:none;border:0;font:inherit;padding:0;will-change:transform}
+.lb span{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.95);color:#15171a;font-size:13px;font-weight:700;box-shadow:0 6px 18px -6px rgba(0,0,0,.5)}
+.lb span i{font-style:normal;font-weight:700;color:#0f8a63;font-size:12px}
+.lb span b{width:9px;height:9px;border-radius:50%;background:#1fa37a;display:none}
+.lb.ok span b,.lb.warn span b,.lb.busy span b{display:block}.lb.warn span b{background:#e08a00}.lb.busy span b{background:#2a78d6}
+.lb::after{content:"";width:2px;height:14px;background:rgba(255,255,255,.95)}
+.lb:hover span,.lb.sel span{background:#15171a;color:#fff}.lb:hover span i,.lb.sel span i{color:#7fe6c2}.lb:hover::after,.lb.sel::after{background:#15171a}
+.lb.hide{display:none}
+#ui{position:fixed;left:16px;top:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#ui .pill{display:flex;padding:4px;border-radius:99px;background:rgba(255,255,255,.92);box-shadow:0 8px 24px -10px rgba(0,0,0,.4)}
+#ui button{font:inherit;font-size:14px;font-weight:700;border:0;background:none;color:inherit;height:38px;padding:0 16px;border-radius:99px;cursor:pointer}
+#ui button[aria-pressed=true]{background:#15171a;color:#fff}
+#ui h1{font-size:15px;font-weight:700;padding:0 14px 0 8px}
+#tools{position:fixed;right:16px;top:16px;display:flex;gap:8px}
+#tools button{font:inherit;font-size:13px;font-weight:700;border:0;height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.92);box-shadow:0 8px 24px -10px rgba(0,0,0,.4);cursor:pointer;color:inherit}
+#hint{position:fixed;left:16px;bottom:16px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.8);font-size:12px;font-weight:600;color:#4a4d52}
+body.embed #ui,body.embed #hint{display:none}
+body.embed #tools{right:10px;top:10px;gap:6px}body.embed #tools button{height:30px;font-size:12px;padding:0 12px}
+@media (max-width:520px){body.embed #tools #spin{display:none}body.embed #tools button{height:28px;font-size:11px;padding:0 10px}}
+body.embed #tools #full{display:none}
+@media (max-width:640px){.lb span{font-size:11px;padding:4px 8px}.lb span i,.lb span u{display:none}.lb::after{height:9px}#ui h1{display:none}#hint{display:none}
+  body:not(.embed) #tools{top:auto;bottom:calc(16px + env(safe-area-inset-bottom));left:12px;right:12px;justify-content:center}}
+.lb span u{text-decoration:none;font-weight:600}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="園區 3D 模型，可拖曳旋轉"></canvas>
+<div id="poster"></div>
+<div id="labels"></div>
+<div id="ui"><div class="pill"><h1>SpaceMe 園區 3D</h1><button type="button" data-site="hq">總部園區</button><button type="button" data-site="east">東區據點</button></div></div>
+<div id="tools"><button type="button" id="spin" aria-pressed="true" title="自動旋轉">自動旋轉</button><button type="button" id="home" title="回到預設視角">重設視角</button><button type="button" id="full" title="回目錄">回目錄</button></div>
+<div id="hint">拖曳旋轉 · 滾輪或雙指縮放 · 右鍵平移</div>
+<div id="msg">載入 3D 模型…</div>
+<script type="module">
+/* SpaceMe 園區 3D 檢視器：即時 3D，可旋轉縮放，道路上的車輛會行駛。
+   模型由離線建模腳本匯出（幾何壓縮後內嵌在 data_*.js），樹木、車輛、人物在瀏覽器內以實例繪製。資料為示意。 */
+import * as THREE from "three";
+import {OrbitControls} from "three/addons/controls/OrbitControls.js";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
+import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
+import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
+
+const Q=new URLSearchParams(location.search),EMBED=Q.get("embed")==="1";
+let SITE=Q.get("site")==="east"?"east":"hq";
+document.body.classList.toggle("embed",EMBED);
+const $=s=>document.querySelector(s),cv=$("#gl"),msg=$("#msg"),poster=$("#poster"),LB=$("#labels");
+const PHONE=matchMedia("(max-width:760px),(pointer:coarse)").matches;
+const NAMES={hq:{A:["A棟","行政總部"],B:["B棟","會議中心"],C:["C棟","研發大樓"],D:["D棟","共享辦公"],E:["E棟","員工會所"],F:["F棟","圖書館"],G:["G棟","多功能大廳"]},east:{X:["東區據點","單棟"]}};
+/* default views match the offline stills, so the poster and the live model line up */
+const VIEW={hq:{t:[8,22,-12],d:480,az:.489,el:.646,min:150,max:1000},east:{t:[-2,14,0],d:226,az:-.436,el:.628,min:70,max:480}};
+
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"})}catch(e){}
+if(!renderer){msg.textContent="這個瀏覽器無法顯示 3D，改以圖片呈現";poster.style.backgroundImage="url(poster_"+SITE+".jpg)";post({type:"sm3d-fail"});throw new Error("no webgl")}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,PHONE?1.5:2));
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();
+(function(){const c=document.createElement("canvas");c.width=4;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,"#a9cbef");gr.addColorStop(.5,"#e6ebe8");gr.addColorStop(1,"#e6ebe8");g.fillStyle=gr;g.fillRect(0,0,4,256);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;scene.background=t})();scene.fog=new THREE.Fog(0xe6ebe8,900,2600);
+const cam=new THREE.PerspectiveCamera(32,1,5,6000);
+const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.maxPolarAngle=1.36;ctl.minPolarAngle=.25;ctl.rotateSpeed=.6;ctl.zoomSpeed=.9;ctl.panSpeed=.7;
+ctl.autoRotate=!matchMedia("(prefers-reduced-motion:reduce)").matches;ctl.autoRotateSpeed=.45;ctl.screenSpacePanning=false;
+/* light: a bright, soft day */
+const hemi=new THREE.HemisphereLight(0xdfeaff,0xb4b8a6,.56);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1dc,3.35);scene.add(sun,sun.target);
+sun.castShadow=true;sun.shadow.mapSize.set(PHONE?2048:4096,PHONE?2048:4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;
+/* a plain sky for reflections on glass and water */
+(function(){const c=document.createElement("canvas");c.width=512;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);
+  gr.addColorStop(0,"#9cc3ee");gr.addColorStop(.45,"#dfeaf5");gr.addColorStop(.5,"#f1f3ee");gr.addColorStop(.52,"#c9cdbf");gr.addColorStop(1,"#a9ad9d");g.fillStyle=gr;g.fillRect(0,0,512,256);
+  const t=new THREE.CanvasTexture(c);t.mapping=THREE.EquirectangularReflectionMapping;t.colorSpace=THREE.SRGBColorSpace;
+  const p=new THREE.PMREMGenerator(renderer);scene.environment=p.fromEquirectangular(t).texture;t.dispose();p.dispose()})();
+
+const root=new THREE.Group();scene.add(root);
+let D=null,movers=null,labels=[],labelState={},clock=new THREE.Clock(),ready=false,userMoved=false;
+const B2T=(x,y,z)=>new THREE.Vector3(x,z,-y);        /* Blender (x,y,z up) → three (x up y, -z) */
+
+function matFor(m){const n=m.name||"",c=m.color.clone();let o;
+  if(/^glass(TB|TZ|ATR)|^joint/.test(n))o=new THREE.MeshPhysicalMaterial({color:c,metalness:.55,roughness:.12,envMapIntensity:1.25});
+  else if(/^glass/.test(n))o=new THREE.MeshPhysicalMaterial({color:c.multiplyScalar(.62).lerp(new THREE.Color(0x9fc4d8),.35),metalness:.5,roughness:.1,envMapIntensity:1.2});
+  else if(/water/.test(n))o=new THREE.MeshPhysicalMaterial({color:c.lerp(new THREE.Color(0x4aa3b5),.45),metalness:.2,roughness:.06,envMapIntensity:1.4});
+  else if(/^ctxwall/.test(n)){o=new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0,envMapIntensity:.3});
+    /* context massing: a faint window grid from world position, so there is no texture to download */
+    o.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vW;varying vec3 vN2;").replace("#include <begin_vertex>","#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;vN2=normalize(mat3(modelMatrix)*normal);");
+      s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vW;varying vec3 vN2;").replace("#include <color_fragment>","#include <color_fragment>\nfloat fy=fract(vW.y/3.3);float fx=fract((vW.x+vW.z)/2.6);float w=step(.42,fy)*step(fy,.92)*step(.3,fx)*step(abs(vN2.y),.5);diffuseColor.rgb*=mix(1.,.6,w);")}}
+  else if(/^(lawn|sedum|ctxroofg)/.test(n))o=new THREE.MeshStandardMaterial({color:c,roughness:.95,metalness:0,envMapIntensity:.22});
+  else o=new THREE.MeshStandardMaterial({color:c,roughness:Math.max(.35,m.roughness??.7),metalness:Math.min(.6,m.metalness??0),envMapIntensity:.34});
+  o.name=n;return o}
+
+function b64buf(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
+function loadData(site){return new Promise((ok,no)=>{const W=window.SM3D=window.SM3D||{};if(W[site])return ok(W[site]);const s=document.createElement("script");s.src="data_"+site+".js";s.onload=()=>W[site]?ok(W[site]):no(new Error("no data"));s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
+function parse(buf){return new Promise((ok,no)=>{const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);L.parse(buf,"",g=>ok(g.scene),no)})}
+
+/* ---------- instanced trees, cars, people ---------- */
+function rng(seed){let s=seed>>>0;return()=>((s=Math.imul(s^s>>>15,2246822507)^Math.imul(s^s>>>13,3266489909),(s^=s>>>16)>>>0)/4294967296)}
+function blob(r,x,y,z,sy,R,det){const g=new THREE.IcosahedronGeometry(r,det),p=g.attributes.position;for(let i=0;i<p.count;i++){const k=.86+R()*.28;p.setXYZ(i,p.getX(i)*k+x,p.getY(i)*k*sy+y,p.getZ(i)*k+z)}g.deleteAttribute("uv");return g}  /* normals stay those of the sphere, so crowns shade softly */
+function treeGeo(kind,seed,lo){const R=rng(seed),P=[];
+  const S=[[12,.38,.34,.6,7],[15,.21,.4,.57,6],[6.5,.44,.32,.62,5],[1.4,.5,.32,.6,3]][kind],H=S[0],er=S[1]*H,ez=S[2]*H,cz=S[3]*H,n=lo?Math.min(3,S[4]):S[4];
+  for(let i=0;i<n;i++){const a=R()*6.283,d=Math.sqrt(R())*er*.62,r=(kind===3?.42:.26)*er*(.9+R()*.5)+(kind===3?0:.9);P.push(blob(lo?r*1.25:r,Math.cos(a)*d,cz+(R()-.35)*ez*.9,Math.sin(a)*d,.86,R,lo?0:1))}
+  const leaf=mergeGeometries(P);
+  let trunk=null;if(kind!==3){trunk=new THREE.CylinderGeometry(.02*H+.05,.024*H+.1,cz,lo?4:6,1,true);trunk.translate(0,cz/2,0);trunk.deleteAttribute("uv");trunk=trunk.toNonIndexed();trunk.computeVertexNormals()}
+  return {leaf,trunk}}
+const LEAFC=[[0x4f9a3c,0x3d8436],[0x3f8440,0x2f7438],[0x86b548,0x74a43c],[0xe0aa2e,0xd09124]];
+function addTrees(T,D){const near=t=>Math.abs(t[1])<D.hx+70&&Math.abs(t[2])<D.hy+70;const mL=new THREE.MeshStandardMaterial({roughness:.9,metalness:0,envMapIntensity:.25}),mT=new THREE.MeshStandardMaterial({color:0x5b4a3c,roughness:.95});
+  const R=rng(7),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),col=new THREE.Color();
+  for(let lo=0;lo<2;lo++)for(let k=0;k<4;k++)for(let v=0;v<(k===3||lo?1:2);v++){const L=T.filter((t,i)=>t[0]===k&&near(t)===!lo&&(k===3||lo||i%2===v));if(!L.length)continue;
+    const g=treeGeo(k,31+k*7+v,lo),im=new THREE.InstancedMesh(g.leaf,mL,L.length),it=g.trunk?new THREE.InstancedMesh(g.trunk,mT,L.length):null;
+    L.forEach((t,i)=>{q.setFromAxisAngle(up,R()*6.283);const s=t[4]*(k===3?1:.94+R()*.14);m4.compose(B2T(t[1],t[2],t[3]),q,new THREE.Vector3(s,s*(.94+R()*.14),s));im.setMatrixAt(i,m4);if(it)it.setMatrixAt(i,m4);
+      const c=LEAFC[t[5]]||LEAFC[0];col.setHex(c[0]).lerp(new THREE.Color(c[1]),R());col.multiplyScalar(.9+R()*.24);im.setColorAt(i,col)});
+    im.castShadow=!(PHONE&&lo);im.receiveShadow=false;im.frustumCulled=false;root.add(im);if(it){it.castShadow=false;it.frustumCulled=false;root.add(it)}}}
+function carGeo(){const b=new THREE.BoxGeometry(4.4,.75,1.8);b.translate(0,.62,0);const c=new THREE.BoxGeometry(2.3,.6,1.62);c.translate(-.15,1.28,0);const g=mergeGeometries([b.toNonIndexed(),c.toNonIndexed()]);g.deleteAttribute("uv");
+  /* darker cabin: vertex colours */
+  const n=g.attributes.position.count,col=new Float32Array(n*3);for(let i=0;i<n;i++){const top=i>=36;col[i*3]=col[i*3+1]=col[i*3+2]=top?.28:1}g.setAttribute("color",new THREE.BufferAttribute(col,3));return g}
+const CARC=[0xdfe1e2,0xdfe1e2,0xa9adb2,0xa9adb2,0x2a2c30,0x2a2c30,0x5a5f68,0x3a5e9c,0xb13b32,0x8c8778,0xc9c3b4];
+function addCars(C,D){const g=carGeo(),m=new THREE.MeshStandardMaterial({roughness:.35,metalness:.35,vertexColors:true,envMapIntensity:.9}),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),one=new THREE.Vector3(1,1,1),col=new THREE.Color();
+  const pk=new THREE.InstancedMesh(g,m,C.length);C.forEach((c,i)=>{q.setFromAxisAngle(up,c[3]);m4.compose(B2T(c[0],c[1],c[2]),q,one);pk.setMatrixAt(i,m4);pk.setColorAt(i,col.setHex(CARC[c[4]%CARC.length]))});
+  pk.castShadow=true;pk.frustumCulled=false;root.add(pk);
+  /* moving traffic: each car keeps to one lane of one road (right-hand traffic), queues behind the car ahead,
+     waits at a red light before a crossing, and wraps round at the edge of the model */
+  const R=rng(99),L=[],lim=Math.min(D.ext[1],D.hx+440),limy=Math.min(D.ext[3],D.hy+440),XR=D.xr.filter(x=>Math.abs(x)<lim),YR=D.yr.filter(y=>Math.abs(y)<limy);
+  XR.forEach((x,ri)=>{const n=Math.round(limy/(Math.abs(x)<D.hx+30?34:60));for(let i=0;i<n;i++){const dir=i%2?1:-1;L.push({ax:0,ri,c:x+dir*2,dir,p:(R()*2-1)*limy,v:9+R()*5,cur:0,lim:limy})}});
+  YR.forEach((y,ri)=>{const n=Math.round(lim/(Math.abs(y)<D.hy+30?34:60));for(let i=0;i<n;i++){const dir=i%2?1:-1;L.push({ax:1,ri,c:y-dir*2,dir,p:(R()*2-1)*lim,v:9+R()*5,cur:0,lim})}});
+  const mv=new THREE.InstancedMesh(g,m,L.length);L.forEach((c,i)=>mv.setColorAt(i,col.setHex(CARC[Math.floor(R()*CARC.length)])));mv.castShadow=true;mv.frustumCulled=false;mv.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(mv);
+  const lanes={};L.forEach(c=>{(lanes[c.ax+"|"+c.c]=lanes[c.ax+"|"+c.c]||[]).push(c)});
+  const CYC=22,STOP=11,green=(ax,i,j,t)=>{const ph=(t+((i*7+j*13)%5)*4.4)%CYC;return ax===0?ph<9:(ph>=11&&ph<20)};
+  return {mesh:mv,L,lanes:Object.values(lanes),z:.05,t:0,step(dt){this.t+=dt;
+      for(const ln of this.lanes){ln.sort((a,b)=>(a.p-b.p)*a.dir);for(let i=0;i<ln.length;i++){const c=ln[i],nx=ln[(i+1)%ln.length];let gap=(nx.p-c.p)*c.dir;if(gap<=0)gap+=2*c.lim;
+          let v=ln.length>1&&gap<8?0:ln.length>1&&gap<24?c.v*(gap-8)/16:c.v;
+          const X=c.ax?XR:YR;for(let k=0;k<X.length;k++){const ds=(X[k]-c.p)*c.dir-STOP;if(ds>-1.5&&ds<26&&!green(c.ax,c.ax?k:c.ri,c.ax?c.ri:k,this.t)){v=Math.min(v,ds<.6?0:c.v*ds/26+1);break}}
+          c.cur+=(v-c.cur)*Math.min(1,dt*(v<c.cur?4:1.6));c.p+=c.dir*c.cur*dt;if(c.p>c.lim)c.p-=2*c.lim;else if(c.p<-c.lim)c.p+=2*c.lim}}
+      this.L.forEach((c,i)=>{const x=c.ax?c.p:c.c,y=c.ax?c.c:c.p,hd=c.ax?(c.dir>0?0:Math.PI):(c.dir>0?Math.PI/2:-Math.PI/2);q.setFromAxisAngle(up,hd);m4.compose(B2T(x,y,this.z),q,one);this.mesh.setMatrixAt(i,m4)});this.mesh.instanceMatrix.needsUpdate=true}}}
+const PPLC=[0xe6e6e2,0xe6e6e2,0x8c9096,0x3a4763,0x2b2b2b,0xe2862a,0xd6b23a,0x3f8f93,0xb5443a,0xc0cad8];
+function addPeople(P){if(!P.length)return;const b=new THREE.BoxGeometry(.42,.62,.26);b.translate(0,1.15,0);const l=new THREE.BoxGeometry(.28,.85,.2);l.translate(0,.425,0);const h=new THREE.BoxGeometry(.2,.22,.2);h.translate(0,1.58,0);
+  const g=mergeGeometries([b.toNonIndexed(),l.toNonIndexed(),h.toNonIndexed()]);g.deleteAttribute("uv");const n=g.attributes.position.count,col=new Float32Array(n*3);for(let i=0;i<n;i++){const k=i<36?1:i<72?.22:.72;col[i*3]=col[i*3+1]=col[i*3+2]=k}g.setAttribute("color",new THREE.BufferAttribute(col,3));
+  const im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({roughness:.85,vertexColors:true}),P.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new THREE.Vector3(0,1,0),one=new THREE.Vector3(1,1,1),c=new THREE.Color(),R=rng(5);
+  P.forEach((p,i)=>{q.setFromAxisAngle(up,R()*6.283);m4.compose(B2T(p[0],p[1],p[2]),q,one);im.setMatrixAt(i,m4);im.setColorAt(i,c.setHex(PPLC[p[3]%PPLC.length]))});im.castShadow=!PHONE;im.frustumCulled=false;root.add(im)}
+
+/* ---------- labels ---------- */
+function buildLabels(D){LB.innerHTML="";labels=[];const G={};D.blds.forEach(b=>{const id=b.n[0];if(!G[id]||b.top>G[id].top)G[id]={id,top:b.top,x:b.x,y:b.y}});
+  Object.values(G).forEach(g=>{const e=document.createElement("button");e.type="button";e.className="lb";e.dataset.id=g.id;LB.appendChild(e);labels.push({id:g.id,el:e,p:B2T(g.x,g.y,g.top+D.gz+(SITE==="hq"?8:6))});
+    e.addEventListener("click",()=>{post({type:"sm3d-pick",site:SITE,id:g.id});if(!EMBED)focusOn(g)})});paintLabels()}
+function paintLabels(){labels.forEach(l=>{const s=labelState[l.id]||{},nm=NAMES[SITE][l.id]||[l.id,""];l.el.className="lb"+(s.st?" "+s.st:"")+(labelState.__sel===l.id?" sel":"");
+  l.el.innerHTML="<span><b></b>"+(s.text||nm[0])+(s.sub!==undefined?(s.sub?"<u>"+s.sub+"</u>":""):"<u>"+nm[1]+"</u>")+(s.n!=null?"<i>"+s.n+"</i>":"")+"</span>";l.el.title=(s.text||nm[0])+" "+(s.sub||nm[1])})}
+const v3=new THREE.Vector3();
+function placeLabels(){const w=cv.clientWidth,h=cv.clientHeight;labels.forEach(l=>{v3.copy(l.p).project(cam);const off=v3.z>1||v3.x<-1.1||v3.x>1.1||v3.y<-1.1||v3.y>1.1;l.el.classList.toggle("hide",off);if(!off)l.el.style.transform="translate("+((v3.x*.5+.5)*w).toFixed(1)+"px,"+((-v3.y*.5+.5)*h).toFixed(1)+"px)"})}
+function focusOn(g){const t=B2T(g.x,g.y,g.top*.45);ctl.target.lerp(t,.85);ctl.autoRotate=false;spinBtn()}
+
+/* ---------- site ---------- */
+/* on a tall, narrow screen the camera backs away so the whole site still fits across */
+function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Math.pow(1.3/(cam.aspect||1.6),.8)),d=V.d*k;ctl.target.copy(t);cam.position.set(t.x+d*Math.cos(V.el)*Math.sin(V.az),t.y+d*Math.sin(V.el),t.z+d*Math.cos(V.el)*Math.cos(V.az));ctl.minDistance=V.min;ctl.maxDistance=V.max*k;ctl.update()}
+function fitSun(D){const r=Math.max(D.hx,D.hy)+(SITE==="hq"?120:150);sun.position.set(-.575*r*2.6,.695*r*2.6,.432*r*2.6);sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix();scene.fog.near=r*3.2;scene.fog.far=r*9}
+async function load(site){const my=load.tok=(load.tok||0)+1;SITE=site;ready=false;msg.classList.remove("off");msg.textContent="載入 3D 模型…";poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
+  document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
+  try{const D0=await loadData(site);if(my!==load.tok)return;D=D0;const [m,g]=await Promise.all([parse(b64buf(D.glb)),parse(b64buf(D.ground))]);if(my!==load.tok)return;
+    while(root.children.length){const o=root.children.pop();o.traverse&&o.traverse(x=>{x.geometry&&x.geometry.dispose()})}
+    const cache={};[m,g].forEach((s,i)=>{s.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;o.material=cache[k]||(cache[k]=matFor(o.material));o.castShadow=i===0;o.receiveShadow=true});root.add(s)});
+    addTrees(D.inst.trees,D.inst);movers=addCars(D.inst.cars,D.inst);addPeople(D.inst.people);fitSun(D.inst);labelState={};buildLabels(D.inst);if(!userMoved||site!==load.last)setCam();load.last=site;
+    ready=true;msg.classList.add("off");requestAnimationFrame(()=>requestAnimationFrame(()=>{poster.classList.add("off");post({type:"sm3d-ready",site})}))}
+  catch(e){if(my!==load.tok)return;console.error(e);msg.textContent="3D 模型載入失敗，改以圖片呈現";post({type:"sm3d-fail",site})}}
+
+/* ---------- loop ---------- */
+let lw=0,lh=0;
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;lw=w;lh=h;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener("resize",size);size();
+let paused=false;document.addEventListener("visibilitychange",()=>{paused=document.hidden});
+function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDelta());if(paused||!ready)return;
+  /* nothing is drawn while the frame is hidden (a closed dialog, another tab of the console) */
+  const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(w!==lw||h!==lh)size();
+  if(movers)movers.step(dt);ctl.update(dt);renderer.render(scene,cam);placeLabels()}
+requestAnimationFrame(frame);
+function spinBtn(){$("#spin").setAttribute("aria-pressed",ctl.autoRotate);$("#spin").style.opacity=ctl.autoRotate?1:.6}
+ctl.addEventListener("start",()=>{userMoved=true;if(ctl.autoRotate){ctl.autoRotate=false;spinBtn()}});
+$("#spin").onclick=()=>{ctl.autoRotate=!ctl.autoRotate;spinBtn()};$("#home").onclick=()=>{setCam()};$("#full").onclick=()=>{location.href="../index.html#multi"};
+$("#ui").addEventListener("click",e=>{const b=e.target.closest("[data-site]");if(b&&b.dataset.site!==SITE)load(b.dataset.site)});
+/* ---------- embedding API ---------- */
+function post(m){if(parent!==window)try{parent.postMessage(m,"*")}catch(e){}}
+addEventListener("message",e=>{const m=e.data||{};if(m.type==="sm3d-labels"){labelState=m.items||{};if(m.sel!==undefined){labelState.__sel=m.sel;if(m.sel&&ctl.autoRotate){ctl.autoRotate=false;spinBtn()}}paintLabels()}
+  else if(m.type==="sm3d-site"&&(m.site==="hq"||m.site==="east")&&m.site!==SITE)load(m.site);
+  else if(m.type==="sm3d-pause")paused=!!m.on});
+window.__sm3d={get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
+load(SITE);
+</script>
+</body>
+</html>
