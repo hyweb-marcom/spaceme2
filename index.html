@@ -138,7 +138,7 @@ h2+.lead{max-width:68ch}
 @media (prefers-reduced-motion:reduce){.burger i{transition:none}}
 
 /* overview, short version */
-.route{grid-template-columns:repeat(4,1fr)}
+.route{grid-template-columns:repeat(5,1fr)}.route b{text-wrap:balance}
 .wrap{max-width:1440px}
 .mkt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .fld{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:20px;overflow:hidden}
@@ -174,7 +174,7 @@ h2+.lead{max-width:68ch}
 </head>
 <body>
 <div class="bar"><div class="top"><b>SpaceMe 2.0</b><span class="now" id="now"></span><button class="burger" id="burger" type="button" aria-label="開啟選單" aria-expanded="false" aria-controls="menu"><i></i><i></i><i></i></button></div>
-<nav class="menu" id="menu" aria-label="章節選單" hidden><ol><li><a href="#market"><span class="no">1</span>主攻場域</a></li><li><a href="#flow"><span class="no">2</span>流程與雛形</a></li><li><a href="#multi"><span class="no">3</span>多棟與跨館</a></li><li><a href="#docs"><span class="no">4</span>文件重點</a></li><li><a href="#say"><span class="no">5</span>行銷</a></li></ol><p>直接開啟雛形</p><div class="quick"><a href="SpaceMe_預約者介面雛形_v12.html">預約介面</a><a href="Kiosk雛形_v4/index.html">報到機 Kiosk</a><a href="整合雛形_v12_App與權限/web/iot.html">IoT 控制面板</a><a href="整合雛形_v12_App與權限/web/console.html">中控台</a></div></nav></div><div class="shade" id="shade" hidden></div>
+<nav class="menu" id="menu" aria-label="章節選單" hidden><ol><li><a href="#market"><span class="no">1</span>主攻場域</a></li><li><a href="#flow"><span class="no">2</span>系統功能升級及體驗優化</a></li><li><a href="#multi"><span class="no">3</span>多棟與跨館</a></li><li><a href="#docs"><span class="no">4</span>文件重點</a></li><li><a href="#say"><span class="no">5</span>行銷</a></li></ol><p>直接開啟雛形</p><div class="quick"><a href="SpaceMe_預約者介面雛形_v12.html">預約介面</a><a href="Kiosk雛形_v4/index.html">報到機 Kiosk</a><a href="整合雛形_v12_App與權限/web/iot.html">IoT 控制面板</a><a href="整合雛形_v12_App與權限/web/console.html">中控台</a></div></nav></div><div class="shade" id="shade" hidden></div>
 <div class="wrap">
 
 <header>
@@ -188,7 +188,7 @@ h2+.lead{max-width:68ch}
 
 <ol class="route">
   <li><a href="#market"><span class="no">1</span><b>主攻場域</b><small>Phase 2</small></a></li>
-  <li><a href="#flow"><span class="no">2</span><b>流程與雛形</b><small>五個步驟，可直接操作</small></a></li>
+  <li><a href="#flow"><span class="no">2</span><b>系統功能升級及體驗優化</b><small>五個步驟，可直接操作</small></a></li>
   <li><a href="#multi"><span class="no">3</span><b>多棟與跨館</b><small>館別、棟、樓層</small></a></li>
   <li><a href="#docs"><span class="no">4</span><b>文件重點</b><small>提案、規格書、規則</small></a></li>
   <li><a href="#say"><span class="no">5</span><b>行銷</b><small>標語、網站、組圖</small></a></li>
@@ -203,7 +203,7 @@ h2+.lead{max-width:68ch}
   <article class="fld"><img src="雛形截圖_最新版/目錄/photo_tower.jpg" alt="新建住宅大樓外觀與一樓門廳"><div class="in"><span class="tag">行銷開發</span><h3>社區住宅大樓</h3><p class="sl">公設好約，鄰居好處。</p><dl class="kv"><dt>對誰說</dt><dd>建商、物管公司</dd><dt>切入點</dt><dd>新建案交屋前，先定好公設規則</dd><dt>第一步</dt><dd>找一家建商試點</dd></dl></div></article>
 </div>
 
-<h2 id="flow"><span class="no">2</span>系統流程與雛形</h2>
+<h2 id="flow"><span class="no">2</span>系統功能升級及體驗優化</h2>
 <p class="lead">點任何一步，直接操作那個畫面。建議用 Chrome 或 Edge。</p>
 <ol class="flow f5">
   <li class="st go">
