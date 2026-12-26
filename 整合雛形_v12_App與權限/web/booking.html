@@ -76,7 +76,7 @@ button{cursor:pointer;background:none;border:0;padding:0}
 /* while the picture is still moving in, only the 3D is shown; everything else comes up afterwards */
 body.arriving>*:not(canvas):not(#mv):not(#arrive){opacity:0!important;transition:none!important}
 body.arrived>*:not(canvas):not(#mv):not(#arrive){transition:opacity .6s ease!important}
-#arrive.on{display:grid}#arrive.out{opacity:0;pointer-events:none;transition:opacity .65s ease}
+#arrive.on{display:grid}#arrive.flash{transition:none}#arrive.flash>div{display:none}#arrive.out{opacity:0;pointer-events:none;transition:opacity .65s ease}
 #arrive b{display:block;font-size:clamp(22px,4vw,34px);font-weight:800;letter-spacing:.02em}#arrive small{display:block;margin-top:8px;font-size:13px;font-weight:600;color:#6c6f75;letter-spacing:.08em}
 @keyframes arrWait{50%{opacity:.35}}@media (prefers-reduced-motion:no-preference){#arrive small{animation:arrWait 1.3s ease-in-out infinite}}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:rgba(27,26,23,.6);font-size:15px;pointer-events:none;transition:opacity .5s}
@@ -811,15 +811,15 @@ function ensure(){if(el)return;el=document.createElement("div");el.className="mv
     var f=t.closest("[data-fl]");if(f){var S=site(selSite),B=S.blds.filter(function(x){return x.id===f.dataset.b})[0],F=B.floors.filter(function(x){return x.id===f.dataset.fl})[0];if(diveCb)return;
       var mp0=el.querySelector(".mv-map"),can=fr&&frReady&&mp0&&!mp0.hidden&&S.d3===frSite&&F.d3,dm={type:"sm3d-dive",id:S.campus?B.id:(S.bid||""),n:parseInt(F.fl,10)||1,label:(B.n||S.id)+" "+F.fl};
       /* stage: the map closes in on the floor and, part-way, the page swaps in its floor plan and this layer fades off it */
-      if(O.stage){var hand=function(){if(hand.x)return;hand.x=1;diveCb=null;el.classList.remove("diving");if(O.onPick)O.onPick(S,B,F,true);leave()},
+      if(O.stage){var hand=function(){if(hand.x)return;hand.x=1;diveCb=null;el.classList.remove("diving");if(O.onPick)O.onPick(S,B,F,true);leave();setTimeout(function(){post({type:"sm3d-reset"})},720)},
           home=can&&O.homePose&&!matchMedia("(prefers-reduced-motion:reduce)").matches?O.homePose():null;
         if(!can){hand();return}
         if(!home){diveCb=hand;dm.stage=1;post(dm);setTimeout(hand,1800);return}
-        /* both pages move on one wall-clock curve: the map answers with where it starts, the page follows from the same numbers, and this layer fades between them */
-        var T=2100,T0=Date.now()+90;dm.stage=1;dm.home=home;dm.T=T;dm.T0=T0;el.classList.add("diving");
-        diveCb=function(m){if(hand.x)return;if(!m||m.d0==null)return;hand.x=1;diveCb=null;if(O.onPick)O.onPick(S,B,F,{T0:T0,T:T,da:m.da,d0:m.d0,d1:m.d1,s:m.s,tV:m.tV,pol:m.pol});
-          (function fade(){var u=(Date.now()-T0)/T,x=Math.min(1,Math.max(0,(u-.5)/.26));el.style.opacity=1-x*x*(3-2*x);
-            if(u<.8)requestAnimationFrame(fade);else{post({type:"sm3d-reset"});close();el.style.opacity="";el.classList.remove("diving")}})()};
+        /* both pages follow one wall-clock curve: the map closes in on the lit floor and brightens out, the page brings its cover up over it,
+           takes this layer away underneath, and lets the floor plan come out of the cover */
+        var T=1900,T0=Date.now()+90,gone=false,hide=function(){if(gone)return;gone=true;post({type:"sm3d-reset"});close();el.style.opacity="";el.classList.remove("diving")};
+        dm.stage=1;dm.home=home;dm.T=T;dm.T0=T0;dm.flash=O.flash?O.flash():"white";el.classList.add("diving");
+        diveCb=function(m){if(hand.x)return;if(!m||m.T0==null)return;hand.x=1;diveCb=null;if(O.onPick)O.onPick(S,B,F,{T0:T0,T:T,flash:dm.flash,hide:hide});setTimeout(hide,T+500)};
         post(dm);setTimeout(function(){if(!hand.x)hand()},700);return}
       /* the 3D pane slices the building down to the floor first; the page may then answer with a promise that settles once its own cover is up */
       var fin=function(){if(fin.x)return;fin.x=1;diveCb=null;var r=O.onPick&&O.onPick(S,B,F);if(r&&r.then)r.then(close,close);else close()},mp=el.querySelector(".mv-map");
@@ -947,12 +947,16 @@ function zoomTo(z){const z0=zoomNow(),z1=Math.min(ZMAX,Math.max(ZMIN,z));spin={t
 const ARR=$("#arrive"),CALM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function settle(soft){if(CALM)return;const d1=D0/(phone.matches?1.25:1),d0=Math.min(D0/ZMIN*.98,d1*(soft?1.22:1.3)),a1=-Math.PI/4,a0=a1-(soft?.22:.75),p0=soft?.925:.44,p1=.9;ctl.target.copy(HOME);   /* soft: picks up where the campus map stopped, at the same bearing and tilt */
   const f=k=>{const p=p0+(p1-p0)*k,a=a0+(a1-a0)*k,d=d0+(d1-d0)*k;cam.position.set(HOME.x+d*Math.sin(p)*Math.sin(a),HOME.y+d*Math.cos(p),HOME.z+d*Math.sin(p)*Math.cos(a))};f(0);spin={t:0,d:soft?1.35:1.15,f}}
-/* arriving from the campus map in one move: the map's last stretch and this view's first are the same curve on the same clock (see the map's dive),
-   so the plan fades in exactly over the floor plate; the controls wait until the picture has settled */
-function follow(p){const tB=Math.tan(15*Math.PI/180),e=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,lim=[ctl.minDistance,ctl.maxDistance],B=document.body;ctl.minDistance=.01;ctl.maxDistance=1e6;ctl.target.copy(HOME);
-  B.classList.remove("arrived");B.classList.add("arriving");setTimeout(()=>{B.classList.add("arrived");B.classList.remove("arriving");setTimeout(()=>B.classList.remove("arrived"),900)},Math.max(0,p.T0+p.T*.8-Date.now()));
-  const f=()=>{const u=Math.min(1,Math.max(0,(Date.now()-p.T0)/p.T)),k=e(u),a=-Math.PI/4-p.da*(1-k),d=p.d0*Math.pow(p.d1/p.d0,k)/p.s*(p.tV/tB),x=Math.min(1,Math.max(0,(u-.7)/.3)),po=p.pol+(.9-p.pol)*x*x*(3-2*x);
-    cam.position.set(HOME.x+d*Math.sin(po)*Math.sin(a),HOME.y+d*Math.cos(po)+0,HOME.z+d*Math.sin(po)*Math.cos(a));if(u>=1){spin.t=1;ctl.minDistance=lim[0];ctl.maxDistance=lim[1]}};
+/* arriving from the campus map: that map closes in on the chosen floor and brightens out; on the same clock this page brings a plain cover up over it,
+   has the map layer taken away underneath, then lets the plan come out of the cover while the camera is already easing in. The controls come last. */
+function follow(p){const B=document.body,sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},d1=D0/(phone.matches?1.25:1),a1=-Math.PI/4;let hid=false;
+  ctl.target.copy(HOME);B.classList.remove("arrived");B.classList.add("arriving");ARR.className="on flash";ARR.style.background=p.flash==="dark"?"#0e0d0b":"#fff";ARR.style.opacity=0;
+  const f=()=>{const u=Math.min(1,Math.max(0,(Date.now()-p.T0)/p.T)),w=Math.min(1,Math.max(0,(u-.58)/.42)),k=1-Math.pow(1-w,3),d=d1*(1.24-.24*k),a=a1-.2*(1-k),po=.925-.025*k;
+    cam.position.set(HOME.x+d*Math.sin(po)*Math.sin(a),HOME.y+d*Math.cos(po),HOME.z+d*Math.sin(po)*Math.cos(a));
+    ARR.style.opacity=u<.64?sm(.42,.61,u):1-sm(.66,.9,u);
+    if(!hid&&u>=.63){hid=true;p.hide&&p.hide()}
+    if(u>=.86&&B.classList.contains("arriving")){B.classList.add("arrived");B.classList.remove("arriving");setTimeout(()=>B.classList.remove("arrived"),900)}
+    if(u>=1){spin.t=1;ARR.className="";ARR.style.opacity="";ARR.style.background=""}};
   spin={t:0,d:1e9,f};f()}
 function reveal(){ARR.dataset.ok=1;if(!ARR.classList.contains("on"))return;settle();requestAnimationFrame(()=>requestAnimationFrame(()=>{ARR.classList.add("out");setTimeout(()=>{if(ARR.classList.contains("out"))ARR.className=""},720)}))}
 function coverIn(label){return new Promise(r=>{ARR.querySelector("b").textContent=label||"";ARR.className="on out";void ARR.offsetWidth;ARR.classList.remove("out");setTimeout(r,CALM?0:300)})}
@@ -1140,7 +1144,7 @@ function setView(v,quiet){if(!VIEWS.some(x=>x&&x[0]===v)&&v!=="guest")v="map";VI
 addEventListener("hashchange",()=>setView(location.hash.slice(1),true));
 function floorPicker(on){const p=$("#flp");if(on===undefined)on=p.hidden;p.hidden=!on;$("#brand").setAttribute("aria-expanded",on)}
 $("#brand").onclick=e=>{e.stopPropagation();floorPicker(false);MV.open()};
-MV.init({stage:true,homePose:()=>({d:D0/(phone.matches?1.25:1),W:W,D:D,fov:30,lift:phone.matches?-.03:.05}),current:()=>({site:FL.site,bld:(FL.bld||"").replace("棟",""),id:FL.id}),count:id=>FLOOR[id]?FLOOR[id].items.filter(it=>stateAt(it.id,q.date,q.s)==="free").length:null,total:id=>FLOOR[id]?FLOOR[id].items.length:null,
+MV.init({stage:true,flash:()=>document.documentElement.dataset.theme==="light"?"white":"dark",homePose:()=>({d:D0/(phone.matches?1.25:1),W:W,D:D,fov:30,lift:phone.matches?-.03:.05}),current:()=>({site:FL.site,bld:(FL.bld||"").replace("棟",""),id:FL.id}),count:id=>FLOOR[id]?FLOOR[id].items.filter(it=>stateAt(it.id,q.date,q.s)==="free").length:null,total:id=>FLOOR[id]?FLOOR[id].items.length:null,
   joined:s=>!AUTH||!me().sites||me().sites.includes(s),onJoin:()=>setView("sites"),
   onPick:(S_,B_,F_,stage)=>{const f=FLOOR[F_.id];if(!f){toast("這個樓層尚未建置（示意）");return}
     if(stage){FL=f;sel=null;document.body.classList.toggle("no3d",!FL.has3d);if(VIEW!=="map")setView("map",true);render();if(stage.T0)follow(stage);else settle(true);setTimeout(()=>toast("已到 "+floc(FL)+planNote()+"。點座位或會議室開始預約"),700);return}

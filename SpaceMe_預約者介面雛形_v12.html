@@ -550,15 +550,15 @@ function ensure(){if(el)return;el=document.createElement("div");el.className="mv
     var f=t.closest("[data-fl]");if(f){var S=site(selSite),B=S.blds.filter(function(x){return x.id===f.dataset.b})[0],F=B.floors.filter(function(x){return x.id===f.dataset.fl})[0];if(diveCb)return;
       var mp0=el.querySelector(".mv-map"),can=fr&&frReady&&mp0&&!mp0.hidden&&S.d3===frSite&&F.d3,dm={type:"sm3d-dive",id:S.campus?B.id:(S.bid||""),n:parseInt(F.fl,10)||1,label:(B.n||S.id)+" "+F.fl};
       /* stage: the map closes in on the floor and, part-way, the page swaps in its floor plan and this layer fades off it */
-      if(O.stage){var hand=function(){if(hand.x)return;hand.x=1;diveCb=null;el.classList.remove("diving");if(O.onPick)O.onPick(S,B,F,true);leave()},
+      if(O.stage){var hand=function(){if(hand.x)return;hand.x=1;diveCb=null;el.classList.remove("diving");if(O.onPick)O.onPick(S,B,F,true);leave();setTimeout(function(){post({type:"sm3d-reset"})},720)},
           home=can&&O.homePose&&!matchMedia("(prefers-reduced-motion:reduce)").matches?O.homePose():null;
         if(!can){hand();return}
         if(!home){diveCb=hand;dm.stage=1;post(dm);setTimeout(hand,1800);return}
-        /* both pages move on one wall-clock curve: the map answers with where it starts, the page follows from the same numbers, and this layer fades between them */
-        var T=2100,T0=Date.now()+90;dm.stage=1;dm.home=home;dm.T=T;dm.T0=T0;el.classList.add("diving");
-        diveCb=function(m){if(hand.x)return;if(!m||m.d0==null)return;hand.x=1;diveCb=null;if(O.onPick)O.onPick(S,B,F,{T0:T0,T:T,da:m.da,d0:m.d0,d1:m.d1,s:m.s,tV:m.tV,pol:m.pol});
-          (function fade(){var u=(Date.now()-T0)/T,x=Math.min(1,Math.max(0,(u-.5)/.26));el.style.opacity=1-x*x*(3-2*x);
-            if(u<.8)requestAnimationFrame(fade);else{post({type:"sm3d-reset"});close();el.style.opacity="";el.classList.remove("diving")}})()};
+        /* both pages follow one wall-clock curve: the map closes in on the lit floor and brightens out, the page brings its cover up over it,
+           takes this layer away underneath, and lets the floor plan come out of the cover */
+        var T=1900,T0=Date.now()+90,gone=false,hide=function(){if(gone)return;gone=true;post({type:"sm3d-reset"});close();el.style.opacity="";el.classList.remove("diving")};
+        dm.stage=1;dm.home=home;dm.T=T;dm.T0=T0;dm.flash=O.flash?O.flash():"white";el.classList.add("diving");
+        diveCb=function(m){if(hand.x)return;if(!m||m.T0==null)return;hand.x=1;diveCb=null;if(O.onPick)O.onPick(S,B,F,{T0:T0,T:T,flash:dm.flash,hide:hide});setTimeout(hide,T+500)};
         post(dm);setTimeout(function(){if(!hand.x)hand()},700);return}
       /* the 3D pane slices the building down to the floor first; the page may then answer with a promise that settles once its own cover is up */
       var fin=function(){if(fin.x)return;fin.x=1;diveCb=null;var r=O.onPick&&O.onPick(S,B,F);if(r&&r.then)r.then(close,close);else close()},mp=el.querySelector(".mv-map");
