@@ -61,7 +61,7 @@ html,body{height:100%;overflow:hidden;background:#e9ece6;font-family:-apple-syst
 #tools button{font:inherit;font-size:13px;font-weight:700;border:0;height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.92);box-shadow:0 8px 24px -10px rgba(0,0,0,.4);cursor:pointer;color:inherit}
 #hint{position:fixed;left:16px;bottom:16px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.8);font-size:12px;font-weight:600;color:#4a4d52}
 body.embed #ui,body.embed #hint{display:none}
-body.embed #tools{right:10px;top:10px;gap:6px}body.embed #tools button{height:30px;font-size:12px;padding:0 12px}
+body.embed #tools{right:calc(10px + var(--inset,0px));top:10px;gap:6px}body.embed #tools button{height:30px;font-size:12px;padding:0 12px}
 @media (max-width:520px){body.embed #tools #spin{display:none}body.embed #tools button{height:28px;font-size:11px;padding:0 10px}}
 body.embed #tools #full{display:none}
 @media (max-width:640px){#ui button{padding:0 12px;font-size:13px}.lb span{font-size:11px;padding:4px 8px}.lb span i,.lb span u{display:none}.lb::after{height:9px}#ui h1{display:none}#hint{display:none}
@@ -231,7 +231,7 @@ function addPeople(P){if(!P.length)return;const b=new THREE.BoxGeometry(.42,.62,
 /* ---------- labels ---------- */
 function buildLabels(D){LB.innerHTML="";labels=[];const G={};D.blds.forEach(b=>{const id=b.n[0];if(!G[id]||b.top>G[id].top)G[id]={id,top:b.top,x:b.x,y:b.y}});
   Object.values(G).forEach(g=>{const e=document.createElement("button");e.type="button";e.className="lb";e.dataset.id=g.id;LB.appendChild(e);labels.push({id:g.id,el:e,p:B2T(g.x,g.y,g.top+D.gz+(SITE==="hq"?8:6))});
-    e.addEventListener("click",()=>{post({type:"sm3d-pick",site:SITE,id:g.id});if(!EMBED)openSheet(g.id)})});paintLabels()}
+    e.addEventListener("click",()=>{post({type:"sm3d-pick",site:SITE,id:g.id});if(!EMBED)location.href=encodeURI(BOOK)+"#campus="+SITE+"&b="+g.id})});paintLabels()}
 function paintLabels(){labels.forEach(l=>{const s=labelState[l.id]||{},nm=NAMES[SITE][l.id]||[l.id,""];l.el.className="lb"+(s.st?" "+s.st:"")+(labelState.__sel===l.id?" sel":"");
   l.el.innerHTML="<span><b></b>"+(s.text||nm[0])+(s.sub!==undefined?(s.sub?"<u>"+s.sub+"</u>":""):"<u>"+nm[1]+"</u>")+(s.n!=null?"<i>"+s.n+"</i>":"")+"</span>";l.el.title=(s.text||nm[0])+" "+(s.sub||nm[1])})}
 const v3=new THREE.Vector3();
@@ -261,7 +261,7 @@ function boxOf(id){const L=D.inst.blds.filter(b=>b.n[0]===id);if(!L.length)retur
   return {x0:Math.min(...L.map(b=>b.x-b.w/2))-m,x1:Math.max(...L.map(b=>b.x+b.w/2))+m,y0:Math.min(...L.map(b=>b.y-b.d/2))-m,y1:Math.max(...L.map(b=>b.y+b.d/2))+m,top:Math.max(...L.map(b=>b.top))}}
 /* far enough for the height and the plot to fit */
 function fpose(b){const V=VIEW[SITE],fp=Math.hypot(b.x1-b.x0,b.y1-b.y0),tn=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
-  return {t:B2T((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.top*.42),d:Math.max((b.top*Math.cos(V.el)+fp*Math.sin(V.el))/(2*tn),fp/(2*tn*(cam.aspect||1.3)))*1.12}}
+  return {t:B2T((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.top*.42),d:Math.max((b.top*Math.cos(V.el)+fp*Math.sin(V.el))/(2*tn),fp/(2*tn*vAsp()))*1.12}}
 function remember(){if(pend){before=pend;pend=null;return}if(!anim)rest={min:ctl.minDistance,max:ctl.maxDistance,auto:ctl.autoRotate};before={t:ctl.target.clone(),p:cam.position.clone(),...rest}}
 function focus(id,fast){if(!ready||!D)return;const b=id&&boxOf(id);
   if(!b){if(!FOCUS)return;FOCUS=null;const bf=before,b0=box||siteBox(),b1=siteBox();before=null;endDive();
@@ -273,17 +273,21 @@ function focus(id,fast){if(!ready||!D)return;const b=id&&boxOf(id);
   flyTo(P.t,P.d,az,fast?0:950,k=>setBox(mixBox(b0,b,k)),()=>{setBox(b);ctl.minDistance=P.d*.55;ctl.maxDistance=P.d*1.25;ctl.autoRotate=!CALM})}
 /* going into a floor: the building is sliced down to that floor while the camera closes in on the floor plate, then the picture hands over to the floor plan */
 const plateMat=new THREE.MeshStandardMaterial({color:0xf2eee5,roughness:1,metalness:0}),veil=$("#veil");let plates=null,diving=false;
-function endDive(){if(plates){scene.remove(plates);plates.children.forEach(m=>m.geometry.dispose());plates=null}diving=false;veil.style.opacity=0;veil.classList.remove("on")}
-function dive(id,n,label,done){if(!ready||!D||diving)return false;id=id||D.inst.blds[0].n[0];const b=boxOf(id);if(!b){done&&done();return false}
+function endDive(){if(plates){scene.remove(plates);plates.children.forEach(m=>m.geometry.dispose());plates=null}diving=false;veil.style.opacity=0;veil.classList.remove("on");if(insK!==1){insK=1;view()}}
+function dive(id,n,label,done,stage){if(!ready||!D||diving)return false;id=id||D.inst.blds[0].n[0];const b=boxOf(id);if(!b){done&&done();return false}
   const prev=FOCUS;if(!FOCUS)remember();FOCUS=id;LB.style.display="none";endDive();diving=true;
   const L=D.inst.blds.filter(v=>v.n[0]===id),h=Math.min(b.top*.9,Math.max(0,(n||1)-1)*4.2+.8),at=L.filter(v=>v.z0<=h&&v.top>h),F=at.length?at:L,
     x0=Math.min(...F.map(v=>v.x-v.w/2)),x1=Math.max(...F.map(v=>v.x+v.w/2)),y0=Math.min(...F.map(v=>v.y-v.d/2)),y1=Math.max(...F.map(v=>v.y+v.d/2)),
-    fp=Math.hypot(x1-x0,y1-y0),tn=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),d1=fp/(2*tn*Math.min(1,cam.aspect||1))*1.1,b0=box||siteBox(),top0=b.top+3;
+    fp=Math.hypot(x1-x0,y1-y0),tn=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),b0=box||siteBox(),top0=b.top+3,fw=x1-x0,fd=y1-y0,full=(lw||1)/(lh||1);
+  /* handing over to a floor plan: stop where that plan opens — same bearing (its long side across the screen), same share of the screen */
+  let d1=fp/(2*tn*Math.min(1,vAsp()))*1.1,az1=ctl.getAzimuthalAngle()+.7,ms=1150,said=false;
+  if(stage){const base=fw>=fd?-Math.PI/4:Math.PI/4,a=ctl.getAzimuthalAngle()+.5;az1=base+Math.round((a-base)/Math.PI)*Math.PI;d1=Math.max(fw,fd)/19*Math.max(27/(2*tn),35/(2*tn*full))*1.22/(PHONE?1.25:1);ms=1300}
   plates=new THREE.Group();L.forEach(v=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(v.w,v.d),plateMat);m.rotation.x=-Math.PI/2;m.position.copy(B2T(v.x,v.y,0));m.userData=v;m.visible=false;m.receiveShadow=true;plates.add(m)});scene.add(plates);
-  veil.querySelector("b").textContent=label||"";veil.classList.add("on");
-  flyTo(B2T((x0+x1)/2,(y0+y1)/2,h),d1,ctl.getAzimuthalAngle()+.7,1150,k=>{const cut=lerp(top0,h,Math.min(1,k/.72)),bb=mixBox(b0,b,Math.min(1,k/.5));bb.cut=cut;setBox(bb);
-      plates.children.forEach(m=>{const v=m.userData;m.visible=v.z0<cut-.05&&v.top>cut;m.position.y=cut-.06});veil.style.opacity=Math.max(0,(k-.7)/.3)},
-    ()=>{veil.style.opacity=1;done&&done(prev)});return true}
+  if(!stage){veil.querySelector("b").textContent=label||"";veil.classList.add("on")}
+  flyTo(B2T((x0+x1)/2,(y0+y1)/2,h),d1,az1,ms,k=>{const cut=lerp(top0,h,Math.min(1,k/.72)),bb=mixBox(b0,b,Math.min(1,k/.5));bb.cut=cut;setBox(bb);
+      plates.children.forEach(m=>{const v=m.userData;m.visible=v.z0<cut-.05&&v.top>cut;m.position.y=cut-.06});
+      if(stage){if(INSET){insK=1-Math.min(1,k/.8);view()}if(!said&&k>=.6){said=true;post({type:"sm3d-diving"})}}else veil.style.opacity=Math.max(0,(k-.7)/.3)},
+    ()=>{if(!stage)veil.style.opacity=1;done&&done(prev)});return true}
 /* back from a dive without leaving the page: the picture returns to where it was before the floor was chosen */
 function undive(prev){if(!diving)return;const id=FOCUS,b=id&&boxOf(id);endDive();if(prev&&prev===id&&b){const P=fpose(b);flyTo(P.t,P.d,ctl.getAzimuthalAngle(),0,null,()=>{setBox(b);ctl.minDistance=P.d*.55;ctl.maxDistance=P.d*1.25;ctl.autoRotate=!CALM})}else focus(null,true)}
 /* ---------- building sheet (when this page is opened on its own) ---------- */
@@ -315,7 +319,7 @@ addEventListener("pageshow",e=>{if(e.persisted&&diving){veil.classList.remove("f
 addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 /* on a tall, narrow screen the camera backs away so the whole site still fits across.
    The tilt is locked to the default view; zooming out stops just past it. */
-function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Math.pow(1.3/(cam.aspect||1.6),.6)),d=V.d*k;ctl.target.copy(t);cam.position.set(t.x+d*Math.cos(V.el)*Math.sin(V.az),t.y+d*Math.sin(V.el),t.z+d*Math.cos(V.el)*Math.cos(V.az));
+function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Math.pow(1.3/vAsp(),.6)),d=V.d*k;ctl.target.copy(t);cam.position.set(t.x+d*Math.cos(V.el)*Math.sin(V.az),t.y+d*Math.sin(V.el),t.z+d*Math.cos(V.el)*Math.cos(V.az));
   ctl.minPolarAngle=ctl.maxPolarAngle=Math.PI/2-V.el;ctl.minDistance=V.min;ctl.maxDistance=d*1.12;ctl.update()}
 /* haze: everything from the edge of the model outward fades into the background colour, whatever the zoom */
 /* The near plane follows the camera. The road surface sits 1 cm above the ground under it; with a fixed near plane of 5 m the depth
@@ -336,7 +340,10 @@ async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim
 
 /* ---------- loop ---------- */
 let lw=0,lh=0;
-function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;lw=w;lh=h;renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+/* the host page may cover the right edge with its own panel (INSET px): the picture is centred in what is left, and slides back to the true centre when insK goes to 0 */
+let INSET=0,insK=1;const vAsp=()=>Math.max(.3,((lw||1)-INSET*insK)/(lh||1));
+function view(){const s=Math.round(INSET*insK);if(s>0&&lw>s+120){cam.aspect=(lw+s)/lh;cam.setViewOffset(lw+s,lh,s,0,lw,lh)}else{if(cam.view&&cam.view.enabled)cam.clearViewOffset();cam.aspect=lw/lh}cam.updateProjectionMatrix();document.documentElement.style.setProperty("--inset",(s>0&&lw>s+120?s:0)+"px")}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;lw=w;lh=h;renderer.setSize(w,h,false);view()}
 addEventListener("resize",size);size();
 let paused=false;document.addEventListener("visibilitychange",()=>{paused=document.hidden});
 function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math.min(.05,raw);if(paused||!ready)return;
@@ -353,7 +360,8 @@ function post(m){if(parent!==window)try{parent.postMessage(m,"*")}catch(e){}}
 addEventListener("message",e=>{const m=e.data||{};if(m.type==="sm3d-labels"){labelState=m.items||{};if(m.sel!==undefined){labelState.__sel=m.sel;if(m.sel&&ctl.autoRotate){ctl.autoRotate=false;spinBtn()}}paintLabels()}
   else if(m.type==="sm3d-site"&&SITES.includes(m.site)&&m.site!==SITE)load(m.site);
   else if(m.type==="sm3d-focus")focus(m.id||null);
-  else if(m.type==="sm3d-dive"){if(dive(m.id||(siteRec()&&siteRec().bid)||null,m.n,m.label,prev=>{post({type:"sm3d-dived"});setTimeout(()=>undive(prev),900)})===false)post({type:"sm3d-dived"})}
+  else if(m.type==="sm3d-dive"){if(dive(m.id||(siteRec()&&siteRec().bid)||null,m.n,m.label,prev=>{post({type:"sm3d-dived"});setTimeout(()=>undive(prev),m.stage?1100:900)},!!m.stage)===false)post({type:"sm3d-dived"})}
+  else if(m.type==="sm3d-inset"){const v=Math.max(0,+m.right||0);if(v!==INSET){INSET=v;if(lw)view();if(ready&&!FOCUS&&!anim&&!userMoved)setCam()}}
   else if(m.type==="sm3d-pause")paused=!!m.on});
 window.__sm3d={focus,dive,undive,openSheet,closeSheet,get anim(){return !!anim},get diving(){return diving},get focused(){return FOCUS},get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
 load(SITE);

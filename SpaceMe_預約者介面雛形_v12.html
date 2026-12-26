@@ -461,7 +461,7 @@ html[data-theme=light] .rail button:hover:not(:disabled){background:rgba(255,255
 .mv .mv-site:hover{background:var(--w08)}
 .mv .mv-site[aria-selected=true]{background:var(--solid);color:var(--solidfg);border-color:transparent}
 .mv-site[aria-selected=true] small,.mv-site[aria-selected=true] em{color:inherit;opacity:.72}
-.mv-site[data-lock] em{color:var(--mut)}
+.mv-site[data-lock] em{color:var(--mut)}.mv-site[aria-selected=true][data-lock] em{color:inherit;opacity:.72}
 .mv-site .mv-mt{margin-top:6px}.mv-site[aria-selected=true] .mv-mt{background:rgba(255,255,255,.25)}.mv-site[aria-selected=true] .mv-mt b{background:#62dfb6}
 .mv-main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:0 22px 20px;min-height:0;overflow:auto;align-content:start}
 .mv-map{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:16/10;background:#dfe3dc;align-self:start}
@@ -486,11 +486,23 @@ html[data-theme=light] .rail button:hover:not(:disabled){background:rgba(255,255
 .mv .mv-list .mv-back{color:var(--mut);font-size:13px;padding:8px 14px}
 .mv-note{font-size:12px;color:var(--mut);margin:8px 6px 0;line-height:1.55}
 .mv-brandbtn{cursor:pointer}
+/* stage: no dialog — the map fills the page, the choices sit in a panel beside it, and the layer cross-fades to the floor plan underneath */
+.mv.stage{display:block;padding:0;background:#e6ebe8;-webkit-backdrop-filter:none;backdrop-filter:none;transition:opacity .6s ease}
+.mv.stage[hidden]{display:none}
+.mv.stage.leaving{opacity:0;pointer-events:none}
+@keyframes mvIn{from{opacity:0}}.mv.stage.entering{animation:mvIn .4s ease both}
+.mv.stage>.mv-map{position:absolute;inset:0;border-radius:0;aspect-ratio:auto;align-self:normal;background:#e6ebe8}   /* align-self:start would stop an absolutely placed box from stretching */
+.mv.stage .mv-box{position:absolute;top:16px;right:16px;width:344px;max-height:calc(100dvh - 32px);border-radius:24px;box-shadow:0 24px 60px -28px rgba(0,0,0,.45)}
+.mv.stage .mv-hd{padding:16px 16px 6px}.mv.stage .mv-hd strong{font-size:17px}
+.mv.stage .mv-sites{padding:4px 12px 10px;gap:6px}.mv.stage .mv-site{min-width:0;padding:9px 10px;border-radius:14px}.mv.stage .mv-site small{display:none}.mv.stage .mv-site b{font-size:13px}.mv.stage .mv-site em{font-size:11px;white-space:nowrap}
+.mv.stage .mv-main{display:block;padding:0 12px 14px}.mv.stage .mv-fls{max-height:none}.mv.stage .mv-info{margin-bottom:10px;padding:16px}
+.mv.stage .mv-tag{left:16px;bottom:16px}
 @media (max-width:760px){
   .mv{padding:0;place-items:end stretch}
   .mv-box{border-radius:24px 24px 0 0;max-height:92dvh;width:100%}
   .mv-hd{padding:16px 16px 8px}.mv-sites{padding:6px 14px 12px}.mv .mv-site{min-width:148px;padding:10px 13px}
   .mv-main{display:block;padding:0 14px calc(18px + env(safe-area-inset-bottom))}.mv-map{margin-bottom:12px;aspect-ratio:4/3}.mv-info{margin-bottom:12px}
+  .mv.stage>.mv-map{inset:0 0 50dvh 0;margin:0}.mv.stage .mv-tag{bottom:calc(4dvh + 14px)}.mv.stage .mv-box{top:auto;left:0;right:0;bottom:0;width:auto;max-height:54dvh;border-radius:22px 22px 0 0}
 }
 </style>
 <script id="mvjs">
@@ -523,33 +535,41 @@ function ensure(){if(el)return;el=document.createElement("div");el.className="mv
   /* the 3D view sits in a part that is never re-rendered, so switching site or building does not reload the model */
   el.innerHTML='<div class="mv-box glass"><div class="mv-hd"><div><small>SpaceMe · 跨館預約</small><strong>選擇館別、棟與樓層</strong></div><button type="button" class="mv-x" aria-label="關閉">×</button></div>'+
     '<div class="mv-sites" role="tablist" aria-label="館別"></div><div class="mv-main"><div class="mv-map" hidden><span class="mv-tag"></span></div><div class="mv-dyn"></div></div></div>';
+  if(O.stage){el.classList.add("stage");el.removeAttribute("aria-modal");el.insertBefore(el.querySelector(".mv-map"),el.firstChild)}
   document.body.appendChild(el);
+  window.addEventListener("resize",inset);
   el.addEventListener("click",function(e){var t=e.target;
-    if(t===el||t.closest(".mv-x")){close();return}
+    if(t===el||t.closest(".mv-x")){leave();return}
     var s=t.closest("[data-site]");if(s){selSite=s.dataset.site;selBld=null;draw();return}
     var b=t.closest("[data-bld]");if(b){selBld=b.dataset.bld;draw();return}
     if(t.closest("[data-back]")){selBld=null;draw();return}
     if(t.closest("[data-join]")){var S0=site(selSite);close();if(O.onJoin)O.onJoin(S0);return}
     var f=t.closest("[data-fl]");if(f){var S=site(selSite),B=S.blds.filter(function(x){return x.id===f.dataset.b})[0],F=B.floors.filter(function(x){return x.id===f.dataset.fl})[0];if(diveCb)return;
+      var mp0=el.querySelector(".mv-map"),can=fr&&frReady&&mp0&&!mp0.hidden&&S.d3===frSite&&F.d3,dm={type:"sm3d-dive",id:S.campus?B.id:(S.bid||""),n:parseInt(F.fl,10)||1,label:(B.n||S.id)+" "+F.fl};
+      /* stage: the map closes in on the floor and, part-way, the page swaps in its floor plan and this layer fades off it */
+      if(O.stage){var hand=function(){if(hand.x)return;hand.x=1;diveCb=null;if(O.onPick)O.onPick(S,B,F,true);leave()};if(can){diveCb=hand;dm.stage=1;post(dm);setTimeout(hand,1800)}else hand();return}
       /* the 3D pane slices the building down to the floor first; the page may then answer with a promise that settles once its own cover is up */
       var fin=function(){if(fin.x)return;fin.x=1;diveCb=null;var r=O.onPick&&O.onPick(S,B,F);if(r&&r.then)r.then(close,close);else close()},mp=el.querySelector(".mv-map");
       if(fr&&frReady&&mp&&!mp.hidden&&S.d3===frSite&&F.d3){diveCb=fin;post({type:"sm3d-dive",id:S.campus?B.id:(S.bid||""),n:parseInt(F.fl,10)||1,label:(B.n||S.id)+" "+F.fl});setTimeout(fin,2600)}else fin()}});
-  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el&&!el.hidden){e.stopPropagation();close()}},true);
+  document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el&&!el.hidden){e.stopPropagation();leave()}},true);
   window.addEventListener("message",function(e){if(!fr||e.source!==fr.contentWindow)return;var m=e.data||{};
-    if(m.type==="sm3d-dived"){if(diveCb)diveCb();return}
-    if(m.type==="sm3d-ready"){if(m.site!==frSite){post({type:"sm3d-site",site:frSite});return}frReady=true;frLab="";frFoc=void 0;if(el.hidden)post({type:"sm3d-pause",on:true});else labels(site(selSite))}
+    if(m.type==="sm3d-dived"||m.type==="sm3d-diving"){if(diveCb)diveCb();return}
+    if(m.type==="sm3d-ready"){if(m.site!==frSite){post({type:"sm3d-site",site:frSite});return}frReady=true;frLab="";frFoc=void 0;inset();if(el.hidden)post({type:"sm3d-pause",on:true});else labels(site(selSite))}
     else if(m.type==="sm3d-pick"&&!el.hidden){var S=site(selSite);if(S.campus&&S.d3===m.site&&selBld!==m.id){selBld=m.id;draw()}}})}
+/* how much of the map's right edge the panel covers, so the 3D view can centre itself in the rest */
+function inset(){if(!O.stage||!el||el.hidden)return;var b=el.querySelector(".mv-box").getBoundingClientRect();post({type:"sm3d-inset",right:matchMedia("(max-width:760px)").matches?0:Math.max(0,Math.round(innerWidth-b.left+8))})}
+function leave(){if(!O.stage||!el||el.hidden){close();return}if(el.classList.contains("leaving"))return;el.classList.add("leaving");setTimeout(function(){close();el.classList.remove("leaving")},640)}
 function post(m){if(fr&&fr.contentWindow)try{fr.contentWindow.postMessage(m,"*")}catch(e){}}
 function labels(S){if(!fr||!frReady||S.d3!==frSite)return;var it={};
   if(S.campus)S.blds.forEach(function(b){it[b.id]={text:b.n,sub:b.use,n:bcnt(b)}});else it[S.bid||"X"]={text:S.id,sub:"",n:bcnt(S.blds[0])};
   var m={type:"sm3d-labels",items:it,sel:S.campus?selBld:null},k=JSON.stringify(m);if(k!==frLab){frLab=k;post(m)}
   /* a chosen building is shown on its own beside its floors */
   var fo=S.campus?selBld||null:null;if(fo!==frFoc){frFoc=fo;post({type:"sm3d-focus",id:fo})}}
-function sync3d(S,ok){var mp=el.querySelector(".mv-map"),want=!!(ok&&S.d3);mp.hidden=!want;if(!want){post({type:"sm3d-pause",on:true});return}
-  mp.querySelector(".mv-tag").textContent=S.campus?(selBld?selBld+"棟 3D 建築 · 拖曳旋轉":"可旋轉 3D · 拖曳旋轉 · 點選棟別"):"可旋轉 3D · 拖曳旋轉、縮放";
+function sync3d(S,ok){var mp=el.querySelector(".mv-map"),want=!!((ok||O.stage)&&S.d3);mp.hidden=!want;if(!want){post({type:"sm3d-pause",on:true});return}   /* stage: the map stays as scenery for a site not yet joined, without its numbers */
+  mp.querySelector(".mv-tag").textContent=!ok?"可旋轉 3D · 加入館別後顯示樓層":S.campus?(selBld?selBld+"棟 3D 建築 · 拖曳旋轉":"可旋轉 3D · 拖曳旋轉 · 點選棟別"):"可旋轉 3D · 拖曳旋轉、縮放";
   if(!fr){fr=document.createElement("iframe");fr.title="園區 3D 模型，可拖曳旋轉";fr.src=C3D+"?embed=1&site="+S.d3;frSite=S.d3;mp.insertBefore(fr,mp.firstChild)}
   else if(frSite!==S.d3){frSite=S.d3;frReady=false;post({type:"sm3d-site",site:S.d3})}
-  post({type:"sm3d-pause",on:false});labels(S)}
+  post({type:"sm3d-pause",on:false});if(ok)labels(S);else if(frReady&&S.d3===frSite){frLab="";post({type:"sm3d-labels",items:{},sel:null});if(frFoc){frFoc=null;post({type:"sm3d-focus",id:null})}}}
 function flBtn(S,B,F,cur){return '<button type="button" data-fl="'+F.id+'" data-b="'+B.id+'" aria-current="'+(cur.id===F.id)+'"><span>'+(B.n?B.n+" ":"")+F.fl+(F.d3?'<em>3D 平面</em>':"")+'</span>'+meter(cnt(F),tot(F))+'</button>'}
 function draw(){var cur=O.current?O.current():{},S=site(selSite),ok=joined(S),h="";
   el.querySelector(".mv-sites").innerHTML=SITES.map(function(s){var j=joined(s),n=s.blds.reduce(function(a,b){return a+bcnt(b)},0),t=s.blds.reduce(function(a,b){return a+btot(b)},0);
@@ -563,9 +583,10 @@ function draw(){var cur=O.current?O.current():{},S=site(selSite),ok=joined(S),h=
     if(S.d3)h='<div class="mv-list"><h4>'+S.id+' · '+S.kind+' · '+S.city+'</h4>'+fl+'<p class="mv-note">開放時間 '+S.hours+'。單棟館別不需要選棟，直接選樓層。各館別的開放時間與預約規則各自生效。</p></div>';
     else h='<div class="mv-info"><h3>'+S.id+'</h3><p>單棟館別，不需要選棟，直接選樓層。</p><dl><dt>類型</dt><dd>'+S.kind+'</dd><dt>地點</dt><dd>'+S.city+'</dd><dt>開放時間</dt><dd>'+S.hours+'</dd></dl></div><div class="mv-list"><h4>樓層</h4>'+fl+'<p class="mv-note">各館別的開放時間與預約規則各自生效。這個館別還沒有 3D 模型。</p></div>'}
   el.querySelector(".mv-dyn").innerHTML=h;sync3d(S,ok)}
-function open(st){ensure();var cur=O.current?O.current():{};selSite=(typeof st==="string"&&SITES.some(function(x){return x.id===st})?st:null)||cur.site||SITES[0].id;selBld=null;lastFocus=document.activeElement;el.hidden=false;draw();var x=el.querySelector(".mv-x");if(x)x.focus()}
+function open(st,bld){ensure();var cur=O.current?O.current():{};selSite=(typeof st==="string"&&SITES.some(function(x){return x.id===st})?st:null)||cur.site||SITES[0].id;var S0=site(selSite);selBld=bld&&S0.campus&&S0.blds.some(function(b){return b.id===bld})?bld:null;lastFocus=document.activeElement;el.hidden=false;
+  if(O.stage){el.classList.remove("leaving");el.classList.add("entering");setTimeout(function(){el.classList.remove("entering")},460)}draw();inset();var x=el.querySelector(".mv-x");if(x)x.focus()}
 function close(){if(el)el.hidden=true;post({type:"sm3d-pause",on:true});if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
-window.MV={init:function(o){O=o||{}},open:open,close:close,SITES:SITES};
+window.MV={init:function(o){O=o||{}},open:open,close:close,leave:leave,SITES:SITES};
 })();
 </script>
 <!-- mv13:end -->
