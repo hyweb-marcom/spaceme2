@@ -24,10 +24,17 @@ html,body{height:100%;overflow:hidden;background:#e9ece6;font-family:-apple-syst
 .bs-3d #gl{position:absolute;inset:0}
 .bs-tag{position:absolute;left:12px;bottom:12px;z-index:2;padding:5px 12px;border-radius:99px;background:rgba(20,22,26,.72);color:#fff;font-size:12px;font-weight:600;pointer-events:none}
 .bs-fl h2{font-size:14px;font-weight:700;color:#6c6f75;margin:4px 0 10px}
-.bs-fl button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;margin-bottom:8px;border-radius:16px;border:1px solid #dedad2;background:#fff;font:inherit;font-size:16px;font-weight:700;color:inherit;cursor:pointer;text-align:left}
+.bs-fl button{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;width:100%;min-height:56px;padding:12px 16px;margin-bottom:8px;border-radius:16px;border:1px solid #dedad2;background:#fff;font:inherit;font-size:16px;font-weight:700;color:inherit;cursor:pointer;text-align:left}
 .bs-fl button:hover,.bs-fl button:focus-visible{background:#15171a;color:#fff;border-color:#15171a;outline:none}
 .bs-fl button em{font-style:normal;font-size:12px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:99px;background:#d9f3ea;color:#0f8a63}
 .bs-fl button small{font-size:13px;font-weight:600;color:#6c6f75;white-space:nowrap}.bs-fl button:hover small,.bs-fl button:focus-visible small{color:#cfd2d6}
+.bs-fl button small b{font-size:17px;font-weight:800;color:#15171a}.bs-fl button:hover small b,.bs-fl button:focus-visible small b{color:#fff}
+/* availability as a chart: the bar is the share of spaces still free */
+.mt{flex:0 0 100%;display:block;height:7px;border-radius:99px;background:#e4e0d8;overflow:hidden}.mt b{display:block;height:100%;border-radius:99px;background:#1fa37a}.mt.low b{background:#e08a00}
+.bs-fl button:hover .mt,.bs-fl button:focus-visible .mt{background:rgba(255,255,255,.25)}.bs-fl button:hover .mt b,.bs-fl button:focus-visible .mt b{background:#62dfb6}
+.bs-sum{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:12px 16px 14px;margin-bottom:12px;border-radius:16px;background:#efece5;font-size:13px;font-weight:600;color:#6c6f75}
+.bs-sum strong{font-size:15px;color:#15171a}.bs-sum strong b{font-size:22px}.bs-sum .mt{height:9px;background:#dcd8cf}
+.bs-list{max-height:min(46vh,420px);overflow:auto;padding-right:2px}
 .bs-fl p{font-size:13px;line-height:1.6;color:#6c6f75;margin-top:10px}
 @media (max-width:760px){#bs{padding:0;place-items:end center}.bs-card{border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:94%}.bs-main{grid-template-columns:1fr;gap:12px}.bs-hd strong{font-size:20px}}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
@@ -240,20 +247,23 @@ function focus(id){if(!ready||!D)return;const b=id&&boxOf(id);
 /* ---------- building sheet (when this page is opened on its own) ---------- */
 const SITEDATA=[
  {id:"總部園區",kind:"多棟園區",city:"台北南港",hours:"08:00–20:00",campus:true,d3:"hq",blds:[
-   {id:"A",n:"A棟",use:"行政總部",floors:[{fl:"3F",id:"HQ-3F",d3:true,demo:14},{fl:"5F",id:"HQ-5F",d3:true,demo:9}]},
-   {id:"B",n:"B棟",use:"會議中心",floors:[{fl:"2F",id:"HQB-2F",d3:true,demo:6}]},
-   {id:"C",n:"C棟",use:"研發大樓",floors:[{fl:"12F",id:"HQC-12F",d3:true,demo:11}]},
-   {id:"D",n:"D棟",use:"共享辦公",floors:[{fl:"6F",id:"HQD-6F",d3:true,demo:8}]},
-   {id:"E",n:"E棟",use:"員工會所",floors:[{fl:"1F",id:"HQE-1F",d3:true,demo:4}]},
-   {id:"F",n:"F棟",use:"圖書館",floors:[{fl:"1F",id:"HQF-1F",d3:true,demo:17}]},
-   {id:"G",n:"G棟",use:"多功能大廳",floors:[{fl:"1F",id:"HQG-1F",d3:true,demo:3}]}]},
- {id:"東區據點",kind:"單棟",city:"台北信義",hours:"09:00–18:00，週日休館",d3:"east",blds:[{id:"",n:"",use:"",floors:[{fl:"2F",id:"E-2F",d3:true,demo:10}]}]},
- {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",d3:"south",bid:"S",blds:[{id:"",n:"",use:"",floors:[{fl:"1F",id:"S-1F",d3:true,demo:12}]}]}],BOOK="../整合雛形_v12_App與權限/web/booking.html";
+   {id:"A",n:"A棟",use:"行政總部",floors:[{fl:"18F",id:"HQA-18F",d3:true,demo:5,total:7},{fl:"12F",id:"HQA-12F",d3:true,demo:11,total:17},{fl:"8F",id:"HQA-8F",d3:true,demo:12,total:18},{fl:"5F",id:"HQ-5F",d3:true,demo:9,total:22},{fl:"3F",id:"HQ-3F",d3:true,demo:14,total:31}]},
+   {id:"B",n:"B棟",use:"會議中心",floors:[{fl:"6F",id:"HQB-6F",d3:true,demo:4,total:7},{fl:"4F",id:"HQB-4F",d3:true,demo:5,total:8},{fl:"2F",id:"HQB-2F",d3:true,demo:6,total:10}]},
+   {id:"C",n:"C棟",use:"研發大樓",floors:[{fl:"16F",id:"HQC-16F",d3:true,demo:11,total:15},{fl:"12F",id:"HQC-12F",d3:true,demo:11,total:21},{fl:"9F",id:"HQC-9F",d3:true,demo:12,total:18},{fl:"5F",id:"HQC-5F",d3:true,demo:16,total:25}]},
+   {id:"D",n:"D棟",use:"共享辦公",floors:[{fl:"9F",id:"HQD-9F",d3:true,demo:14,total:21},{fl:"6F",id:"HQD-6F",d3:true,demo:8,total:17},{fl:"3F",id:"HQD-3F",d3:true,demo:12,total:19}]},
+   {id:"E",n:"E棟",use:"員工會所",floors:[{fl:"3F",id:"HQE-3F",d3:true,demo:5,total:8},{fl:"2F",id:"HQE-2F",d3:true,demo:4,total:7},{fl:"1F",id:"HQE-1F",d3:true,demo:4,total:6}]},
+   {id:"F",n:"F棟",use:"圖書館",floors:[{fl:"3F",id:"HQF-3F",d3:true,demo:11,total:17},{fl:"2F",id:"HQF-2F",d3:true,demo:17,total:27},{fl:"1F",id:"HQF-1F",d3:true,demo:17,total:31}]},
+   {id:"G",n:"G棟",use:"多功能大廳",floors:[{fl:"2F",id:"HQG-2F",d3:true,demo:4,total:7},{fl:"1F",id:"HQG-1F",d3:true,demo:3,total:6}]}]},
+ {id:"東區據點",kind:"單棟",city:"台北信義",hours:"09:00–18:00，週日休館",d3:"east",blds:[{id:"",n:"",use:"",floors:[{fl:"8F",id:"E-8F",d3:true,demo:5,total:13},{fl:"5F",id:"E-5F",d3:true,demo:12,total:16},{fl:"2F",id:"E-2F",d3:true,demo:10,total:16}]}]},
+ {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",d3:"south",bid:"S",blds:[{id:"",n:"",use:"",floors:[{fl:"2F",id:"S-2F",d3:true,demo:8,total:18},{fl:"1F",id:"S-1F",d3:true,demo:12,total:22}]}]}],BOOK="../整合雛形_v12_App與權限/web/booking.html";
 const siteRec=()=>SITEDATA.find(s=>s.d3===SITE);
 function openSheet(id){const S=siteRec(),B=S&&(S.campus?S.blds.find(b=>b.id===id):S.blds[0]),nm=NAMES[SITE][id]||[id,""];
   $("#bsSite").textContent=(S?S.id+" · "+S.kind+" · "+S.city:"SpaceMe");$("#bsName").textContent=nm[0]+(S&&S.campus&&nm[1]?"　"+nm[1]:"");
-  $("#bsFl").innerHTML="<h2>樓層</h2>"+(B?B.floors.map(F=>'<button type="button" data-fl="'+F.id+'"><span>'+(B.n?B.n+" ":"")+F.fl+"<em>3D 平面</em></span><small>"+F.demo+" 個可預約</small></button>").join(""):"<p>這棟還沒有開放預約的樓層。</p>")+
-    "<p>點樓層進入該樓層的 3D 平面圖，選座位或會議室後完成預約。"+(S&&!S.campus&&S.d3==="south"?"南部分館要先加入館別。":"")+"</p>";
+  const mt=(n,t)=>'<i class="mt'+(n===0?" none":n/t<.25?" low":"")+'" aria-hidden="true"><b style="width:'+Math.round(100*n/Math.max(1,t))+'%"></b></i>';
+  const fs=B?B.floors:[],fn=fs.reduce((a,f)=>a+f.demo,0),ft=fs.reduce((a,f)=>a+f.total,0);
+  $("#bsFl").innerHTML=(B?'<div class="bs-sum"><span>'+fs.length+' 個樓層</span><strong><b>'+fn+'</b>／'+ft+' 可預約</strong>'+mt(fn,ft)+'</div><h2>樓層</h2><div class="bs-list">'+
+      fs.map(F=>'<button type="button" data-fl="'+F.id+'"><span>'+(B.n?B.n+" ":"")+F.fl+"<em>3D 平面</em></span><small><b>"+F.demo+"</b>／"+F.total+" 可預約</small>"+mt(F.demo,F.total)+"</button>").join("")+"</div>":"<p>這棟還沒有開放預約的樓層。</p>")+
+    "<p>長條是該樓層還能預約的比例。點樓層進入 3D 平面圖，選座位或會議室後完成預約。"+(S&&!S.campus&&S.d3==="south"?"南部分館要先加入館別。":"")+"</p>";
   $("#bs3d").insertBefore(cv,$("#bs3d").firstChild);$("#bs").hidden=false;poster.classList.remove("off");poster.style.transition="none";focus(id);
   const f=$("#bsFl button");(f||$("#bsX")).focus({preventScroll:true})}
 function closeSheet(){if($("#bs").hidden)return;$("#bs").hidden=true;document.body.insertBefore(cv,document.body.firstChild);focus(null);poster.style.transition="";requestAnimationFrame(()=>requestAnimationFrame(()=>poster.classList.add("off")))}
