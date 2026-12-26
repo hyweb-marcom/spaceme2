@@ -164,6 +164,8 @@ h2+.lead{max-width:68ch}
 .campus .pair>img{border-radius:20px;border:1px solid var(--line);aspect-ratio:16/10;height:auto}
 .campus .pair .big{min-height:0;aspect-ratio:16/10}
 .campus .cap i{font-style:normal}
+.why{font-size:18px;margin:28px 0 14px}
+.whynote{margin:14px 0 20px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--card);font-size:14px;line-height:1.7;color:var(--mute);max-width:none}.whynote b{color:var(--ink)}
 .campus .go3d{position:absolute;right:14px;bottom:14px;padding:6px 14px;border-radius:99px;background:#fff;color:#16161a;font-size:13px;font-weight:700;box-shadow:0 6px 18px -8px rgba(0,0,0,.5)}
 .campus .big:hover .go3d{background:#16161a;color:#fff}
 @media (max-width:760px){.campus .cap i{display:none}.campus{grid-template-columns:1fr;gap:12px}.campus .big{aspect-ratio:16/10;min-height:0}.campus .pair{grid-template-rows:none;grid-template-columns:1fr 1fr;gap:12px}}
@@ -249,6 +251,13 @@ h2+.lead{max-width:68ch}
     <a class="big" href="campus3d/index.html?site=south"><img src="雛形截圖_最新版/目錄/south_aerial.jpg" alt="南部分館鳥瞰示意圖，低樓層館舍、湖泊、樹林與草原" loading="lazy"><span class="cap">南部分館<i>　異地</i></span><span class="go3d">3D</span></a>
   </div>
 </div>
+<h3 class="why">3D 操作體驗對使用者的好處</h3>
+<div class="docs">
+  <article class="doc"><h3>預約者</h3><small>找得到、選得快、不走錯</small><ul class="ck"><li>不用背棟名與代號，看外觀和位置就能選棟</li><li>館別、棟、樓層在同一個畫面選完，棟別上直接標可預約數</li><li>到現場認得出是哪一棟；跨棟的連續預約看得出要走多遠</li></ul></article>
+  <article class="doc"><h3>管理員</h3><small>一眼看出哪裡要處理</small><ul class="ck"><li>各棟使用率與設備狀態標在模型上，不用逐棟開報表</li><li>接近滿載、設備注意用顏色區分，先處理哪一棟很清楚</li><li>新進人員不必先背空間編號，交接成本低</li></ul></article>
+  <article class="doc"><h3>決策者與採購</h3><small>看得懂、講得清楚</small><ul class="ck"><li>展示時看到的是自己的園區，不是抽象清單</li><li>跨館的規模與分布一張圖講完，方便向上報告</li><li>新增館別就是多一個模型，擴充方式看得見</li></ul></article>
+</div>
+<p class="whynote"><b>代價與限制</b>　每個客戶都要建模，所以 3D 列為加值選配，清單隨時可用。以上好處是設計假設，還沒有使用數據；試營運建議量三件事：選到正確樓層的時間、走錯棟的件數、管理員找到異常空間的時間。</p>
 <div class="list top">
   <div class="row">
     <div><b>園區 3D：可旋轉、車會動</b><span>左右旋轉、縮放；道路上的車會走、會等紅燈。上方是預先渲染的示意圖，點開是即時 3D</span></div>
@@ -271,7 +280,7 @@ h2+.lead{max-width:68ch}
 <h2 id="docs"><span class="no">4</span>文件重點</h2>
 <p class="lead">時間有限的話，看重點就好。</p>
 <div class="docs">
-  <article class="doc"><h3>產品升級提案</h3><small>為什麼做、做多大　PDF 52 頁</small><ul class="ck"><li>五個時機：預算、人力、AI 需求、混合辦公、能源成本</li><li>定位：預約、門禁到設備，用同一套規則串起來</li><li>2027 年 3–5 月開發、6 月試營運、7 月上線</li></ul><div class="acts"><a class="btn main" href="SpaceMe_2027產品升級提案.pdf">開啟 PDF</a><a class="btn" href="SpaceMe_2027產品升級提案_可編輯.pptx">PPTX</a></div></article>
+  <article class="doc"><h3>產品升級提案</h3><small>為什麼做、做多大　PDF 53 頁</small><ul class="ck"><li>五個時機：預算、人力、AI 需求、混合辦公、能源成本</li><li>定位：預約、門禁到設備，用同一套規則串起來</li><li>2027 年 3–5 月開發、6 月試營運、7 月上線</li></ul><div class="acts"><a class="btn main" href="SpaceMe_2027產品升級提案.pdf">開啟 PDF</a><a class="btn" href="SpaceMe_2027產品升級提案_可編輯.pptx">PPTX</a></div></article>
   <article class="doc"><h3>系統規格書</h3><small>怎麼做　PDF 20 頁</small><ul class="ck"><li>規則只在中控台設定一次，所有入口同步生效</li><li>每個空間同一時刻只有一個狀態</li><li>網路中斷時，現場仍保留 24 小時授權</li></ul><div class="acts"><a class="btn main" href="系統規格書/SpaceMe_2.0_系統升級規劃規格書.pdf">開啟 PDF</a><a class="btn" href="系統規格書/系統架構與主流程總覽.png">架構圖</a></div></article>
   <article class="doc"><h3>功能與規則</h3><small>還缺什麼、要決定什麼　網頁</small><ul class="ck"><li>10 個功能領域，標出已有與缺口</li><li>12 條規則，附建議預設值</li><li>6 件事等產品端決定</li></ul><div class="acts"><a class="btn main" href="改版說明網頁/index.html#logic">待決定事項</a><a class="btn" href="改版說明網頁/index.html#map">功能地圖</a></div></article>
 </div>
