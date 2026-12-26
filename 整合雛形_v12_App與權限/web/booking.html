@@ -44,6 +44,8 @@ button{cursor:pointer;background:none;border:0;padding:0}
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div id="arrive" aria-hidden="true"><div><b></b><small>進入樓層平面</small></div></div>
+<script>(function(){var m=location.hash.match(/^#go=[\w-]+(?:&t=([^&]*))?/);if(!m)return;var a=document.getElementById("arrive");try{a.querySelector("b").textContent=decodeURIComponent(m[1]||"")}catch(e){}a.className="on";setTimeout(function(){if(!a.dataset.ok)a.className=""},9000)})()</script>
 
 <style>
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;background:radial-gradient(120% 95% at 50% 45%,#f3efe7 0%,#e6e0d4 60%,#d6cfc1 100%)}
@@ -69,6 +71,11 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .pin small{font-weight:500;font-size:12px;color:var(--mut)}
 .pin.dim{opacity:.55;padding:6px;gap:0}.pin.dim span{display:none}
 .pin.sel,.pin.hit{background:var(--solid);color:var(--solidfg)}.pin.sel small,.pin.hit small{color:inherit;opacity:.68}
+/* arriving from the 3D map: the same plain cover the map ended on, lifted once the floor is drawn */
+#arrive{position:fixed;inset:0;z-index:9999;display:none;place-items:center;background:#e6ebe8;color:#15171a;text-align:center;opacity:1;transition:opacity .28s ease}
+#arrive.on{display:grid}#arrive.out{opacity:0;pointer-events:none;transition:opacity .65s ease}
+#arrive b{display:block;font-size:clamp(22px,4vw,34px);font-weight:800;letter-spacing:.02em}#arrive small{display:block;margin-top:8px;font-size:13px;font-weight:600;color:#6c6f75;letter-spacing:.08em}
+@keyframes arrWait{50%{opacity:.35}}@media (prefers-reduced-motion:no-preference){#arrive small{animation:arrWait 1.3s ease-in-out infinite}}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:rgba(27,26,23,.6);font-size:15px;pointer-events:none;transition:opacity .5s}
 </style>
 <canvas id="gl" aria-label="可旋轉與縮放的 3D 辦公室模型"></canvas>
@@ -760,7 +767,7 @@ var SITES=[
    {id:"G",n:"G棟",use:"多功能大廳",floors:[{fl:"2F",id:"HQG-2F",d3:true,demo:4,total:7},{fl:"1F",id:"HQG-1F",d3:true,demo:3,total:6}]}]},
  {id:"東區據點",kind:"單棟",city:"台北信義",hours:"09:00–18:00，週日休館",d3:"east",blds:[{id:"",n:"",use:"",floors:[{fl:"8F",id:"E-8F",d3:true,demo:5,total:13},{fl:"5F",id:"E-5F",d3:true,demo:12,total:16},{fl:"2F",id:"E-2F",d3:true,demo:10,total:16}]}]},
  {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",d3:"south",bid:"S",blds:[{id:"",n:"",use:"",floors:[{fl:"2F",id:"S-2F",d3:true,demo:8,total:18},{fl:"1F",id:"S-1F",d3:true,demo:12,total:22}]}]}];
-var O={},selSite=null,selBld=null,el=null,lastFocus=null,fr=null,frSite=null,frReady=false,frLab="",frFoc;
+var O={},selSite=null,selBld=null,el=null,lastFocus=null,fr=null,frSite=null,frReady=false,frLab="",frFoc,diveCb=null;
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function cnt(f){var n=O.count?O.count(f.id):null;return n==null?f.demo:n}
 function tot(f){var n=O.total?O.total(f.id):null;return n==null?f.total:n}
@@ -781,9 +788,13 @@ function ensure(){if(el)return;el=document.createElement("div");el.className="mv
     var b=t.closest("[data-bld]");if(b){selBld=b.dataset.bld;draw();return}
     if(t.closest("[data-back]")){selBld=null;draw();return}
     if(t.closest("[data-join]")){var S0=site(selSite);close();if(O.onJoin)O.onJoin(S0);return}
-    var f=t.closest("[data-fl]");if(f){var S=site(selSite),B=S.blds.filter(function(x){return x.id===f.dataset.b})[0],F=B.floors.filter(function(x){return x.id===f.dataset.fl})[0];close();if(O.onPick)O.onPick(S,B,F)}});
+    var f=t.closest("[data-fl]");if(f){var S=site(selSite),B=S.blds.filter(function(x){return x.id===f.dataset.b})[0],F=B.floors.filter(function(x){return x.id===f.dataset.fl})[0];if(diveCb)return;
+      /* the 3D pane slices the building down to the floor first; the page may then answer with a promise that settles once its own cover is up */
+      var fin=function(){if(fin.x)return;fin.x=1;diveCb=null;var r=O.onPick&&O.onPick(S,B,F);if(r&&r.then)r.then(close,close);else close()},mp=el.querySelector(".mv-map");
+      if(fr&&frReady&&mp&&!mp.hidden&&S.d3===frSite&&F.d3){diveCb=fin;post({type:"sm3d-dive",id:S.campus?B.id:(S.bid||""),n:parseInt(F.fl,10)||1,label:(B.n||S.id)+" "+F.fl});setTimeout(fin,2600)}else fin()}});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el&&!el.hidden){e.stopPropagation();close()}},true);
   window.addEventListener("message",function(e){if(!fr||e.source!==fr.contentWindow)return;var m=e.data||{};
+    if(m.type==="sm3d-dived"){if(diveCb)diveCb();return}
     if(m.type==="sm3d-ready"){if(m.site!==frSite){post({type:"sm3d-site",site:frSite});return}frReady=true;frLab="";frFoc=void 0;if(el.hidden)post({type:"sm3d-pause",on:true});else labels(site(selSite))}
     else if(m.type==="sm3d-pick"&&!el.hidden){var S=site(selSite);if(S.campus&&S.d3===m.site&&selBld!==m.id){selBld=m.id;draw()}}})}
 function post(m){if(fr&&fr.contentWindow)try{fr.contentWindow.postMessage(m,"*")}catch(e){}}
@@ -896,6 +907,12 @@ let spin=null;   // animated 45-degree turns and zoom steps
 const Q=Math.PI/4;   // views lock to 45-degree steps: 0/90/180/270 look square-on, the odd steps are true diagonals
 function turn(da,abs){const o=cam.position.clone().sub(ctl.target),a0=Math.atan2(o.x,o.z),r=Math.hypot(o.x,o.z);da=abs?da-a0:Math.round((a0+da)/Q)*Q-a0;spin={t:0,f:k=>{const a=a0+da*k;cam.position.set(ctl.target.x+r*Math.sin(a),cam.position.y,ctl.target.z+r*Math.cos(a))}}}
 function zoomTo(z){const z0=zoomNow(),z1=Math.min(ZMAX,Math.max(ZMIN,z));spin={t:0,f:k=>{const o=cam.position.clone().sub(ctl.target).setLength(D0/(z0+(z1-z0)*k));cam.position.copy(ctl.target).add(o)}}}
+/* arriving on a floor: the cover lifts while the camera comes down from a steeper, wider look into the usual view */
+const ARR=$("#arrive"),CALM=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function settle(){if(CALM)return;const d1=D0/(phone.matches?1.25:1),d0=Math.min(D0/ZMIN*.98,d1*1.3),a1=-Math.PI/4,a0=a1-.75,p0=.44,p1=.9;ctl.target.copy(HOME);
+  const f=k=>{const p=p0+(p1-p0)*k,a=a0+(a1-a0)*k,d=d0+(d1-d0)*k;cam.position.set(HOME.x+d*Math.sin(p)*Math.sin(a),HOME.y+d*Math.cos(p),HOME.z+d*Math.sin(p)*Math.cos(a))};f(0);spin={t:0,d:1.15,f}}
+function reveal(){ARR.dataset.ok=1;if(!ARR.classList.contains("on"))return;settle();requestAnimationFrame(()=>requestAnimationFrame(()=>{ARR.classList.add("out");setTimeout(()=>{if(ARR.classList.contains("out"))ARR.className=""},720)}))}
+function coverIn(label){return new Promise(r=>{ARR.querySelector("b").textContent=label||"";ARR.className="on out";void ARR.offsetWidth;ARR.classList.remove("out");setTimeout(r,CALM?0:300)})}
 function focusOn(it){const t0=ctl.target.clone(),c0=cam.position.clone(),d=new THREE.Vector3(it.v.x-t0.x,0,it.v.z-t0.z);   // phone: slide the chosen seat into the area above the sheet
   spin={t:0,f:k=>{ctl.target.copy(t0).addScaledVector(d,k);cam.position.copy(c0).addScaledVector(d,k)}}}
 $("#rotL").onclick=()=>turn(-Math.PI/4);$("#rotR").onclick=()=>turn(Math.PI/4);
@@ -1082,7 +1099,8 @@ function floorPicker(on){const p=$("#flp");if(on===undefined)on=p.hidden;p.hidde
 $("#brand").onclick=e=>{e.stopPropagation();floorPicker(false);MV.open()};
 MV.init({current:()=>({site:FL.site,bld:(FL.bld||"").replace("棟",""),id:FL.id}),count:id=>FLOOR[id]?FLOOR[id].items.filter(it=>stateAt(it.id,q.date,q.s)==="free").length:null,total:id=>FLOOR[id]?FLOOR[id].items.length:null,
   joined:s=>!AUTH||!me().sites||me().sites.includes(s),onJoin:()=>setView("sites"),
-  onPick:(S_,B_,F_)=>{const f=FLOOR[F_.id];if(!f){toast("這個樓層尚未建置（示意）");return}FL=f;sel=null;document.body.classList.toggle("no3d",!FL.has3d);render();toast("已切換到 "+floc(FL)+planNote())}});
+  onPick:(S_,B_,F_)=>{const f=FLOOR[F_.id];if(!f){toast("這個樓層尚未建置（示意）");return}
+    return coverIn((f.bld||f.site)+" "+f.fl).then(()=>{FL=f;sel=null;document.body.classList.toggle("no3d",!FL.has3d);if(VIEW!=="map")setView("map",true);render();reveal();toast("已切換到 "+floc(FL)+planNote())})}});
 if(location.hash==="#mv")setTimeout(()=>MV.open(),900);
 document.addEventListener("click",e=>{if(!$("#flp").hidden&&!e.target.closest("#flp,#brand"))floorPicker(false)});
 function renderFloors(){const sites=[...new Set(FLOORS.map(f=>f.site))].filter(s=>!AUTH||!me().sites||me().sites.includes(s));
@@ -1860,9 +1878,9 @@ document.querySelectorAll("#modes button").forEach(b=>b.onclick=()=>setMode(b.da
 const NORM={W:[-1,0],E:[1,0],S:[0,1],N:[0,-1]},lvl={W:1,E:1,S:1,N:1},v=new THREE.Vector3(),tmp=new THREE.Vector3();
 let last=performance.now();
 function frame(now){
-  const dt=Math.min(.05,(now-last)/1000);last=now;
+  const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
   if(window.__view!=="map"||!FL.has3d){requestAnimationFrame(frame);return}   // v8: the 3D scene sleeps behind the page views and on floors without a model
-  if(spin){spin.t=Math.min(1,spin.t+dt/.45);const k=spin.t;spin.f(k*k*(3-2*k));if(spin.t>=1)spin=null}
+  if(spin){spin.t=Math.min(1,spin.t+dt/(spin.d||.45));const k=spin.t;spin.f(k*k*(3-2*k));if(spin.t>=1)spin=null}
   ctl.update();
   {const want=phone.matches?(sel?.2:-.03):.05;if(Math.abs(want-lift)>.0005){lift+=(want-lift)*Math.min(1,dt*6);const w=canvas.clientWidth,h=canvas.clientHeight;cam.setViewOffset(w,h,0,Math.round(h*lift),w,h)}}
   v.set(Math.max(2,Math.min(W-2,ctl.target.x)),.8,Math.max(-D+2,Math.min(-2,ctl.target.z))).sub(ctl.target);ctl.target.add(v);cam.position.add(v);   // keep the pivot on the floor plate without skewing the view
@@ -1882,7 +1900,7 @@ function frame(now){
 }
 {const go=(location.hash.match(/^#go=([\w-]+)/)||[])[1],f=go&&FLOOR[go];   // a link from the 3D map lands on a floor
  if(f){history.replaceState(null,"","#map");if(!AUTH||!me().sites||me().sites.includes(f.site)){FL=f;setTimeout(()=>toast("已到 "+floc(FL)+planNote()+"。點座位或會議室開始預約"),900)}else setTimeout(()=>MV.open(f.site),900)}}
-document.body.classList.toggle("no3d",!FL.has3d);setView(location.hash.slice(1)||"map",true);requestAnimationFrame(frame);if(mapMode)$("#load").style.opacity=0;
+document.body.classList.toggle("no3d",!FL.has3d);setView(location.hash.slice(1)||"map",true);requestAnimationFrame(frame);if(mapMode)$("#load").style.opacity=0;reveal();
 </script>
 <style id="mobfix">
 @media (max-width:760px){
