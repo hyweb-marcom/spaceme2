@@ -490,6 +490,9 @@ html[data-theme=light] .rail button:hover:not(:disabled){background:rgba(255,255
 .mv.stage{display:block;padding:0;background:#e6ebe8;-webkit-backdrop-filter:none;backdrop-filter:none;transition:opacity .6s ease}
 .mv.stage[hidden]{display:none}
 .mv.stage.leaving{opacity:0;pointer-events:none}
+/* going into a floor: the panel steps aside first, then the map itself gives way to the floor plan */
+.mv.stage .mv-box{transition:opacity .32s ease,transform .4s cubic-bezier(.3,.7,.2,1)}
+.mv.stage.diving{transition:none;pointer-events:none}.mv.stage.diving .mv-box{opacity:0;transform:translateX(26px)}.mv.stage.diving .mv-tag{opacity:0;transition:opacity .3s}
 @keyframes mvIn{from{opacity:0}}.mv.stage.entering{animation:mvIn .4s ease both}
 .mv.stage>.mv-map{position:absolute;inset:0;border-radius:0;aspect-ratio:auto;align-self:normal;background:#e6ebe8}   /* align-self:start would stop an absolutely placed box from stretching */
 .mv.stage .mv-box{position:absolute;top:16px;right:16px;width:344px;max-height:calc(100dvh - 32px);border-radius:24px;box-shadow:0 24px 60px -28px rgba(0,0,0,.45)}
@@ -502,7 +505,7 @@ html[data-theme=light] .rail button:hover:not(:disabled){background:rgba(255,255
   .mv-box{border-radius:24px 24px 0 0;max-height:92dvh;width:100%}
   .mv-hd{padding:16px 16px 8px}.mv-sites{padding:6px 14px 12px}.mv .mv-site{min-width:148px;padding:10px 13px}
   .mv-main{display:block;padding:0 14px calc(18px + env(safe-area-inset-bottom))}.mv-map{margin-bottom:12px;aspect-ratio:4/3}.mv-info{margin-bottom:12px}
-  .mv.stage>.mv-map{inset:0 0 50dvh 0;margin:0}.mv.stage .mv-tag{bottom:calc(4dvh + 14px)}.mv.stage .mv-box{top:auto;left:0;right:0;bottom:0;width:auto;max-height:54dvh;border-radius:22px 22px 0 0}
+  .mv.stage>.mv-map{inset:0 0 50dvh 0;margin:0;transition:inset .5s cubic-bezier(.3,.7,.2,1)}.mv.stage.diving>.mv-map{inset:0}.mv.stage.diving .mv-box{transform:translateY(34%)}.mv.stage .mv-tag{bottom:calc(4dvh + 14px)}.mv.stage .mv-box{top:auto;left:0;right:0;bottom:0;width:auto;max-height:54dvh;border-radius:22px 22px 0 0}
 }
 </style>
 <script id="mvjs">
@@ -547,13 +550,22 @@ function ensure(){if(el)return;el=document.createElement("div");el.className="mv
     var f=t.closest("[data-fl]");if(f){var S=site(selSite),B=S.blds.filter(function(x){return x.id===f.dataset.b})[0],F=B.floors.filter(function(x){return x.id===f.dataset.fl})[0];if(diveCb)return;
       var mp0=el.querySelector(".mv-map"),can=fr&&frReady&&mp0&&!mp0.hidden&&S.d3===frSite&&F.d3,dm={type:"sm3d-dive",id:S.campus?B.id:(S.bid||""),n:parseInt(F.fl,10)||1,label:(B.n||S.id)+" "+F.fl};
       /* stage: the map closes in on the floor and, part-way, the page swaps in its floor plan and this layer fades off it */
-      if(O.stage){var hand=function(){if(hand.x)return;hand.x=1;diveCb=null;if(O.onPick)O.onPick(S,B,F,true);leave()};if(can){diveCb=hand;dm.stage=1;post(dm);setTimeout(hand,1800)}else hand();return}
+      if(O.stage){var hand=function(){if(hand.x)return;hand.x=1;diveCb=null;el.classList.remove("diving");if(O.onPick)O.onPick(S,B,F,true);leave()},
+          home=can&&O.homePose&&!matchMedia("(prefers-reduced-motion:reduce)").matches?O.homePose():null;
+        if(!can){hand();return}
+        if(!home){diveCb=hand;dm.stage=1;post(dm);setTimeout(hand,1800);return}
+        /* both pages move on one wall-clock curve: the map answers with where it starts, the page follows from the same numbers, and this layer fades between them */
+        var T=2100,T0=Date.now()+90;dm.stage=1;dm.home=home;dm.T=T;dm.T0=T0;el.classList.add("diving");
+        diveCb=function(m){if(hand.x)return;if(!m||m.d0==null)return;hand.x=1;diveCb=null;if(O.onPick)O.onPick(S,B,F,{T0:T0,T:T,da:m.da,d0:m.d0,d1:m.d1,s:m.s,tV:m.tV,pol:m.pol});
+          (function fade(){var u=(Date.now()-T0)/T,x=Math.min(1,Math.max(0,(u-.5)/.26));el.style.opacity=1-x*x*(3-2*x);
+            if(u<.8)requestAnimationFrame(fade);else{post({type:"sm3d-reset"});close();el.style.opacity="";el.classList.remove("diving")}})()};
+        post(dm);setTimeout(function(){if(!hand.x)hand()},700);return}
       /* the 3D pane slices the building down to the floor first; the page may then answer with a promise that settles once its own cover is up */
       var fin=function(){if(fin.x)return;fin.x=1;diveCb=null;var r=O.onPick&&O.onPick(S,B,F);if(r&&r.then)r.then(close,close);else close()},mp=el.querySelector(".mv-map");
       if(fr&&frReady&&mp&&!mp.hidden&&S.d3===frSite&&F.d3){diveCb=fin;post({type:"sm3d-dive",id:S.campus?B.id:(S.bid||""),n:parseInt(F.fl,10)||1,label:(B.n||S.id)+" "+F.fl});setTimeout(fin,2600)}else fin()}});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el&&!el.hidden){e.stopPropagation();leave()}},true);
   window.addEventListener("message",function(e){if(!fr||e.source!==fr.contentWindow)return;var m=e.data||{};
-    if(m.type==="sm3d-dived"||m.type==="sm3d-diving"){if(diveCb)diveCb();return}
+    if(m.type==="sm3d-dived"||m.type==="sm3d-diving"){if(diveCb)diveCb(m);return}
     if(m.type==="sm3d-ready"){if(m.site!==frSite){post({type:"sm3d-site",site:frSite});return}frReady=true;frLab="";frFoc=void 0;inset();if(el.hidden)post({type:"sm3d-pause",on:true});else labels(site(selSite))}
     else if(m.type==="sm3d-pick"&&!el.hidden){var S=site(selSite);if(S.campus&&S.d3===m.site&&selBld!==m.id){selBld=m.id;draw()}}})}
 /* how much of the map's right edge the panel covers, so the 3D view can centre itself in the rest */

@@ -73,6 +73,9 @@ button{cursor:pointer;background:none;border:0;padding:0}
 .pin.sel,.pin.hit{background:var(--solid);color:var(--solidfg)}.pin.sel small,.pin.hit small{color:inherit;opacity:.68}
 /* arriving from the 3D map: the same plain cover the map ended on, lifted once the floor is drawn */
 #arrive{position:fixed;inset:0;z-index:9999;display:none;place-items:center;background:#e6ebe8;color:#15171a;text-align:center;opacity:1;transition:opacity .28s ease}
+/* while the picture is still moving in, only the 3D is shown; everything else comes up afterwards */
+body.arriving>*:not(canvas):not(#mv):not(#arrive){opacity:0!important;transition:none!important}
+body.arrived>*:not(canvas):not(#mv):not(#arrive){transition:opacity .6s ease!important}
 #arrive.on{display:grid}#arrive.out{opacity:0;pointer-events:none;transition:opacity .65s ease}
 #arrive b{display:block;font-size:clamp(22px,4vw,34px);font-weight:800;letter-spacing:.02em}#arrive small{display:block;margin-top:8px;font-size:13px;font-weight:600;color:#6c6f75;letter-spacing:.08em}
 @keyframes arrWait{50%{opacity:.35}}@media (prefers-reduced-motion:no-preference){#arrive small{animation:arrWait 1.3s ease-in-out infinite}}
@@ -748,6 +751,9 @@ html[data-theme=light] .rail button:hover:not(:disabled){background:rgba(255,255
 .mv.stage{display:block;padding:0;background:#e6ebe8;-webkit-backdrop-filter:none;backdrop-filter:none;transition:opacity .6s ease}
 .mv.stage[hidden]{display:none}
 .mv.stage.leaving{opacity:0;pointer-events:none}
+/* going into a floor: the panel steps aside first, then the map itself gives way to the floor plan */
+.mv.stage .mv-box{transition:opacity .32s ease,transform .4s cubic-bezier(.3,.7,.2,1)}
+.mv.stage.diving{transition:none;pointer-events:none}.mv.stage.diving .mv-box{opacity:0;transform:translateX(26px)}.mv.stage.diving .mv-tag{opacity:0;transition:opacity .3s}
 @keyframes mvIn{from{opacity:0}}.mv.stage.entering{animation:mvIn .4s ease both}
 .mv.stage>.mv-map{position:absolute;inset:0;border-radius:0;aspect-ratio:auto;align-self:normal;background:#e6ebe8}   /* align-self:start would stop an absolutely placed box from stretching */
 .mv.stage .mv-box{position:absolute;top:16px;right:16px;width:344px;max-height:calc(100dvh - 32px);border-radius:24px;box-shadow:0 24px 60px -28px rgba(0,0,0,.45)}
@@ -760,7 +766,7 @@ html[data-theme=light] .rail button:hover:not(:disabled){background:rgba(255,255
   .mv-box{border-radius:24px 24px 0 0;max-height:92dvh;width:100%}
   .mv-hd{padding:16px 16px 8px}.mv-sites{padding:6px 14px 12px}.mv .mv-site{min-width:148px;padding:10px 13px}
   .mv-main{display:block;padding:0 14px calc(18px + env(safe-area-inset-bottom))}.mv-map{margin-bottom:12px;aspect-ratio:4/3}.mv-info{margin-bottom:12px}
-  .mv.stage>.mv-map{inset:0 0 50dvh 0;margin:0}.mv.stage .mv-tag{bottom:calc(4dvh + 14px)}.mv.stage .mv-box{top:auto;left:0;right:0;bottom:0;width:auto;max-height:54dvh;border-radius:22px 22px 0 0}
+  .mv.stage>.mv-map{inset:0 0 50dvh 0;margin:0;transition:inset .5s cubic-bezier(.3,.7,.2,1)}.mv.stage.diving>.mv-map{inset:0}.mv.stage.diving .mv-box{transform:translateY(34%)}.mv.stage .mv-tag{bottom:calc(4dvh + 14px)}.mv.stage .mv-box{top:auto;left:0;right:0;bottom:0;width:auto;max-height:54dvh;border-radius:22px 22px 0 0}
 }
 </style>
 <script id="mvjs">
@@ -805,13 +811,22 @@ function ensure(){if(el)return;el=document.createElement("div");el.className="mv
     var f=t.closest("[data-fl]");if(f){var S=site(selSite),B=S.blds.filter(function(x){return x.id===f.dataset.b})[0],F=B.floors.filter(function(x){return x.id===f.dataset.fl})[0];if(diveCb)return;
       var mp0=el.querySelector(".mv-map"),can=fr&&frReady&&mp0&&!mp0.hidden&&S.d3===frSite&&F.d3,dm={type:"sm3d-dive",id:S.campus?B.id:(S.bid||""),n:parseInt(F.fl,10)||1,label:(B.n||S.id)+" "+F.fl};
       /* stage: the map closes in on the floor and, part-way, the page swaps in its floor plan and this layer fades off it */
-      if(O.stage){var hand=function(){if(hand.x)return;hand.x=1;diveCb=null;if(O.onPick)O.onPick(S,B,F,true);leave()};if(can){diveCb=hand;dm.stage=1;post(dm);setTimeout(hand,1800)}else hand();return}
+      if(O.stage){var hand=function(){if(hand.x)return;hand.x=1;diveCb=null;el.classList.remove("diving");if(O.onPick)O.onPick(S,B,F,true);leave()},
+          home=can&&O.homePose&&!matchMedia("(prefers-reduced-motion:reduce)").matches?O.homePose():null;
+        if(!can){hand();return}
+        if(!home){diveCb=hand;dm.stage=1;post(dm);setTimeout(hand,1800);return}
+        /* both pages move on one wall-clock curve: the map answers with where it starts, the page follows from the same numbers, and this layer fades between them */
+        var T=2100,T0=Date.now()+90;dm.stage=1;dm.home=home;dm.T=T;dm.T0=T0;el.classList.add("diving");
+        diveCb=function(m){if(hand.x)return;if(!m||m.d0==null)return;hand.x=1;diveCb=null;if(O.onPick)O.onPick(S,B,F,{T0:T0,T:T,da:m.da,d0:m.d0,d1:m.d1,s:m.s,tV:m.tV,pol:m.pol});
+          (function fade(){var u=(Date.now()-T0)/T,x=Math.min(1,Math.max(0,(u-.5)/.26));el.style.opacity=1-x*x*(3-2*x);
+            if(u<.8)requestAnimationFrame(fade);else{post({type:"sm3d-reset"});close();el.style.opacity="";el.classList.remove("diving")}})()};
+        post(dm);setTimeout(function(){if(!hand.x)hand()},700);return}
       /* the 3D pane slices the building down to the floor first; the page may then answer with a promise that settles once its own cover is up */
       var fin=function(){if(fin.x)return;fin.x=1;diveCb=null;var r=O.onPick&&O.onPick(S,B,F);if(r&&r.then)r.then(close,close);else close()},mp=el.querySelector(".mv-map");
       if(fr&&frReady&&mp&&!mp.hidden&&S.d3===frSite&&F.d3){diveCb=fin;post({type:"sm3d-dive",id:S.campus?B.id:(S.bid||""),n:parseInt(F.fl,10)||1,label:(B.n||S.id)+" "+F.fl});setTimeout(fin,2600)}else fin()}});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el&&!el.hidden){e.stopPropagation();leave()}},true);
   window.addEventListener("message",function(e){if(!fr||e.source!==fr.contentWindow)return;var m=e.data||{};
-    if(m.type==="sm3d-dived"||m.type==="sm3d-diving"){if(diveCb)diveCb();return}
+    if(m.type==="sm3d-dived"||m.type==="sm3d-diving"){if(diveCb)diveCb(m);return}
     if(m.type==="sm3d-ready"){if(m.site!==frSite){post({type:"sm3d-site",site:frSite});return}frReady=true;frLab="";frFoc=void 0;inset();if(el.hidden)post({type:"sm3d-pause",on:true});else labels(site(selSite))}
     else if(m.type==="sm3d-pick"&&!el.hidden){var S=site(selSite);if(S.campus&&S.d3===m.site&&selBld!==m.id){selBld=m.id;draw()}}})}
 /* how much of the map's right edge the panel covers, so the 3D view can centre itself in the rest */
@@ -932,6 +947,13 @@ function zoomTo(z){const z0=zoomNow(),z1=Math.min(ZMAX,Math.max(ZMIN,z));spin={t
 const ARR=$("#arrive"),CALM=matchMedia("(prefers-reduced-motion:reduce)").matches;
 function settle(soft){if(CALM)return;const d1=D0/(phone.matches?1.25:1),d0=Math.min(D0/ZMIN*.98,d1*(soft?1.22:1.3)),a1=-Math.PI/4,a0=a1-(soft?.22:.75),p0=soft?.925:.44,p1=.9;ctl.target.copy(HOME);   /* soft: picks up where the campus map stopped, at the same bearing and tilt */
   const f=k=>{const p=p0+(p1-p0)*k,a=a0+(a1-a0)*k,d=d0+(d1-d0)*k;cam.position.set(HOME.x+d*Math.sin(p)*Math.sin(a),HOME.y+d*Math.cos(p),HOME.z+d*Math.sin(p)*Math.cos(a))};f(0);spin={t:0,d:soft?1.35:1.15,f}}
+/* arriving from the campus map in one move: the map's last stretch and this view's first are the same curve on the same clock (see the map's dive),
+   so the plan fades in exactly over the floor plate; the controls wait until the picture has settled */
+function follow(p){const tB=Math.tan(15*Math.PI/180),e=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2,lim=[ctl.minDistance,ctl.maxDistance],B=document.body;ctl.minDistance=.01;ctl.maxDistance=1e6;ctl.target.copy(HOME);
+  B.classList.remove("arrived");B.classList.add("arriving");setTimeout(()=>{B.classList.add("arrived");B.classList.remove("arriving");setTimeout(()=>B.classList.remove("arrived"),900)},Math.max(0,p.T0+p.T*.8-Date.now()));
+  const f=()=>{const u=Math.min(1,Math.max(0,(Date.now()-p.T0)/p.T)),k=e(u),a=-Math.PI/4-p.da*(1-k),d=p.d0*Math.pow(p.d1/p.d0,k)/p.s*(p.tV/tB),x=Math.min(1,Math.max(0,(u-.7)/.3)),po=p.pol+(.9-p.pol)*x*x*(3-2*x);
+    cam.position.set(HOME.x+d*Math.sin(po)*Math.sin(a),HOME.y+d*Math.cos(po)+0,HOME.z+d*Math.sin(po)*Math.cos(a));if(u>=1){spin.t=1;ctl.minDistance=lim[0];ctl.maxDistance=lim[1]}};
+  spin={t:0,d:1e9,f};f()}
 function reveal(){ARR.dataset.ok=1;if(!ARR.classList.contains("on"))return;settle();requestAnimationFrame(()=>requestAnimationFrame(()=>{ARR.classList.add("out");setTimeout(()=>{if(ARR.classList.contains("out"))ARR.className=""},720)}))}
 function coverIn(label){return new Promise(r=>{ARR.querySelector("b").textContent=label||"";ARR.className="on out";void ARR.offsetWidth;ARR.classList.remove("out");setTimeout(r,CALM?0:300)})}
 function focusOn(it){const t0=ctl.target.clone(),c0=cam.position.clone(),d=new THREE.Vector3(it.v.x-t0.x,0,it.v.z-t0.z);   // phone: slide the chosen seat into the area above the sheet
@@ -1118,10 +1140,10 @@ function setView(v,quiet){if(!VIEWS.some(x=>x&&x[0]===v)&&v!=="guest")v="map";VI
 addEventListener("hashchange",()=>setView(location.hash.slice(1),true));
 function floorPicker(on){const p=$("#flp");if(on===undefined)on=p.hidden;p.hidden=!on;$("#brand").setAttribute("aria-expanded",on)}
 $("#brand").onclick=e=>{e.stopPropagation();floorPicker(false);MV.open()};
-MV.init({stage:true,current:()=>({site:FL.site,bld:(FL.bld||"").replace("棟",""),id:FL.id}),count:id=>FLOOR[id]?FLOOR[id].items.filter(it=>stateAt(it.id,q.date,q.s)==="free").length:null,total:id=>FLOOR[id]?FLOOR[id].items.length:null,
+MV.init({stage:true,homePose:()=>({d:D0/(phone.matches?1.25:1),W:W,D:D,fov:30,lift:phone.matches?-.03:.05}),current:()=>({site:FL.site,bld:(FL.bld||"").replace("棟",""),id:FL.id}),count:id=>FLOOR[id]?FLOOR[id].items.filter(it=>stateAt(it.id,q.date,q.s)==="free").length:null,total:id=>FLOOR[id]?FLOOR[id].items.length:null,
   joined:s=>!AUTH||!me().sites||me().sites.includes(s),onJoin:()=>setView("sites"),
   onPick:(S_,B_,F_,stage)=>{const f=FLOOR[F_.id];if(!f){toast("這個樓層尚未建置（示意）");return}
-    if(stage){FL=f;sel=null;document.body.classList.toggle("no3d",!FL.has3d);if(VIEW!=="map")setView("map",true);render();settle(true);setTimeout(()=>toast("已到 "+floc(FL)+planNote()+"。點座位或會議室開始預約"),700);return}
+    if(stage){FL=f;sel=null;document.body.classList.toggle("no3d",!FL.has3d);if(VIEW!=="map")setView("map",true);render();if(stage.T0)follow(stage);else settle(true);setTimeout(()=>toast("已到 "+floc(FL)+planNote()+"。點座位或會議室開始預約"),700);return}
     return coverIn((f.bld||f.site)+" "+f.fl).then(()=>{FL=f;sel=null;document.body.classList.toggle("no3d",!FL.has3d);if(VIEW!=="map")setView("map",true);render();reveal();toast("已切換到 "+floc(FL)+planNote())})}});
 if(location.hash==="#mv")setTimeout(()=>MV.open(),900);
 document.addEventListener("click",e=>{if(!$("#flp").hidden&&!e.target.closest("#flp,#brand"))floorPicker(false)});

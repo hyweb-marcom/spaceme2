@@ -57,7 +57,7 @@ html,body{height:100%;overflow:hidden;background:#e9ece6;font-family:-apple-syst
 #ui button{font:inherit;font-size:14px;font-weight:700;border:0;background:none;color:inherit;height:38px;padding:0 16px;border-radius:99px;cursor:pointer}
 #ui button[aria-pressed=true]{background:#15171a;color:#fff}
 #ui h1{font-size:15px;font-weight:700;padding:0 14px 0 8px}
-#tools{position:fixed;right:16px;top:16px;display:flex;gap:8px}
+#tools{position:fixed;right:16px;top:16px;display:flex;gap:8px;transition:opacity .25s}body.quiet #tools{opacity:0;pointer-events:none}
 #tools button{font:inherit;font-size:13px;font-weight:700;border:0;height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.92);box-shadow:0 8px 24px -10px rgba(0,0,0,.4);cursor:pointer;color:inherit}
 #hint{position:fixed;left:16px;bottom:16px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.8);font-size:12px;font-weight:600;color:#4a4d52}
 body.embed #ui,body.embed #hint{display:none}
@@ -244,7 +244,8 @@ let FOCUS=null,before=null;
 const CALM=matchMedia("(prefers-reduced-motion:reduce)").matches,ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,lerp=(a,b,k)=>a+(b-a)*k;
 let anim=null,pend=null,rest={min:0,max:1e5,auto:!CALM};      /* the running transition; the overview a fly-out is heading for; the overview's own limits */
 function tween(ms,f,done){if(CALM||ms<=0){anim=null;f(1);done&&done();return}anim={t:0,ms,f,done}}
-function stepAnim(dt){const a=anim;if(!a)return;a.t=Math.min(1,a.t+dt*1000/a.ms);a.f(ease(a.t));if(a.t>=1&&anim===a){anim=null;a.done&&a.done()}}
+/* a transition either advances with the frames or, when it carries T0, follows the wall clock so that two pages can move as one */
+function stepAnim(dt){const a=anim;if(!a)return;if(a.T0!=null){a.t=Math.min(1,Math.max(0,(Date.now()-a.T0)/a.ms));a.f(a.t)}else{a.t=Math.min(1,a.t+dt*1000/a.ms);a.f(ease(a.t))}if(a.t>=1&&anim===a){anim=null;a.done&&a.done()}}
 /* what stays visible, in Blender x/y, with an optional cut height; null keeps everything */
 const CP=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,-1,0]].map(n=>new THREE.Plane(new THREE.Vector3(...n),0));let box=null;
 function setBox(b){box=b;const U=treeMat&&treeMat.uniforms;if(!b){renderer.clippingPlanes=[];if(U){U.uBox.value.set(-1e9,1e9,-1e9,1e9);U.uTop.value=1e9}return}
@@ -272,10 +273,10 @@ function focus(id,fast){if(!ready||!D)return;const b=id&&boxOf(id);
   FOCUS=id;size();LB.style.display="none";endDive();const P=fpose(b),b0=box||siteBox(),az=ctl.getAzimuthalAngle()+(fast?0:.55);
   flyTo(P.t,P.d,az,fast?0:950,k=>setBox(mixBox(b0,b,k)),()=>{setBox(b);ctl.minDistance=P.d*.55;ctl.maxDistance=P.d*1.25;ctl.autoRotate=!CALM})}
 /* going into a floor: the building is sliced down to that floor while the camera closes in on the floor plate, then the picture hands over to the floor plan */
-const plateMat=new THREE.MeshStandardMaterial({color:0xf2eee5,roughness:1,metalness:0}),veil=$("#veil");let plates=null,diving=false;
-function endDive(){if(plates){scene.remove(plates);plates.children.forEach(m=>m.geometry.dispose());plates=null}diving=false;veil.style.opacity=0;veil.classList.remove("on");if(insK!==1){insK=1;view()}}
+const plateMat=new THREE.MeshStandardMaterial({color:0xf2eee5,roughness:1,metalness:0}),veil=$("#veil");let plates=null,diving=false,divePrev=null;
+function endDive(){if(plates){scene.remove(plates);plates.children.forEach(m=>m.geometry.dispose());plates=null}diving=false;document.body.classList.remove("quiet");veil.style.opacity=0;veil.classList.remove("on");if(insK!==1||LIFT){insK=1;LIFT=0;view()}}
 function dive(id,n,label,done,stage){if(!ready||!D||diving)return false;id=id||D.inst.blds[0].n[0];const b=boxOf(id);if(!b){done&&done();return false}
-  const prev=FOCUS;if(!FOCUS)remember();FOCUS=id;LB.style.display="none";endDive();diving=true;
+  const prev=FOCUS;if(!FOCUS)remember();FOCUS=id;LB.style.display="none";endDive();diving=true;divePrev=prev;
   const L=D.inst.blds.filter(v=>v.n[0]===id),h=Math.min(b.top*.9,Math.max(0,(n||1)-1)*4.2+.8),at=L.filter(v=>v.z0<=h&&v.top>h),F=at.length?at:L,
     x0=Math.min(...F.map(v=>v.x-v.w/2)),x1=Math.max(...F.map(v=>v.x+v.w/2)),y0=Math.min(...F.map(v=>v.y-v.d/2)),y1=Math.max(...F.map(v=>v.y+v.d/2)),
     fp=Math.hypot(x1-x0,y1-y0),tn=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),b0=box||siteBox(),top0=b.top+3,fw=x1-x0,fd=y1-y0,full=(lw||1)/(lh||1);
@@ -283,6 +284,19 @@ function dive(id,n,label,done,stage){if(!ready||!D||diving)return false;id=id||D
   let d1=fp/(2*tn*Math.min(1,vAsp()))*1.1,az1=ctl.getAzimuthalAngle()+.7,ms=1150,said=false;
   if(stage){const base=fw>=fd?-Math.PI/4:Math.PI/4,a=ctl.getAzimuthalAngle()+.5;az1=base+Math.round((a-base)/Math.PI)*Math.PI;d1=Math.max(fw,fd)/19*Math.max(27/(2*tn),35/(2*tn*full))*1.22/(PHONE?1.25:1);ms=1300}
   plates=new THREE.Group();L.forEach(v=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(v.w,v.d),plateMat);m.rotation.x=-Math.PI/2;m.position.copy(B2T(v.x,v.y,0));m.userData=v;m.visible=false;m.receiveShadow=true;plates.add(m)});scene.add(plates);
+  /* one move shared with the floor-plan page: both follow the same wall-clock curve, and this side ends exactly where that page's own view of the floor begins
+     — same bearing, same tilt, the plate as large on screen as the plan — so the plan can fade in over the plate without anything shifting */
+  if(stage&&stage.home){const H=stage.home,T=stage.T||2000,T0=stage.T0||Date.now()+60,a0=ctl.getAzimuthalAngle(),q=Math.round((a0+Math.PI/4)/(Math.PI/2)),da=-Math.PI/4+q*Math.PI/2-a0,odd=Math.abs(q)%2===1,   /* the nearest corner view: never more than an eighth of a turn */
+      sc=odd?Math.max(fd/H.W,fw/(H.D||H.W)):Math.max(fw/H.W,fd/(H.D||H.W)),   /* the plan drawn to this scale stays inside the plate */
+      
+      V=VIEW[SITE],t0=ctl.target.clone(),t1=B2T((x0+x1)/2,(y0+y1)/2,h),d0=cam.position.distanceTo(t0),dv1=H.d*sc*Math.tan(THREE.MathUtils.degToRad(H.fov/2))/tn,ce=Math.cos(V.el),se=Math.sin(V.el),t=new THREE.Vector3(),
+      sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+    document.body.classList.add("quiet");ctl.enabled=false;ctl.autoRotate=false;ctl.minDistance=1;ctl.maxDistance=1e5;post({type:"sm3d-diving",da,d0,d1:dv1,s:sc,tV:tn,pol:Math.PI/2-V.el,T0,T});
+    anim={T0,ms:T,t:0,f:u=>{const k=ease(u),kt=ease(Math.min(1,u/.5)),a=a0+da*k,d=d0*Math.pow(dv1/d0,k);t.lerpVectors(t0,t1,kt);ctl.target.copy(t);cam.position.set(t.x+d*ce*Math.sin(a),t.y+d*se,t.z+d*ce*Math.cos(a));
+        const cut=lerp(top0,h,sm(.03,.47,u)),bb=mixBox(b0,b,sm(0,.3,u));bb.cut=cut;setBox(bb);plates.children.forEach(m=>{const v=m.userData;m.visible=v.z0<cut-.05&&v.top>cut;m.position.y=cut-.06});
+        insK=1-kt;LIFT=(H.lift||0)*kt;view()},
+      done:()=>{ctl.enabled=true;done&&done(prev)}};
+    return true}
   if(!stage){veil.querySelector("b").textContent=label||"";veil.classList.add("on")}
   flyTo(B2T((x0+x1)/2,(y0+y1)/2,h),d1,az1,ms,k=>{const cut=lerp(top0,h,Math.min(1,k/.72)),bb=mixBox(b0,b,Math.min(1,k/.5));bb.cut=cut;setBox(bb);
       plates.children.forEach(m=>{const v=m.userData;m.visible=v.z0<cut-.05&&v.top>cut;m.position.y=cut-.06});
@@ -341,8 +355,9 @@ async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim
 /* ---------- loop ---------- */
 let lw=0,lh=0;
 /* the host page may cover the right edge with its own panel (INSET px): the picture is centred in what is left, and slides back to the true centre when insK goes to 0 */
-let INSET=0,insK=1;const vAsp=()=>Math.max(.3,((lw||1)-INSET*insK)/(lh||1));
-function view(){const s=Math.round(INSET*insK);if(s>0&&lw>s+120){cam.aspect=(lw+s)/lh;cam.setViewOffset(lw+s,lh,s,0,lw,lh)}else{if(cam.view&&cam.view.enabled)cam.clearViewOffset();cam.aspect=lw/lh}cam.updateProjectionMatrix();document.documentElement.style.setProperty("--inset",(s>0&&lw>s+120?s:0)+"px")}
+let INSET=0,insK=1,LIFT=0;const vAsp=()=>Math.max(.3,((lw||1)-INSET*insK)/(lh||1));
+function view(){let s=Math.round(INSET*insK);if(lw<=s+120)s=0;const ly=Math.round(lh*LIFT);   /* LIFT raises the picture the way the floor-plan page does */
+  if(s>0||ly){cam.aspect=(lw+s)/lh;cam.setViewOffset(lw+s,lh,s,ly,lw,lh)}else{if(cam.view&&cam.view.enabled)cam.clearViewOffset();cam.aspect=lw/lh}cam.updateProjectionMatrix();document.documentElement.style.setProperty("--inset",s+"px")}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;lw=w;lh=h;renderer.setSize(w,h,false);view()}
 addEventListener("resize",size);size();
 let paused=false;document.addEventListener("visibilitychange",()=>{paused=document.hidden});
@@ -360,7 +375,8 @@ function post(m){if(parent!==window)try{parent.postMessage(m,"*")}catch(e){}}
 addEventListener("message",e=>{const m=e.data||{};if(m.type==="sm3d-labels"){labelState=m.items||{};if(m.sel!==undefined){labelState.__sel=m.sel;if(m.sel&&ctl.autoRotate){ctl.autoRotate=false;spinBtn()}}paintLabels()}
   else if(m.type==="sm3d-site"&&SITES.includes(m.site)&&m.site!==SITE)load(m.site);
   else if(m.type==="sm3d-focus")focus(m.id||null);
-  else if(m.type==="sm3d-dive"){if(dive(m.id||(siteRec()&&siteRec().bid)||null,m.n,m.label,prev=>{post({type:"sm3d-dived"});setTimeout(()=>undive(prev),m.stage?1100:900)},!!m.stage)===false)post({type:"sm3d-dived"})}
+  else if(m.type==="sm3d-dive"){if(dive(m.id||(siteRec()&&siteRec().bid)||null,m.n,m.label,prev=>{post({type:"sm3d-dived"});setTimeout(()=>undive(prev),m.stage?1100:900)},m.home?m:!!m.stage)===false)post({type:"sm3d-dived"})}
+  else if(m.type==="sm3d-reset"){if(diving){anim=null;ctl.enabled=true;undive(divePrev)}}
   else if(m.type==="sm3d-inset"){const v=Math.max(0,+m.right||0);if(v!==INSET){INSET=v;if(lw)view();if(ready&&!FOCUS&&!anim&&!userMoved)setCam()}}
   else if(m.type==="sm3d-pause")paused=!!m.on});
 window.__sm3d={focus,dive,undive,openSheet,closeSheet,get anim(){return !!anim},get diving(){return diving},get focused(){return FOCUS},get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
