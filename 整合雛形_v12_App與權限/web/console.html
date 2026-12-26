@@ -455,6 +455,7 @@ html[data-theme=light] .pmsel.lv-book{color:#0f8f80}
   </header>
 
   <nav id="rail" class="glass">
+    <button class="fn" data-v="sites" aria-label="跨館總覽"><svg viewBox="0 0 24 24"><path d="M4 20V8l6-3v15M10 20V10l10-3v13M3 20h18"/><path d="M14 13h2M14 16.5h2"/></svg><span class="tip">跨館總覽</span></button>
     <button class="fn on" data-v="home" aria-label="即時現場"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 12.5 9 5 9-5M3 17l9 5 9-5"/></svg><span class="tip">即時現場</span></button>
     <button class="fn" data-v="cal" aria-label="預約總表"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2.5M13.5 14H16M8 17h2.5"/></svg><span class="tip">預約總表</span></button>
     <button class="fn" data-v="dev" aria-label="設備健康"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9zM9 1.5V4m6-2.5V4M9 20v2.5m6-2.5v2.5M1.5 9H4m-2.5 6H4m16-6h2.5M20 15h2.5"/></svg><span class="tip">設備健康</span></button>
@@ -493,6 +494,7 @@ html[data-theme=light] .pmsel.lv-book{color:#0f8f80}
           </div>
         </div>
 
+  <section class="view pad sheet glass" id="v-sites"></section>
   <section class="view pad sheet glass" id="v-cal"></section>
   <section class="view pad sheet glass" id="v-dev"></section>
   <section class="view pad sheet glass" id="v-stat"></section>
@@ -1375,11 +1377,11 @@ function renderRule(){var c=can('rule.edit'),h='<div class="vh"><div><b>規則�
   RSW2.forEach(function(r){var on=SM.d.rules[r[2]];h+='<div class="sn"><b>'+r[1]+'<span class="rid">'+r[0]+'</span></b><p>'+r[3]+'</p><div class="chips"><button class="chip'+(on?' on':'')+'" data-rk="'+r[2]+'" data-rv="1"'+(c?'':' disabled')+'>啟用</button><button class="chip'+(on?'':' on')+'" data-rk="'+r[2]+'" data-rv="0"'+(c?'':' disabled')+'>停用</button></div></div>'});
   var H=SM.d.rules.hist.slice(0,8);
   h+='</div><p class="note" style="margin:2rem 0 .8rem;font-size:1.3rem">變更紀錄</p><table><tr><th>時間</th><th>項目</th><th>變更</th><th>操作者</th></tr>'+(H.length?H.map(function(x){return '<tr><td class="tm">'+tmOf(x.at)+'</td><td>'+x.k+'</td><td class="tm">'+x.old+' → '+x.v+'</td><td>'+esc(x.by)+'</td></tr>'}).join(''):'<tr><td colspan="4">今天還沒有變更</td></tr>')+'</table>'+
-  '<p class="note" style="margin-top:2rem">分層：全部場域預設 → 空間類型（本頁）→ 單一空間（空間設定頁可覆寫寬限）。依單位或身分別的分層尚未納入。</p>';
+  '<p class="note" style="margin-top:2rem">分層：全部館別預設 → 空間類型（本頁）→ 單一空間（空間設定頁可覆寫寬限）。依單位或身分別的分層尚未納入。</p>';
   $('#v-rule').innerHTML=h}
 $('#v-rule').addEventListener('click',function(e){var c=e.target.closest('[data-rk]');if(!c||!can('rule.edit'))return;var k=c.dataset.rk,v=+c.dataset.rv;
   if(typeof SM.d.rules[k]==='boolean')v=!!v;var old=rget(k);if(old===v)return;var n=SM.setRule(k,v,ADMIN);
-  logA('系統操作','規則變更：'+k+' '+old+' → '+v+(typeof n==='number'?'（套用到 '+n+' 筆尚未開始的預約）':''),'','全部場域',k.indexOf('grace')===0||k==='early'?'R-01':'R-08');
+  logA('系統操作','規則變更：'+k+' '+old+' → '+v+(typeof n==='number'?'（套用到 '+n+' 筆尚未開始的預約）':''),'','全部館別',k.indexOf('grace')===0||k==='early'?'R-01':'R-08');
   syncRule();commit();_toast('已更新'+(typeof n==='number'?'，'+n+' 筆尚未開始的預約改用新寬限':'')+' · 已記錄')});
 
 /* ───────── 人員與申請 ───────── */
@@ -1491,8 +1493,8 @@ function renderNoti(){var d=SM.d,h='<div class="vh"><div><b>通知與公告</b><
   if(NT==='log'){var L=d.notis.filter(function(n){return NF==='all'||(NF==='fail'?n.dl.some(function(c){return c[1]==='fail'}):n.dl.some(function(c){return c[1]==='held'}))});
     h+='<div class="chips" style="margin:-.6rem 0 1.4rem">'+[['all','全部'],['fail','送達失敗'],['held','靜音延後']].map(function(f){return '<button class="chip'+(NF===f[0]?' on':'')+'" data-nf="'+f[0]+'">'+f[1]+'</button>'}).join('')+'</div><table><tr><th>時間</th><th>對象</th><th>事件</th><th>內容</th><th>管道結果</th><th></th></tr>'+
       (L.length?L.slice(0,80).map(function(n){var f=n.dl.some(function(c){return c[1]==='fail'});return '<tr><td class="tm">'+tmOf(n.t)+'</td><td><b>'+esc(n.u?SM.uname(n.u):n.to)+'</b></td><td>'+SM.EVK[n.ev][1]+'</td><td>'+esc(n.title)+'<br><span class="note">發送：'+esc(n.by||'系統')+'</span></td><td><div class="chips" style="margin:0">'+n.dl.map(function(c){return '<span class="st'+(c[1]==='fail'?' bad':c[1]==='held'?' wait':' live')+'"><i></i>'+SM.CHN[c[0]]+(c[1]==='fail'?'：'+c[2]:c[1]==='held'?'：07:00 送出':'')+'</span>'}).join('')+'</div></td><td>'+(f?'<button data-rt="'+n.id+'"'+dis('noti.retry')+'>重送</button>':'')+'</td></tr>'}).join(''):'<tr><td colspan="6">沒有符合的通知</td></tr>')+'</table><p class="note" style="margin-top:1.6rem">每則通知都保留各管道的送達結果，可作為申訴佐證（決策：通知沒送達不影響違規判定，但保留紀錄）。缺少手機或 Email 的帳號會顯示失敗原因，請到「人員與申請」補資料。</p>'}
-  else if(NT==='news'){var c=can('notice.publish');h+=(c?'<div class="sn" style="margin-bottom:1.6rem"><b>發布公告</b><div class="frm" style="margin-top:1rem"><select id="nwc"><option>場域公告</option><option>系統公告</option><option>規定更新</option></select><select id="nws"><option>全部</option>'+Object.keys(d.sites).map(function(k){return '<option>'+k+'</option>'}).join('')+'</select><input id="nwt" placeholder="標題" style="flex:1;min-width:22rem"></div><textarea id="nwb" class="ta" placeholder="內容"></textarea><div class="frm"><label class="ck"><input type="checkbox" id="nwn" checked>同時通知使用者（依各人的通知設定）</label><button class="btn pri" data-pub>發布</button></div></div>':'<p class="note">目前角色不能發布公告。</p>')+
-    '<table><tr><th>日期</th><th>類別</th><th>標題</th><th>場域</th><th>發布者</th><th></th></tr>'+d.news.slice().sort(function(a,b){return b.date.localeCompare(a.date)}).map(function(n){return '<tr><td class="tm">'+sd(n.date)+'</td><td>'+esc(n.cat)+'</td><td><b>'+esc(n.title)+'</b><br><span class="note">'+esc(n.body)+'</span></td><td>'+esc(n.site)+'</td><td>'+esc(n.by)+'</td><td><button data-delnews="'+n.id+'"'+dis('notice.publish')+'>下架</button></td></tr>'}).join('')+'</table>'}
+  else if(NT==='news'){var c=can('notice.publish');h+=(c?'<div class="sn" style="margin-bottom:1.6rem"><b>發布公告</b><div class="frm" style="margin-top:1rem"><select id="nwc"><option>館別公告</option><option>系統公告</option><option>規定更新</option></select><select id="nws"><option>全部</option>'+Object.keys(d.sites).map(function(k){return '<option>'+k+'</option>'}).join('')+'</select><input id="nwt" placeholder="標題" style="flex:1;min-width:22rem"></div><textarea id="nwb" class="ta" placeholder="內容"></textarea><div class="frm"><label class="ck"><input type="checkbox" id="nwn" checked>同時通知使用者（依各人的通知設定）</label><button class="btn pri" data-pub>發布</button></div></div>':'<p class="note">目前角色不能發布公告。</p>')+
+    '<table><tr><th>日期</th><th>類別</th><th>標題</th><th>館別</th><th>發布者</th><th></th></tr>'+d.news.slice().sort(function(a,b){return b.date.localeCompare(a.date)}).map(function(n){return '<tr><td class="tm">'+sd(n.date)+'</td><td>'+esc(n.cat)+'</td><td><b>'+esc(n.title)+'</b><br><span class="note">'+esc(n.body)+'</span></td><td>'+esc(n.site)+'</td><td>'+esc(n.by)+'</td><td><button data-delnews="'+n.id+'"'+dis('notice.publish')+'>下架</button></td></tr>'}).join('')+'</table>'}
   else{var ch=SM.SITE[d.ctype].ch,cats=[];Object.keys(SM.EVK).forEach(function(k){if(cats.indexOf(SM.EVK[k][0])<0)cats.push(SM.EVK[k][0])});
     h+='<div class="chips" style="margin:-.6rem 0 1.4rem">'+Object.keys(SM.SITE).map(function(k){return '<button class="chip'+(d.ctype===k?' on':'')+'" data-ct="'+k+'"'+(can('rule.edit')?'':' disabled')+'>'+SM.SITE[k].n+'</button>'}).join('')+'</div><table><tr><th>事件</th>'+ch.map(function(c){return '<th>'+SM.CHN[c]+'</th>'}).join('')+'</tr>';
     var def=SM.nset(null);cats.forEach(function(c){h+='<tr><td colspan="'+(ch.length+1)+'" class="note" style="padding-top:1.2rem">'+c+'</td></tr>';Object.keys(SM.EVK).filter(function(k){return SM.EVK[k][0]===c}).forEach(function(k){h+='<tr><td>'+SM.EVK[k][1]+(SM.EVK[k][2]?' <span class="note">必要</span>':'')+'</td>'+ch.map(function(c2){var L=SM.locked(k,c2),on=def.m[k][c2];return '<td>'+(L?'<span class="st live"><i></i>必送</span>':on?'<span class="st"><i></i>預設開</span>':'<span class="note">預設關</span>')+'</td>'}).join('')+'</tr>'})});
@@ -1500,7 +1502,7 @@ function renderNoti(){var d=SM.d,h='<div class="vh"><div><b>通知與公告</b><
   $('#v-noti').innerHTML=h}
 $('#v-noti').addEventListener('click',function(e){var t=e.target.closest('button');if(!t||t.disabled)return;var D=t.dataset;
   if(D.nt){NT=D.nt;renderNoti();return}if(D.nf){NF=D.nf;renderNoti();return}
-  if(D.ct){SM.d.ctype=D.ct;logA('系統操作','客戶類型改為「'+SM.SITE[D.ct].n+'」，通知管道與登入方式隨之調整','—','全部場域','—');commit();return}
+  if(D.ct){SM.d.ctype=D.ct;logA('系統操作','客戶類型改為「'+SM.SITE[D.ct].n+'」，通知管道與登入方式隨之調整','—','全部館別','—');commit();return}
   if(D.rt){var n=SM.d.notis.filter(function(x){return x.id===D.rt})[0];n.dl.forEach(function(c){if(c[1]==='fail'){c[1]='ok';c[2]='已重送'}});logA('系統操作','重送通知：'+n.title,n.u?SM.uname(n.u):n.to,'—','—');commit();_toast('已重送（示意）');return}
   if('pub' in D){var ti=$('#nwt').value.trim(),bd=$('#nwb').value.trim();if(!ti||!bd){_toast('請填寫標題與內容');return}
     var nw={id:SM.id('N'),date:SM.TODAY,cat:$('#nwc').value,title:ti,body:bd,site:$('#nws').value,by:ADMIN,at:new Date().toISOString()};SM.d.news.unshift(nw);var cnt=0;
@@ -1619,14 +1621,14 @@ function refresh(){
 if((location.hash||'').slice(1)==='ai')setTimeout(function(){setView('ai')},80);
 
 
-/* ───────── v12: 空間權限（身分群組 × 空間政策）、需審核預約、場域與邀請碼、門禁刷卡測試 ───────── */
+/* ───────── v12: 空間權限（身分群組 × 空間政策）、需審核預約、館別與邀請碼、門禁刷卡測試 ───────── */
 var PMT='matrix',PKEEP=true,PTEST={u:'u1',sid:'5F-R-12'};
-var PMTS=[['matrix','權限矩陣'],['pend','預約審核'],['member','身分群組'],['site','場域與邀請碼'],['door','門禁測試']];
+var PMTS=[['matrix','權限矩陣'],['pend','預約審核'],['member','身分群組'],['site','館別與邀請碼'],['door','門禁測試']];
 WIDE.push('perm');
 var LVO=[['book','可預約'],['approve','需審核'],['view','僅可查看'],['hidden','不顯示']];
 function gName(id){var g=SM.d.groups.filter(function(x){return x.id===id})[0];return g?g.n:id}
 function renderPerm(){var d=SM.d,pend=d.bk.filter(function(b){return b.st==='pend'}).sort(function(a,b){return (a.date+hm(a.s)).localeCompare(b.date+hm(b.s))});
-  var h='<div class="vh"><div><b>空間權限</b><small>App 加入場域後，依身分群組決定能預約哪些空間；權限同步到門禁白名單</small></div></div>'+vtabs(PMTS.map(function(t){return t[0]==='pend'&&pend.length?[t[0],t[1]+' '+pend.length]:t}),PMT,'pmt');
+  var h='<div class="vh"><div><b>空間權限</b><small>App 加入館別後，依身分群組決定能預約哪些空間；權限同步到門禁白名單</small></div></div>'+vtabs(PMTS.map(function(t){return t[0]==='pend'&&pend.length?[t[0],t[1]+' '+pend.length]:t}),PMT,'pmt');
   if(PMT==='matrix'){
     h+='<table><tr><th>空間政策（由上而下比對）</th><th>適用範圍</th>'+d.groups.map(function(g){return '<th>'+esc(g.n)+'</th>'}).join('')+'</tr>'+d.policies.map(function(p){var m=p.m,sc=m.ids?'指定空間 '+m.ids.join('、'):m.where?m.where:m.type?({seat:'所有座位',room:'所有會議室',booth:'所有電話亭與專注艙'})[m.type]:'其他全部';
       return '<tr><td><b>'+esc(p.n)+'</b></td><td class="tm">'+esc(sc)+'</td>'+d.groups.map(function(g){var v=p.lv[g.id]||'hidden';return '<td><select class="pmsel lv-'+v+'" data-pp="'+p.id+'" data-pg="'+g.id+'"'+(can('space.edit')?'':' disabled')+'>'+LVO.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===v?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td>'}).join('')+'</tr>'}).join('')+'</table>'+
@@ -1639,12 +1641,12 @@ function renderPerm(){var d=SM.d,pend=d.bk.filter(function(b){return b.st==='pen
       '<table style="margin-top:1.6rem"><tr><th>成員</th><th>單位</th><th>身分群組</th><th>期限</th><th></th></tr>'+d.members.map(function(m,i){var x=d.users[m.u]||{};return '<tr><td><b>'+esc(x.name||m.u)+'</b></td><td>'+esc(x.unit||'')+'</td><td>'+esc(gName(m.g))+'</td><td class="tm">'+(m.until?sd(m.until)+(m.until<SM.TODAY?' <span class="st bad"><i></i>已到期</span>':exp(m.until)?' <span class="st wait"><i></i>即將到期</span>':''):'無期限')+'</td><td><button data-mext="'+i+'"'+dis('acct.edit')+'>延長 30 天</button> <button data-mdel="'+i+'"'+dis('acct.edit')+'>移除</button></td></tr>'}).join('')+'</table>'+
       '<form class="frm" id="maddf"><label>新增：</label><select id="madu">'+Object.keys(d.users).map(function(u){return '<option value="'+u+'">'+esc(d.users[u].name)+'</option>'}).join('')+'</select><select id="madg">'+d.groups.filter(function(g){return !g.auto}).map(function(g){return '<option value="'+g.id+'">'+esc(g.n)+'</option>'}).join('')+'</select><input type="date" id="madt" min="'+SM.TODAY+'"><button class="btn pri" type="submit"'+dis('acct.edit')+'>加入群組</button></form>'}
   else if(PMT==='site'){
-    h+='<table><tr><th>場域</th><th>加入方式</th><th>邀請碼</th><th>已加入人數</th><th></th></tr>'+Object.keys(d.sitesJoin).map(function(k){var j=d.sitesJoin[k],n=Object.keys(d.users).filter(function(u){return (d.users[u].sites||[]).indexOf(k)>=0}).length;return '<tr><td><b>'+esc(k)+'</b></td><td>'+esc(j.how)+'</td><td class="tm"><b>'+(j.code||'—')+'</b></td><td class="tm">'+n+'</td><td>'+(j.code?'<button data-rcode="'+esc(k)+'"'+dis('space.edit')+'>重新產生邀請碼</button>':'')+'</td></tr>'}).join('')+'</table>'+
-      '<p class="note" style="margin-top:1.4rem">使用者下載同一個 SpaceMe App 後加入場域：學校或公司帳號單一登入會自動加入並帶入身分群組；外部人士用邀請碼或掃描場域 QR。重新產生邀請碼後，舊碼立即失效。</p>'}
+    h+='<table><tr><th>館別</th><th>加入方式</th><th>邀請碼</th><th>已加入人數</th><th></th></tr>'+Object.keys(d.sitesJoin).map(function(k){var j=d.sitesJoin[k],n=Object.keys(d.users).filter(function(u){return (d.users[u].sites||[]).indexOf(k)>=0}).length;return '<tr><td><b>'+esc(k)+'</b></td><td>'+esc(j.how)+'</td><td class="tm"><b>'+(j.code||'—')+'</b></td><td class="tm">'+n+'</td><td>'+(j.code?'<button data-rcode="'+esc(k)+'"'+dis('space.edit')+'>重新產生邀請碼</button>':'')+'</td></tr>'}).join('')+'</table>'+
+      '<p class="note" style="margin-top:1.4rem">使用者下載同一個 SpaceMe App 後加入館別：學校或公司帳號單一登入會自動加入並帶入身分群組；外部人士用邀請碼或掃描館別 QR。重新產生邀請碼後，舊碼立即失效。</p>'}
   else if(PMT==='door'){var sids=Object.keys(SM.SPACES),r=SM.perm(PTEST.u,PTEST.sid),bk=d.bk.filter(function(b){return b.u===PTEST.u&&b.id===PTEST.sid&&b.date===SM.TODAY&&(b.st==='wait'||b.st==='in')})[0];
     var ok=r.lv==='book'||(r.lv==='approve'&&bk)||(bk&&r.lv!=='hidden');
     h+='<form class="frm" id="dtf"><label>持卡人</label><select id="dtu">'+Object.keys(d.users).map(function(u){return '<option value="'+u+'"'+(u===PTEST.u?' selected':'')+'>'+esc(d.users[u].name)+'</option>'}).join('')+'</select><label>門口</label><select id="dts">'+sids.map(function(s){return '<option value="'+s+'"'+(s===PTEST.sid?' selected':'')+'>'+esc(SM.SPACES[s][0]+'（'+SM.SPACES[s][2]+'）')+'</option>'}).join('')+'</select><button class="btn pri" type="submit">模擬刷卡</button></form>'+
-      '<div class="sn" style="margin-top:1.6rem;padding:2rem"><span class="st '+(ok?'live':'bad')+'"><i></i>'+(ok?'允許進入':'拒絕進入')+'</span><b style="display:block;font-size:2rem;margin-top:1rem">'+esc(SM.uname(PTEST.u))+' → '+esc(SM.SPACES[PTEST.sid][0])+'</b><p class="note" style="margin-top:.8rem">權限：'+SM.LVN[r.lv]+(r.why?'（'+esc(r.why)+'）':'')+(bk?'；今天有預約 '+hm(bk.s)+'–'+hm(bk.e):'')+'</p><p class="note">判斷順序：已加入場域 → 身分群組權限 → 是否在預約時段（示意）。正式版由 IoT 中台把白名單同步到讀卡機，離線時讀卡機用最後一次同步的名單。</p></div>'}
+      '<div class="sn" style="margin-top:1.6rem;padding:2rem"><span class="st '+(ok?'live':'bad')+'"><i></i>'+(ok?'允許進入':'拒絕進入')+'</span><b style="display:block;font-size:2rem;margin-top:1rem">'+esc(SM.uname(PTEST.u))+' → '+esc(SM.SPACES[PTEST.sid][0])+'</b><p class="note" style="margin-top:.8rem">權限：'+SM.LVN[r.lv]+(r.why?'（'+esc(r.why)+'）':'')+(bk?'；今天有預約 '+hm(bk.s)+'–'+hm(bk.e):'')+'</p><p class="note">判斷順序：已加入館別 → 身分群組權限 → 是否在預約時段（示意）。正式版由 IoT 中台把白名單同步到讀卡機，離線時讀卡機用最後一次同步的名單。</p></div>'}
   $('#v-perm').innerHTML=h}
 $('#v-perm').addEventListener('change',function(e){var t=e.target;if(!t.dataset.pp)return;var p=SM.d.policies.filter(function(x){return x.id===t.dataset.pp})[0],g=t.dataset.pg,old=p.lv[g]||'hidden',nv=t.value,by=ADMIN+'（'+ROLE_N()+'）';
   ask('把「'+p.n+'」的「'+gName(g)+'」改為「'+SM.LVN[nv]+'」？','原本為「'+SM.LVN[old]+'」。若權限調降，已存在的未來預約會'+(PKEEP?'保留並通知本人':'取消並通知本人')+'；門禁白名單同步更新。','確認變更',function(){var r=SM.setPolicyLv(p.id,g,nv,by,PKEEP);commit();_toast('權限已更新，影響 '+r.n+' 筆未來預約 · 已記錄')});
@@ -1659,11 +1661,70 @@ $('#v-perm').addEventListener('click',function(e){var t=e.target.closest('button
   if(D.pno){askR('駁回這筆預約申請？','申請人會收到推播與站內通知，不記違規。','駁回','駁回原因，例：該時段已保留給董事會',function(rr){SM.approveBk(D.pno,false,by,rr);commit();_toast('已駁回並通知申請人 · 已記錄')});return}
   if(D.mext){var m=SM.d.members[+D.mext];m.until=SM.addDays(m.until&&m.until>SM.TODAY?m.until:SM.TODAY,30);SM.audit('帳號與權限','延長身分群組「'+gName(m.g)+'」至 '+m.until,SM.uname(m.u),'—','R-10',by);commit();_toast('已延長至 '+sd(m.until)+' · 已記錄');return}
   if(D.mdel){var m2=SM.d.members[+D.mdel];ask('把 '+SM.uname(m2.u)+' 移出「'+gName(m2.g)+'」？','權限立即收回，門禁白名單同步更新。','移除',function(){SM.d.members.splice(+D.mdel,1);SM.audit('帳號與權限','移出身分群組「'+gName(m2.g)+'」',SM.uname(m2.u),'—','R-10',by);commit();_toast('已移除 · 已記錄')});return}
-  if(D.rcode){var k=D.rcode,c='SM'+Math.random().toString(36).slice(2,8).toUpperCase();ask('重新產生「'+k+'」的邀請碼？','舊碼 '+SM.d.sitesJoin[k].code+' 立即失效，已加入的人不受影響。','重新產生',function(){SM.d.sitesJoin[k].code=c;SM.audit('帳號與權限','重新產生場域邀請碼','—',k,'R-10',by);commit();_toast('新邀請碼 '+c+' · 已記錄')});return}});
+  if(D.rcode){var k=D.rcode,c='SM'+Math.random().toString(36).slice(2,8).toUpperCase();ask('重新產生「'+k+'」的邀請碼？','舊碼 '+SM.d.sitesJoin[k].code+' 立即失效，已加入的人不受影響。','重新產生',function(){SM.d.sitesJoin[k].code=c;SM.audit('帳號與權限','重新產生館別邀請碼','—',k,'R-10',by);commit();_toast('新邀請碼 '+c+' · 已記錄')});return}});
 var _refresh12=refresh;
 refresh=function(){SM.expirePend();_refresh12();if(S.view==='perm'){var ae=document.activeElement;if(!(ae&&$('#v-perm').contains(ae)&&/INPUT|SELECT/.test(ae.tagName)))renderPerm()}
   try{var bd=document.querySelector('.fn[data-v="perm"] i.bdg'),n=SM.d.bk.filter(function(b){return b.st==='pend'}).length;if(bd){bd.textContent=n||'';bd.hidden=!n}}catch(x){}};
 if((location.hash||'').slice(1)==='perm')setTimeout(function(){setView('perm')},90);
+
+/* v13: 館別切換與跨館總覽（跨館異地管理）。資料為示意。 */
+var MVS=[{id:'總部園區',kind:'多棟園區',city:'台北南港',bl:7,fl:9},{id:'東區據點',kind:'單棟',city:'台北信義',bl:1,fl:1},{id:'南部分館',kind:'異地分館',city:'高雄前鎮',bl:1,fl:1}];
+var MVB=[['A','行政總部',22,32.5,13],['B','會議中心',9,45.7,29.6],['C','研發大樓',18,57.4,25],['D','共享辦公',12,75.1,39.3],['E','員工會所',4,20,50.1],['F','圖書館',4,30.2,57.2],['G','多功能大廳',3,67.1,64]];
+var MVSCOPE={sys:null,audit:null,site:['總部園區','東區據點'],desk:['總部園區']};
+var C3D='../../campus3d/index.html',c3f=null,c3ready=false,c3lab='';  /* 園區 3D 檢視器 */
+var SITE_CUR=sessionStorage.getItem('sm13-site')||'總部園區';
+function mvOK(){var a=MVSCOPE[ROLE];return MVS.filter(function(s){return !a||a.indexOf(s.id)>=0})}
+function mvR(k,lo,hi){return lo+SM.h32(k+SM.TODAY)%(hi-lo+1)}
+function mvStat(s){var bk=SM.d.bk.filter(function(b){return b.date===SM.TODAY&&b.st!=='cancel'&&b.st!=='rej'&&SM.siteOf(b.id)===s.id});
+  var h=SM.hours(s.id,SM.TODAY),base=s.id==='總部園區'?0:mvR(s.id+'bk',14,38);
+  return {bk:bk.length+base+(s.id==='總部園區'?mvR('hqx',60,110):0),pend:SM.d.bk.filter(function(b){return b.st==='pend'&&SM.siteOf(b.id)===s.id}).length,use:mvR(s.id+'use',46,81),miss:mvR(s.id+'miss',2,9),
+    dev:s.id==='總部園區'?2:s.id==='南部分館'?1:0,hours:h.closed?'今日休館':hm(h.open)+'–'+hm(h.close),closed:h.closed}}
+function mvBld(b){var u=mvR('b'+b[0],38,86),d=b[0]==='C'?1:b[0]==='F'?1:0;return {use:u,bk:mvR('bb'+b[0],6,34),dev:d,st:d?'warn':u>80?'busy':'ok'}}
+function drawSiteSw(){var w=$('#sitesw');if(!w)return;var L=mvOK();if(!L.some(function(s){return s.id===SITE_CUR})){SITE_CUR=L[0].id;sessionStorage.setItem('sm13-site',SITE_CUR)}
+  w.querySelector('b').textContent=SITE_CUR;
+  $('#sitemenu').innerHTML='<p>館別</p><button type="button" data-sall><span>全部館別<small>跨館總覽</small></span><em>'+L.length+' 個</em></button>'+L.map(function(s){return '<button type="button" data-sid="'+s.id+'" aria-current="'+(s.id===SITE_CUR)+'"><span>'+s.id+'<small>'+s.kind+' · '+s.city+'</small></span><em>'+(s.bl>1?s.bl+' 棟':'單棟')+'</em></button>'}).join('')+
+    (L.length<MVS.length?'<p class="note" style="margin:.6rem 1.2rem 0">目前角色只管理被指派的館別。</p>':'');
+  var em=document.querySelector('#brand em');if(em)em.textContent='SpaceMe · '+SITE_CUR+(SITE_CUR==='總部園區'?' A棟':'')+' · v12 整合雛形';
+  var nb=$('#sitenote');if(nb){nb.hidden=SITE_CUR==='總部園區';nb.textContent='「'+SITE_CUR+'」的 3D 現場尚未建置，畫面沿用總部園區 A棟（示意）'}}
+function setSite(id){SITE_CUR=id;sessionStorage.setItem('sm13-site',id);drawSiteSw();$('#sitemenu').hidden=true;_toast('已切換館別：'+id);if(S.view==='sites')renderSites()}
+function renderSites(){var L=mvOK(),T={bk:0,pend:0,dev:0},bl=0,cards='',rows='';
+  L.forEach(function(s){var x=mvStat(s);T.bk+=x.bk;T.pend+=x.pend;T.dev+=x.dev;bl+=s.bl;
+    cards+='<article class="sc'+(s.id===SITE_CUR?' on':'')+'"><header><div><b>'+s.id+'</b><small>'+s.kind+' · '+s.city+' · '+(s.bl>1?s.bl+' 棟':'單棟')+'</small></div><span class="st'+(x.closed?'':x.dev?' wait':' live')+'"><i></i>'+(x.closed?'今日休館':x.dev?'設備注意':'運作正常')+'</span></header>'+
+      '<div class="sk"><div><small>今日預約</small><b>'+x.bk+'</b></div><div><small>使用率</small><b>'+x.use+'<em>%</em></b></div><div><small>待審核</small><b>'+x.pend+'</b></div><div'+(x.dev?' class="bad"':'')+'><small>設備異常</small><b>'+x.dev+'</b></div></div>'+
+      '<footer><span class="note">開放 '+x.hours+'</span><button type="button" class="btn'+(s.id===SITE_CUR?'':' pri')+'" data-enter="'+s.id+'">'+(s.id===SITE_CUR?'目前館別 · 看現場':'切換到這個館別')+'</button></footer></article>';
+    rows+='<tr><td><b>'+s.id+'</b></td><td>'+s.kind+'</td><td>'+x.hours+'</td><td>'+x.bk+'</td><td>'+x.use+'%</td><td>'+x.miss+'%</td><td>'+(x.dev?'<span class="st wait"><i></i>'+x.dev+' 件</span>':'—')+'</td></tr>'});
+  var camp=L.some(function(s){return s.id==='總部園區'}),h='<div class="vh"><div><b>跨館總覽</b><small>'+ROLE_N()+' · 可管理 '+L.length+' 個館別、'+bl+' 棟 · 今日截至 '+hm(S.t)+' · 示意資料</small></div></div>'+
+    '<div class="kr"><div class="sn"><small>館別</small><b>'+L.length+'<em>個</em></b></div><div class="sn"><small>今日預約</small><b>'+T.bk+'<em>筆</em></b></div><div class="sn'+(T.pend?' bad':'')+'"><small>待審核</small><b>'+T.pend+'<em>筆</em></b></div><div class="sn'+(T.dev?' bad':'')+'"><small>設備異常</small><b>'+T.dev+'<em>件</em></b></div></div>'+
+    '<div class="scs">'+cards+'</div>';
+  var tab=camp?'<table><tr><th>棟別</th><th>用途</th><th>樓層</th><th>今日預約</th><th>使用率</th><th>狀態</th></tr>'+MVB.map(function(b){var x=mvBld(b);return '<tr data-cbr="'+b[0]+'"'+(c3sel===b[0]?' class="hl"':'')+'><td><b>'+b[0]+'棟</b></td><td>'+b[1]+'</td><td>'+b[2]+' 層</td><td>'+x.bk+'</td><td>'+x.use+'%</td><td><span class="st '+(x.st==='warn'?'wait':x.st==='busy'?'away':'live')+'"><i></i>'+(x.st==='warn'?'設備注意':x.st==='busy'?'接近滿載':'正常')+'</span></td></tr>'}).join('')+'</table>':'';
+  var bot='<div class="vh" style="margin-top:2.8rem"><div><b style="font-size:1.9rem">跨館比較</b><small>同一套規則，各館別可設定自己的開放時間</small></div></div><table><tr><th>館別</th><th>類型</th><th>今日開放</th><th>今日預約</th><th>使用率</th><th>未報到率</th><th>設備異常</th></tr>'+rows+'</table>'+
+    '<p class="note" style="margin-top:2rem">規則分兩層：全域規則適用所有館別，各館別可覆寫開放時間與寬限時間。系統管理員看全部館別，館別管理員只看被指派的館別。除 A棟 的預約筆數外，數字為示意。</p>';
+  /* the 3D view lives in a part that is not re-rendered, so a data refresh does not reload the model */
+  var V=$('#v-sites');if(!V.querySelector('[data-p=top]'))V.innerHTML='<div data-p="top"></div><div data-p="camp" hidden><div class="vh" style="margin-top:2.8rem"><div><b style="font-size:1.9rem">總部園區 · 各棟現況</b><small>園區模型可拖曳旋轉、縮放，點棟別看摘要</small></div></div><div class="cmp"><div class="cmap"></div><div data-p="ctab" style="display:contents"></div></div></div><div data-p="bot"></div>';
+  V.querySelector('[data-p=top]').innerHTML=h;V.querySelector('[data-p=ctab]').innerHTML=tab;V.querySelector('[data-p=bot]').innerHTML=bot;V.querySelector('[data-p=camp]').hidden=!camp;
+  if(camp){if(!c3f){c3f=document.createElement('iframe');c3f.title='總部園區 3D 模型，可拖曳旋轉';c3f.src=C3D+'?embed=1&site=hq';V.querySelector('.cmap').appendChild(c3f)}c3labels()}}
+var c3sel=null;
+function c3labels(){if(!c3f||!c3ready)return;var it={};MVB.forEach(function(b){var x=mvBld(b);it[b[0]]={text:b[0]+'棟 '+x.use+'%',sub:'',st:x.st||'ok'}});
+  var m={type:'sm3d-labels',items:it,sel:c3sel},k=JSON.stringify(m);if(k!==c3lab){c3lab=k;try{c3f.contentWindow.postMessage(m,'*')}catch(e){}}}
+function c3pick(k){var B=MVB.filter(function(x){return x[0]===k})[0];if(!B)return;var x=mvBld(B);c3sel=k;_toast(k+'棟 '+B[1]+'：'+B[2]+' 層，今日預約 '+x.bk+' 筆，使用率 '+x.use+'%'+(x.dev?'，設備異常 '+x.dev+' 件':''));
+  [].forEach.call(document.querySelectorAll('#v-sites [data-cbr]'),function(r){r.classList.toggle('hl',r.dataset.cbr===k)});c3labels()}
+window.addEventListener('message',function(e){if(!c3f||e.source!==c3f.contentWindow)return;var m=e.data||{};if(m.type==='sm3d-ready'){c3ready=true;c3lab='';c3labels()}else if(m.type==='sm3d-pick')c3pick(m.id)});
+
+(function(){var tr=$('#tr'),w=document.createElement('div');w.id='sitesw';w.className='glass';w.setAttribute('role','button');w.tabIndex=0;w.setAttribute('aria-haspopup','menu');w.title='切換館別';
+  w.innerHTML='<svg viewBox="0 0 24 24" class="ic"><path d="M4 20V8l6-3v15M10 20V10l10-3v13M3 20h18"/></svg><div><small>館別</small><b></b></div><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>';
+  tr.insertBefore(w,tr.firstChild);var m=document.createElement('div');m.id='sitemenu';m.className='glass';m.hidden=true;m.setAttribute('role','menu');$('#app').appendChild(m);
+  var nb=document.createElement('div');nb.id='sitenote';nb.className='glass';nb.hidden=true;$('#app').appendChild(nb);
+  function tog(o){m.hidden=o===undefined?!m.hidden:!o;if(!m.hidden){var r=w.getBoundingClientRect(),a=$('#app').getBoundingClientRect();m.style.top=(r.bottom-a.top+8)+'px';m.style.right=Math.max(8,a.right-r.right)+'px'}}
+  w.addEventListener('click',function(e){e.stopPropagation();tog()});w.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog()}});
+  m.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if('sall' in b.dataset){m.hidden=true;setView('sites')}else if(b.dataset.sid)setSite(b.dataset.sid)});
+  document.addEventListener('click',function(e){if(!m.hidden&&!m.contains(e.target)&&!w.contains(e.target))m.hidden=true});
+  $('#v-sites').addEventListener('click',function(e){var b=e.target.closest('[data-enter]');if(b){var id=b.dataset.enter;if(id!==SITE_CUR)setSite(id);else setView('home');return}
+    var c=e.target.closest('[data-cbr]');if(c)c3pick(c.dataset.cbr)})})();
+WIDE.push('sites');
+var _refresh13=refresh;
+refresh=function(){_refresh13();drawSiteSw();if(S.view==='sites')renderSites()};
+drawSiteSw();
+if((location.hash||'').slice(1)==='sites')setTimeout(function(){setView('sites')},110);
 
 window.__spaceme={S:S,select:select,setView:setView,setFloor:setFloor,refresh:refresh,get G(){return G}};
 })();
@@ -1716,6 +1777,49 @@ body.light .pmsel.lv-book{color:#0b7567;border-color:#0b756766}body.light .pmsel
   table.mt td:not([data-l]){display:flex;flex-wrap:wrap;gap:.6rem}table.mt td:empty{display:none}
   table.mt td>*{justify-self:start}table.mt td button{white-space:nowrap}
   .mtv{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;min-width:0}
+}
+</style>
+<style id="mv13css">
+/* v13 館別切換與跨館總覽 */
+#sitesw{height:6rem;border-radius:3rem;padding:0 1.6rem 0 1.8rem;display:flex;align-items:center;gap:1rem;cursor:pointer}
+#sitesw:hover{filter:brightness(1.08)}
+#sitesw small{display:block;font-size:1.1rem;font-weight:700;color:var(--dimtx)}#sitesw b{display:block;font-size:1.4rem;font-weight:700;line-height:1.2;white-space:nowrap}
+#sitesw svg{width:1.6rem;height:1.6rem;stroke:var(--mut);fill:none;stroke-width:2;flex:none}#sitesw svg.ic{width:2.2rem;height:2.2rem;stroke:currentColor;stroke-width:1.7}
+#sitemenu{position:absolute;min-width:30rem;padding:1rem;border-radius:2.4rem;z-index:40;display:grid;gap:.3rem;background:var(--dlgbg)}
+#sitemenu[hidden]{display:none}
+#sitemenu p{margin:.6rem 1.2rem .2rem;font-size:1.1rem;font-weight:700;color:var(--dimtx)}
+#sitemenu button{display:flex;align-items:center;justify-content:space-between;gap:1.6rem;padding:1rem 1.4rem;border-radius:1.6rem;text-align:left;font-size:1.4rem;font-weight:700;width:100%}
+#sitemenu button:hover{background:var(--w10)}
+#sitemenu button[aria-current=true]{background:var(--solid);color:var(--solidfg)}
+#sitemenu button small{display:block;font-size:1.1rem;font-weight:600;color:var(--dimtx)}#sitemenu button[aria-current=true] small{color:inherit;opacity:.7}
+#sitemenu button em{font-style:normal;font-size:1.15rem;font-weight:700;color:var(--dimtx);white-space:nowrap}#sitemenu button[aria-current=true] em{color:inherit;opacity:.7}
+#sitenote{position:absolute;left:10.4rem;top:15.4rem;padding:.9rem 1.8rem;border-radius:2rem;font-size:1.2rem;font-weight:700;color:var(--amb);z-index:6;white-space:nowrap;max-width:calc(100% - 3.2rem);overflow:hidden;text-overflow:ellipsis}
+#sitenote[hidden],body.sheet #sitenote{display:none}
+.scs{display:grid;grid-template-columns:repeat(auto-fit,minmax(30rem,1fr));gap:1.4rem}
+.sc{border-radius:2.2rem;background:var(--card);border:1px solid var(--cardb);padding:1.8rem;display:grid;gap:1.4rem}
+.sc.on{border-color:var(--m3);box-shadow:inset 0 0 0 1px var(--m3)}
+.sc header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.sc header b{display:block;font-size:1.9rem;font-weight:700}.sc header small{font-size:1.15rem;font-weight:600;color:var(--dimtx)}
+.sk{display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.sk>div{padding:.9rem 1rem;border-radius:1.3rem;background:var(--w08)}
+.sk small{display:block;font-size:1.05rem;font-weight:700;color:var(--dimtx);white-space:nowrap}.sk b{font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums}.sk b em{font-style:normal;font-size:1.1rem;color:var(--dimtx);margin-left:.2rem}
+.sk .bad b{color:var(--red)}
+.sc footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.cmp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:2rem;align-items:start}
+.cmap{position:relative;border-radius:2rem;overflow:hidden;aspect-ratio:16/10;background:#dfe3dc}
+.cmap iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block}
+.chs{position:absolute;translate:-50% -100%;display:grid;justify-items:center}
+.chs span{display:flex;align-items:center;gap:.6rem;white-space:nowrap;padding:.5rem 1rem;border-radius:9rem;background:rgba(255,255,255,.95);color:#15171a;font-size:1.2rem;font-weight:700;box-shadow:0 .6rem 1.8rem -.6rem rgba(0,0,0,.5)}
+.chs span i{width:.9rem;height:.9rem;border-radius:50%;background:#1fa37a}.chs.warn span i{background:#e08a00}.chs.busy span i{background:#2a78d6}
+.chs::after{content:"";width:2px;height:1.3rem;background:rgba(255,255,255,.95)}
+.chs:hover span{background:#15171a;color:#fff}
+#v-sites tr.hl td{background:var(--w10)}
+@media (max-width:900px),(max-aspect-ratio:1/1){
+  #sitesw{height:5.2rem;padding:0 1.3rem}#sitesw small,#sitesw svg.ic{display:none}#sitesw b{font-size:1.3rem}
+  #sitemenu{left:1.6rem;right:1.6rem!important;min-width:0}
+  #sitenote{left:1.6rem;top:auto;bottom:calc(16.4rem + env(safe-area-inset-bottom));font-size:1.1rem}body.fold-open #sitenote,body.picked #sitenote{display:none}
+  .cmp{grid-template-columns:1fr}.sk{grid-template-columns:repeat(2,1fr)}.scs{grid-template-columns:1fr}
+  .chs span{font-size:1.05rem;padding:.4rem .8rem}
 }
 </style>
 <script id="mobfixjs">
