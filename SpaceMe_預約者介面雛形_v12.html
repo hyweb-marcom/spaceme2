@@ -496,16 +496,16 @@ html[data-theme=light] .rail button:hover:not(:disabled){background:rgba(255,255
 var C3D="campus3d/index.html";  /* 園區 3D 檢視器的相對路徑 */
 var SITES=[
  {id:"總部園區",kind:"多棟園區",city:"台北南港",hours:"08:00–20:00",campus:true,d3:"hq",blds:[
-   {id:"A",n:"A棟",use:"行政總部",floors:[{fl:"3F",id:"HQ-3F",d3:true,demo:14},{fl:"5F",id:"HQ-5F",demo:9}]},
-   {id:"B",n:"B棟",use:"會議中心",floors:[{fl:"2F",id:"HQB-2F",demo:6}]},
-   {id:"C",n:"C棟",use:"研發大樓",floors:[{fl:"12F",id:"HQC-12F",demo:11}]},
-   {id:"D",n:"D棟",use:"共享辦公",floors:[{fl:"6F",id:"HQD-6F",demo:8}]},
-   {id:"E",n:"E棟",use:"員工會所",floors:[{fl:"1F",id:"HQE-1F",demo:4}]},
-   {id:"F",n:"F棟",use:"圖書館",floors:[{fl:"1F",id:"HQF-1F",demo:17}]},
-   {id:"G",n:"G棟",use:"多功能大廳",floors:[{fl:"1F",id:"HQG-1F",demo:3}]}]},
- {id:"東區據點",kind:"單棟",city:"台北信義",hours:"09:00–18:00，週日休館",d3:"east",blds:[{id:"",n:"",use:"",floors:[{fl:"2F",id:"E-2F",demo:10}]}]},
- {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",d3:"south",bid:"S",blds:[{id:"",n:"",use:"",floors:[{fl:"1F",id:"S-1F",demo:12}]}]}];
-var O={},selSite=null,selBld=null,el=null,lastFocus=null,fr=null,frSite=null,frReady=false,frLab="";
+   {id:"A",n:"A棟",use:"行政總部",floors:[{fl:"3F",id:"HQ-3F",d3:true,demo:14},{fl:"5F",id:"HQ-5F",d3:true,demo:9}]},
+   {id:"B",n:"B棟",use:"會議中心",floors:[{fl:"2F",id:"HQB-2F",d3:true,demo:6}]},
+   {id:"C",n:"C棟",use:"研發大樓",floors:[{fl:"12F",id:"HQC-12F",d3:true,demo:11}]},
+   {id:"D",n:"D棟",use:"共享辦公",floors:[{fl:"6F",id:"HQD-6F",d3:true,demo:8}]},
+   {id:"E",n:"E棟",use:"員工會所",floors:[{fl:"1F",id:"HQE-1F",d3:true,demo:4}]},
+   {id:"F",n:"F棟",use:"圖書館",floors:[{fl:"1F",id:"HQF-1F",d3:true,demo:17}]},
+   {id:"G",n:"G棟",use:"多功能大廳",floors:[{fl:"1F",id:"HQG-1F",d3:true,demo:3}]}]},
+ {id:"東區據點",kind:"單棟",city:"台北信義",hours:"09:00–18:00，週日休館",d3:"east",blds:[{id:"",n:"",use:"",floors:[{fl:"2F",id:"E-2F",d3:true,demo:10}]}]},
+ {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",d3:"south",bid:"S",blds:[{id:"",n:"",use:"",floors:[{fl:"1F",id:"S-1F",d3:true,demo:12}]}]}];
+var O={},selSite=null,selBld=null,el=null,lastFocus=null,fr=null,frSite=null,frReady=false,frLab="",frFoc;
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function cnt(f){var n=O.count?O.count(f.id):null;return n==null?f.demo:n}
 function bcnt(b){return b.floors.reduce(function(a,f){return a+cnt(f)},0)}
@@ -525,31 +525,33 @@ function ensure(){if(el)return;el=document.createElement("div");el.className="mv
     var f=t.closest("[data-fl]");if(f){var S=site(selSite),B=S.blds.filter(function(x){return x.id===f.dataset.b})[0],F=B.floors.filter(function(x){return x.id===f.dataset.fl})[0];close();if(O.onPick)O.onPick(S,B,F)}});
   document.addEventListener("keydown",function(e){if(e.key==="Escape"&&el&&!el.hidden){e.stopPropagation();close()}},true);
   window.addEventListener("message",function(e){if(!fr||e.source!==fr.contentWindow)return;var m=e.data||{};
-    if(m.type==="sm3d-ready"){if(m.site!==frSite){post({type:"sm3d-site",site:frSite});return}frReady=true;frLab="";if(el.hidden)post({type:"sm3d-pause",on:true});else labels(site(selSite))}
+    if(m.type==="sm3d-ready"){if(m.site!==frSite){post({type:"sm3d-site",site:frSite});return}frReady=true;frLab="";frFoc=void 0;if(el.hidden)post({type:"sm3d-pause",on:true});else labels(site(selSite))}
     else if(m.type==="sm3d-pick"&&!el.hidden){var S=site(selSite);if(S.campus&&S.d3===m.site&&selBld!==m.id){selBld=m.id;draw()}}})}
 function post(m){if(fr&&fr.contentWindow)try{fr.contentWindow.postMessage(m,"*")}catch(e){}}
 function labels(S){if(!fr||!frReady||S.d3!==frSite)return;var it={};
   if(S.campus)S.blds.forEach(function(b){it[b.id]={text:b.n,sub:b.use,n:bcnt(b)}});else it[S.bid||"X"]={text:S.id,sub:"",n:bcnt(S.blds[0])};
-  var m={type:"sm3d-labels",items:it,sel:S.campus?selBld:null},k=JSON.stringify(m);if(k!==frLab){frLab=k;post(m)}}
+  var m={type:"sm3d-labels",items:it,sel:S.campus?selBld:null},k=JSON.stringify(m);if(k!==frLab){frLab=k;post(m)}
+  /* a chosen building is shown on its own beside its floors */
+  var fo=S.campus?selBld||null:null;if(fo!==frFoc){frFoc=fo;post({type:"sm3d-focus",id:fo})}}
 function sync3d(S,ok){var mp=el.querySelector(".mv-map"),want=!!(ok&&S.d3);mp.hidden=!want;if(!want){post({type:"sm3d-pause",on:true});return}
-  mp.querySelector(".mv-tag").textContent=S.campus?"可旋轉 3D · 拖曳旋轉 · 點選棟別":"可旋轉 3D · 拖曳旋轉、縮放";
+  mp.querySelector(".mv-tag").textContent=S.campus?(selBld?selBld+"棟 3D 建築 · 拖曳旋轉":"可旋轉 3D · 拖曳旋轉 · 點選棟別"):"可旋轉 3D · 拖曳旋轉、縮放";
   if(!fr){fr=document.createElement("iframe");fr.title="園區 3D 模型，可拖曳旋轉";fr.src=C3D+"?embed=1&site="+S.d3;frSite=S.d3;mp.insertBefore(fr,mp.firstChild)}
   else if(frSite!==S.d3){frSite=S.d3;frReady=false;post({type:"sm3d-site",site:S.d3})}
   post({type:"sm3d-pause",on:false});labels(S)}
-function flBtn(S,B,F,cur){return '<button type="button" data-fl="'+F.id+'" data-b="'+B.id+'" aria-current="'+(cur.id===F.id)+'"><span>'+(B.n?B.n+" ":"")+F.fl+(F.d3?'<em>3D 地圖</em>':"")+'</span><small>'+cnt(F)+' 個可預約</small></button>'}
+function flBtn(S,B,F,cur){return '<button type="button" data-fl="'+F.id+'" data-b="'+B.id+'" aria-current="'+(cur.id===F.id)+'"><span>'+(B.n?B.n+" ":"")+F.fl+(F.d3?'<em>3D 平面</em>':"")+'</span><small>'+cnt(F)+' 個可預約</small></button>'}
 function draw(){var cur=O.current?O.current():{},S=site(selSite),ok=joined(S),h="";
   el.querySelector(".mv-sites").innerHTML=SITES.map(function(s){var j=joined(s),n=s.blds.reduce(function(a,b){return a+bcnt(b)},0);
       return '<button type="button" class="mv-site" role="tab" aria-selected="'+(s.id===S.id)+'" data-site="'+s.id+'"'+(j?"":" data-lock")+'><b>'+s.id+'</b><small>'+s.kind+(s.campus?" · "+s.blds.length+" 棟":"")+' · '+s.city+'</small><em>'+(j?n+" 個可預約":"尚未加入")+'</em></button>'}).join("");
   if(!ok){h='<div class="mv-info"><h3>尚未加入「'+S.id+'」</h3><p>加入館別後，才看得到這個館別開放給你的空間。可用單一登入、邀請碼或掃描現場 QR 加入。</p><dl><dt>類型</dt><dd>'+S.kind+'</dd><dt>地點</dt><dd>'+S.city+'</dd><dt>開放時間</dt><dd>'+S.hours+'</dd></dl><button type="button" class="mv-go" data-join>加入這個館別</button></div><div class="mv-list"><h4>樓層</h4><p class="mv-note">加入後顯示。</p></div>'}
   else if(S.campus){var B=S.blds.filter(function(b){return b.id===selBld})[0];h='<div class="mv-list">';
-    if(B){h+='<button type="button" class="mv-back" data-back>‹ 全部棟別</button><h4>'+B.n+' '+B.use+'</h4>'+B.floors.map(function(F){return flBtn(S,B,F,cur)}).join("")+'<p class="mv-note">目前示範一棟一至兩個樓層。有 3D 地圖的樓層可直接在地圖上選位，其餘用時段表。</p>'}
+    if(B){h+='<button type="button" class="mv-back" data-back>‹ 全部棟別</button><h4>'+B.n+' '+B.use+'</h4>'+B.floors.map(function(F){return flBtn(S,B,F,cur)}).join("")+'<p class="mv-note">點樓層進入該樓層的 3D 平面圖，選座位或會議室後完成預約。目前示範一棟一至兩個樓層。</p>'}
     else{h+='<h4>'+S.id+' · '+S.blds.length+' 棟</h4>'+S.blds.map(function(b){return '<button type="button" data-bld="'+b.id+'" aria-current="'+(cur.site===S.id&&cur.bld===b.id)+'"><span>'+b.n+'<em>'+b.use+'</em></span><small>'+bcnt(b)+' 個可預約</small></button>'}).join("")+'<p class="mv-note">數字是目前查詢時段的可預約空間數。園區模型可拖曳旋轉，也可以直接點模型上的棟別。</p>'}
     h+='</div>'}
   else{var B1=S.blds[0],fl=B1.floors.map(function(F){return flBtn(S,B1,F,cur)}).join("");
     if(S.d3)h='<div class="mv-list"><h4>'+S.id+' · '+S.kind+' · '+S.city+'</h4>'+fl+'<p class="mv-note">開放時間 '+S.hours+'。單棟館別不需要選棟，直接選樓層。各館別的開放時間與預約規則各自生效。</p></div>';
     else h='<div class="mv-info"><h3>'+S.id+'</h3><p>單棟館別，不需要選棟，直接選樓層。</p><dl><dt>類型</dt><dd>'+S.kind+'</dd><dt>地點</dt><dd>'+S.city+'</dd><dt>開放時間</dt><dd>'+S.hours+'</dd></dl></div><div class="mv-list"><h4>樓層</h4>'+fl+'<p class="mv-note">各館別的開放時間與預約規則各自生效。這個館別還沒有 3D 模型。</p></div>'}
   el.querySelector(".mv-dyn").innerHTML=h;sync3d(S,ok)}
-function open(){ensure();var cur=O.current?O.current():{};selSite=cur.site||SITES[0].id;selBld=null;lastFocus=document.activeElement;el.hidden=false;draw();var x=el.querySelector(".mv-x");if(x)x.focus()}
+function open(st){ensure();var cur=O.current?O.current():{};selSite=(typeof st==="string"&&SITES.some(function(x){return x.id===st})?st:null)||cur.site||SITES[0].id;selBld=null;lastFocus=document.activeElement;el.hidden=false;draw();var x=el.querySelector(".mv-x");if(x)x.focus()}
 function close(){if(el)el.hidden=true;post({type:"sm3d-pause",on:true});if(lastFocus&&lastFocus.focus)try{lastFocus.focus()}catch(e){}}
 window.MV={init:function(o){O=o||{}},open:open,close:close,SITES:SITES};
 })();

@@ -12,6 +12,24 @@ html,body{height:100%;overflow:hidden;background:#e9ece6;font-family:-apple-syst
 #poster.off{opacity:0}
 #msg{position:fixed;left:50%;bottom:22px;translate:-50% 0;padding:8px 16px;border-radius:99px;background:rgba(20,22,26,.72);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;transition:opacity .4s;pointer-events:none}
 #msg.off{opacity:0}
+/* building sheet: the chosen building on the left, its floors on the right */
+#bs{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(20,22,26,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+#bs[hidden]{display:none}
+.bs-card{width:min(1080px,100%);max-height:100%;overflow:auto;border-radius:28px;background:#f7f5f0;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);padding:22px 24px 24px}
+.bs-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.bs-hd small{display:block;font-size:13px;font-weight:600;color:#6c6f75}.bs-hd strong{display:block;font-size:24px;line-height:1.3}
+.bs-hd button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid #d9d5cc;background:#fff;font-size:22px;line-height:1;cursor:pointer;color:inherit}
+.bs-main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px;align-items:start}
+.bs-3d{position:relative;aspect-ratio:4/3;border-radius:18px;overflow:hidden;background:#e6ebe8}
+.bs-3d #gl{position:absolute;inset:0}
+.bs-tag{position:absolute;left:12px;bottom:12px;z-index:2;padding:5px 12px;border-radius:99px;background:rgba(20,22,26,.72);color:#fff;font-size:12px;font-weight:600;pointer-events:none}
+.bs-fl h2{font-size:14px;font-weight:700;color:#6c6f75;margin:4px 0 10px}
+.bs-fl button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;margin-bottom:8px;border-radius:16px;border:1px solid #dedad2;background:#fff;font:inherit;font-size:16px;font-weight:700;color:inherit;cursor:pointer;text-align:left}
+.bs-fl button:hover,.bs-fl button:focus-visible{background:#15171a;color:#fff;border-color:#15171a;outline:none}
+.bs-fl button em{font-style:normal;font-size:12px;font-weight:700;margin-left:8px;padding:2px 8px;border-radius:99px;background:#d9f3ea;color:#0f8a63}
+.bs-fl button small{font-size:13px;font-weight:600;color:#6c6f75;white-space:nowrap}.bs-fl button:hover small,.bs-fl button:focus-visible small{color:#cfd2d6}
+.bs-fl p{font-size:13px;line-height:1.6;color:#6c6f75;margin-top:10px}
+@media (max-width:760px){#bs{padding:0;place-items:end center}.bs-card{border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:94%}.bs-main{grid-template-columns:1fr;gap:12px}.bs-hd strong{font-size:20px}}
 #labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
 .lb{position:absolute;left:0;top:0;translate:-50% -100%;display:grid;justify-items:center;pointer-events:auto;cursor:pointer;background:none;border:0;font:inherit;padding:0;will-change:transform}
 .lb span{display:flex;align-items:center;gap:6px;white-space:nowrap;padding:6px 11px;border-radius:99px;background:rgba(255,255,255,.95);color:#15171a;font-size:13px;font-weight:700;box-shadow:0 6px 18px -6px rgba(0,0,0,.5)}
@@ -48,6 +66,8 @@ body.embed #tools #full{display:none}
 <div id="tools"><button type="button" id="spin" aria-pressed="true" title="自動旋轉">自動旋轉</button><button type="button" id="home" title="回到預設視角">重設視角</button><button type="button" id="full" title="回目錄">回目錄</button></div>
 <div id="hint">左右拖曳旋轉 · 滾輪或雙指縮放</div>
 <div id="msg">載入 3D 模型…</div>
+<div id="bs" hidden role="dialog" aria-modal="true" aria-labelledby="bsName"><div class="bs-card"><div class="bs-hd"><div><small id="bsSite"></small><strong id="bsName"></strong></div><button type="button" id="bsX" aria-label="關閉">×</button></div>
+  <div class="bs-main"><div class="bs-3d" id="bs3d"><span class="bs-tag">3D 建築 · 拖曳旋轉</span></div><div class="bs-fl" id="bsFl"></div></div></div></div>
 <script type="module">
 /* SpaceMe 園區 3D 檢視器：即時 3D，可旋轉縮放，道路上的車輛會行駛。
    模型由離線建模腳本匯出（幾何壓縮後內嵌在 data_*.js），樹木、車輛、人物在瀏覽器內以實例繪製。資料為示意。 */
@@ -126,10 +146,10 @@ const TREE=window.SM3D&&window.SM3D.trees;let treeTex=null,treeMat=null;
 function treeMaterial(){if(treeMat)return treeMat;
   treeTex=new THREE.TextureLoader().load(TREE.img,t=>{treeMat.uniforms.map.value=t;treeMat.visible=true});treeTex.colorSpace=THREE.SRGBColorSpace;treeTex.anisotropy=4;
   treeMat=new THREE.ShaderMaterial({visible:false,fog:true,toneMapped:false,alphaToCoverage:true,side:THREE.DoubleSide,
-    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},uRight:{value:new THREE.Vector3(1,0,0)},uUp:{value:new THREE.Vector3(0,1,0)},uCosEl:{value:.8},uRow:{value:new THREE.Vector3()},uGrid:{value:new THREE.Vector2(TREE.cols,TREE.rows)},uTint:{value:1.2}}]),
-    vertexShader:`uniform vec3 uRight,uUp;uniform float uCosEl;attribute vec3 iPos;attribute vec4 iInfo;varying vec2 vC;varying float vCol,vTint;
+    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},uRight:{value:new THREE.Vector3(1,0,0)},uUp:{value:new THREE.Vector3(0,1,0)},uCosEl:{value:.8},uRow:{value:new THREE.Vector3()},uGrid:{value:new THREE.Vector2(TREE.cols,TREE.rows)},uBox:{value:new THREE.Vector4(-1e9,1e9,-1e9,1e9)},uTint:{value:1.2}}]),
+    vertexShader:`uniform vec3 uRight,uUp;uniform float uCosEl;uniform vec4 uBox;attribute vec3 iPos;attribute vec4 iInfo;varying vec2 vC;varying float vCol,vTint;
       #include <fog_pars_vertex>
-      void main(){vC=uv;vCol=iInfo.y;vTint=iInfo.w;vec2 q=vec2(uv.x-.5,uv.y-iInfo.z)*iInfo.x;
+      void main(){vC=uv;vCol=iInfo.y;vTint=iInfo.w;if(iPos.x<uBox.x||iPos.x>uBox.y||iPos.z<uBox.z||iPos.z>uBox.w){gl_Position=vec4(2.,2.,2.,1.);return;}vec2 q=vec2(uv.x-.5,uv.y-iInfo.z)*iInfo.x;
         vec3 pa=iPos+uRight*q.x+uUp*q.y;                       /* a card facing the camera: shows the picture as it was rendered */
         vec3 pb=iPos+uRight*q.x+vec3(0.,1.,0.)*(q.y/uCosEl);   /* an upright card: gives the depth, so walls behind a tree stay behind it */
         vec4 mvPosition=viewMatrix*vec4(pa,1.);vec4 ca=projectionMatrix*mvPosition,cb=projectionMatrix*viewMatrix*vec4(pb,1.);
@@ -197,22 +217,56 @@ function addPeople(P){if(!P.length)return;const b=new THREE.BoxGeometry(.42,.62,
 /* ---------- labels ---------- */
 function buildLabels(D){LB.innerHTML="";labels=[];const G={};D.blds.forEach(b=>{const id=b.n[0];if(!G[id]||b.top>G[id].top)G[id]={id,top:b.top,x:b.x,y:b.y}});
   Object.values(G).forEach(g=>{const e=document.createElement("button");e.type="button";e.className="lb";e.dataset.id=g.id;LB.appendChild(e);labels.push({id:g.id,el:e,p:B2T(g.x,g.y,g.top+D.gz+(SITE==="hq"?8:6))});
-    e.addEventListener("click",()=>{post({type:"sm3d-pick",site:SITE,id:g.id});if(!EMBED)focusOn(g)})});paintLabels()}
+    e.addEventListener("click",()=>{post({type:"sm3d-pick",site:SITE,id:g.id});if(!EMBED)openSheet(g.id)})});paintLabels()}
 function paintLabels(){labels.forEach(l=>{const s=labelState[l.id]||{},nm=NAMES[SITE][l.id]||[l.id,""];l.el.className="lb"+(s.st?" "+s.st:"")+(labelState.__sel===l.id?" sel":"");
   l.el.innerHTML="<span><b></b>"+(s.text||nm[0])+(s.sub!==undefined?(s.sub?"<u>"+s.sub+"</u>":""):"<u>"+nm[1]+"</u>")+(s.n!=null?"<i>"+s.n+"</i>":"")+"</span>";l.el.title=(s.text||nm[0])+" "+(s.sub||nm[1])})}
 const v3=new THREE.Vector3();
 function placeLabels(){const w=cv.clientWidth,h=cv.clientHeight;labels.forEach(l=>{v3.copy(l.p).project(cam);const off=v3.z>1||v3.x<-1.1||v3.x>1.1||v3.y<-1.1||v3.y>1.1;l.el.classList.toggle("hide",off);if(!off)l.el.style.transform="translate("+((v3.x*.5+.5)*w).toFixed(1)+"px,"+((-v3.y*.5+.5)*h).toFixed(1)+"px)"})}
-function focusOn(g){const t=B2T(g.x,g.y,g.top*.45);ctl.target.lerp(t,.85);ctl.autoRotate=false;spinBtn()}
-
-/* ---------- site ---------- */
+/* ---------- one building on its own ----------
+   The model is one merged mesh, so a building is singled out by clipping everything outside its plot.
+   The camera keeps its tilt and circles the building. Used by the building sheet here and by the picker that embeds this page. */
+let FOCUS=null,before=null;
+function boxOf(id){const L=D.inst.blds.filter(b=>b.n[0]===id);if(!L.length)return null;const m=10;
+  return {x0:Math.min(...L.map(b=>b.x-b.w/2))-m,x1:Math.max(...L.map(b=>b.x+b.w/2))+m,y0:Math.min(...L.map(b=>b.y-b.d/2))-m,y1:Math.max(...L.map(b=>b.y+b.d/2))+m,top:Math.max(...L.map(b=>b.top))}}
+function focus(id){if(!ready||!D)return;const b=id&&boxOf(id);
+  if(!b){if(!FOCUS)return;FOCUS=null;renderer.clippingPlanes=[];if(treeMat)treeMat.uniforms.uBox.value.set(-1e9,1e9,-1e9,1e9);LB.style.display="";
+    if(before){ctl.target.copy(before.t);cam.position.copy(before.p);ctl.minDistance=before.min;ctl.maxDistance=before.max;ctl.autoRotate=before.auto;before=null;ctl.update();spinBtn()}return}
+  if(!FOCUS)before={t:ctl.target.clone(),p:cam.position.clone(),min:ctl.minDistance,max:ctl.maxDistance,auto:ctl.autoRotate};
+  FOCUS=id;size();const P=THREE.Plane,V3=THREE.Vector3;   /* Blender y runs to -z here */
+  renderer.clippingPlanes=[new P(new V3(1,0,0),-b.x0),new P(new V3(-1,0,0),b.x1),new P(new V3(0,0,1),b.y1),new P(new V3(0,0,-1),-b.y0)];
+  if(treeMat)treeMat.uniforms.uBox.value.set(b.x0,b.x1,-b.y1,-b.y0);LB.style.display="none";
+  const V=VIEW[SITE],t=B2T((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.top*.42),fp=Math.hypot(b.x1-b.x0,b.y1-b.y0),tn=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),d=Math.max((b.top*Math.cos(V.el)+fp*Math.sin(V.el))/(2*tn),fp/(2*tn*(cam.aspect||1.3)))*1.12,az=ctl.getAzimuthalAngle();   /* far enough for the height and the plot to fit */
+  ctl.target.copy(t);cam.position.set(t.x+d*Math.cos(V.el)*Math.sin(az),t.y+d*Math.sin(V.el),t.z+d*Math.cos(V.el)*Math.cos(az));ctl.minDistance=d*.55;ctl.maxDistance=d*1.25;ctl.autoRotate=!matchMedia("(prefers-reduced-motion:reduce)").matches;ctl.update();spinBtn()}
+/* ---------- building sheet (when this page is opened on its own) ---------- */
+const SITEDATA=[
+ {id:"總部園區",kind:"多棟園區",city:"台北南港",hours:"08:00–20:00",campus:true,d3:"hq",blds:[
+   {id:"A",n:"A棟",use:"行政總部",floors:[{fl:"3F",id:"HQ-3F",d3:true,demo:14},{fl:"5F",id:"HQ-5F",d3:true,demo:9}]},
+   {id:"B",n:"B棟",use:"會議中心",floors:[{fl:"2F",id:"HQB-2F",d3:true,demo:6}]},
+   {id:"C",n:"C棟",use:"研發大樓",floors:[{fl:"12F",id:"HQC-12F",d3:true,demo:11}]},
+   {id:"D",n:"D棟",use:"共享辦公",floors:[{fl:"6F",id:"HQD-6F",d3:true,demo:8}]},
+   {id:"E",n:"E棟",use:"員工會所",floors:[{fl:"1F",id:"HQE-1F",d3:true,demo:4}]},
+   {id:"F",n:"F棟",use:"圖書館",floors:[{fl:"1F",id:"HQF-1F",d3:true,demo:17}]},
+   {id:"G",n:"G棟",use:"多功能大廳",floors:[{fl:"1F",id:"HQG-1F",d3:true,demo:3}]}]},
+ {id:"東區據點",kind:"單棟",city:"台北信義",hours:"09:00–18:00，週日休館",d3:"east",blds:[{id:"",n:"",use:"",floors:[{fl:"2F",id:"E-2F",d3:true,demo:10}]}]},
+ {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",d3:"south",bid:"S",blds:[{id:"",n:"",use:"",floors:[{fl:"1F",id:"S-1F",d3:true,demo:12}]}]}],BOOK="../整合雛形_v12_App與權限/web/booking.html";
+const siteRec=()=>SITEDATA.find(s=>s.d3===SITE);
+function openSheet(id){const S=siteRec(),B=S&&(S.campus?S.blds.find(b=>b.id===id):S.blds[0]),nm=NAMES[SITE][id]||[id,""];
+  $("#bsSite").textContent=(S?S.id+" · "+S.kind+" · "+S.city:"SpaceMe");$("#bsName").textContent=nm[0]+(S&&S.campus&&nm[1]?"　"+nm[1]:"");
+  $("#bsFl").innerHTML="<h2>樓層</h2>"+(B?B.floors.map(F=>'<button type="button" data-fl="'+F.id+'"><span>'+(B.n?B.n+" ":"")+F.fl+"<em>3D 平面</em></span><small>"+F.demo+" 個可預約</small></button>").join(""):"<p>這棟還沒有開放預約的樓層。</p>")+
+    "<p>點樓層進入該樓層的 3D 平面圖，選座位或會議室後完成預約。"+(S&&!S.campus&&S.d3==="south"?"南部分館要先加入館別。":"")+"</p>";
+  $("#bs3d").insertBefore(cv,$("#bs3d").firstChild);$("#bs").hidden=false;poster.classList.remove("off");poster.style.transition="none";focus(id);
+  const f=$("#bsFl button");(f||$("#bsX")).focus({preventScroll:true})}
+function closeSheet(){if($("#bs").hidden)return;$("#bs").hidden=true;document.body.insertBefore(cv,document.body.firstChild);focus(null);poster.style.transition="";requestAnimationFrame(()=>requestAnimationFrame(()=>poster.classList.add("off")))}
+$("#bsX").onclick=closeSheet;$("#bs").addEventListener("click",e=>{if(e.target===$("#bs"))closeSheet();const b=e.target.closest("[data-fl]");if(b)location.href=encodeURI(BOOK)+"#go="+b.dataset.fl});
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 /* on a tall, narrow screen the camera backs away so the whole site still fits across.
    The tilt is locked to the default view; zooming out stops just past it. */
 function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Math.pow(1.3/(cam.aspect||1.6),.6)),d=V.d*k;ctl.target.copy(t);cam.position.set(t.x+d*Math.cos(V.el)*Math.sin(V.az),t.y+d*Math.sin(V.el),t.z+d*Math.cos(V.el)*Math.cos(V.az));
   ctl.minPolarAngle=ctl.maxPolarAngle=Math.PI/2-V.el;ctl.minDistance=V.min;ctl.maxDistance=d*1.12;ctl.update()}
 /* haze: everything from the edge of the model outward fades into the background colour, whatever the zoom */
-function setFog(){if(!D)return;const V=VIEW[SITE],I=D.inst,E=Math.min(I.ext[1],-I.ext[0],I.ext[3],-I.ext[2])-30,d=cam.position.distanceTo(ctl.target),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+V.t[1]);scene.fog.far=far;scene.fog.near=far*.66}
+function setFog(){if(!D)return;if(FOCUS){scene.fog.near=1e5;scene.fog.far=1e6;return}const V=VIEW[SITE],I=D.inst,E=Math.min(I.ext[1],-I.ext[0],I.ext[3],-I.ext[2])-30,d=cam.position.distanceTo(ctl.target),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+V.t[1]);scene.fog.far=far;scene.fog.near=far*.66}
 function fitSun(D){const r=Math.max(D.hx,D.hy)+(SITE==="hq"?120:150);  /* shadows cover the site and the blocks next to it */sun.position.set(-.575*r*2.6,.695*r*2.6,.432*r*2.6);sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix()}
-async function load(site){const my=load.tok=(load.tok||0)+1;SITE=site;ready=false;msg.classList.remove("off");msg.textContent="載入 3D 模型…";poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
+async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();focus(null);FOCUS=null;before=null;renderer.clippingPlanes=[];SITE=site;ready=false;msg.classList.remove("off");msg.textContent="載入 3D 模型…";poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
   document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
   try{const D0=await loadData(site);if(my!==load.tok)return;D=D0;const [m,g]=await Promise.all([parse(b64buf(D.glb)),parse(b64buf(D.ground))]);if(my!==load.tok)return;
     while(root.children.length){const o=root.children.pop();o.traverse&&o.traverse(x=>{x.geometry&&x.geometry.dispose()})}
@@ -233,14 +287,15 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(.05,clock.getDel
 requestAnimationFrame(frame);
 function spinBtn(){$("#spin").setAttribute("aria-pressed",ctl.autoRotate);$("#spin").style.opacity=ctl.autoRotate?1:.6}
 ctl.addEventListener("start",()=>{userMoved=true;if(ctl.autoRotate){ctl.autoRotate=false;spinBtn()}});
-$("#spin").onclick=()=>{ctl.autoRotate=!ctl.autoRotate;spinBtn()};$("#home").onclick=()=>{setCam()};$("#full").onclick=()=>{location.href="../index.html#multi"};
+$("#spin").onclick=()=>{ctl.autoRotate=!ctl.autoRotate;spinBtn()};$("#home").onclick=()=>{if(FOCUS){const id=FOCUS;focus(null);focus(id)}else setCam()};$("#full").onclick=()=>{location.href="../index.html#multi"};
 $("#ui").addEventListener("click",e=>{const b=e.target.closest("[data-site]");if(b&&b.dataset.site!==SITE)load(b.dataset.site)});
 /* ---------- embedding API ---------- */
 function post(m){if(parent!==window)try{parent.postMessage(m,"*")}catch(e){}}
 addEventListener("message",e=>{const m=e.data||{};if(m.type==="sm3d-labels"){labelState=m.items||{};if(m.sel!==undefined){labelState.__sel=m.sel;if(m.sel&&ctl.autoRotate){ctl.autoRotate=false;spinBtn()}}paintLabels()}
   else if(m.type==="sm3d-site"&&SITES.includes(m.site)&&m.site!==SITE)load(m.site);
+  else if(m.type==="sm3d-focus")focus(m.id||null);
   else if(m.type==="sm3d-pause")paused=!!m.on});
-window.__sm3d={get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
+window.__sm3d={focus,openSheet,closeSheet,get focused(){return FOCUS},get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
 load(SITE);
 </script>
 </body>
