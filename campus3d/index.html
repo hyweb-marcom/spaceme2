@@ -57,7 +57,7 @@ html,body{height:100%;overflow:hidden;background:#e9ece6;font-family:-apple-syst
 #ui button{font:inherit;font-size:14px;font-weight:700;border:0;background:none;color:inherit;height:38px;padding:0 16px;border-radius:99px;cursor:pointer}
 #ui button[aria-pressed=true]{background:#15171a;color:#fff}
 #ui h1{font-size:15px;font-weight:700;padding:0 14px 0 8px}
-#tools{position:fixed;right:16px;top:16px;display:flex;gap:8px;transition:opacity .25s}body.quiet #tools{opacity:0;pointer-events:none}
+#tools{position:fixed;right:16px;top:16px;display:flex;gap:8px;transition:opacity .25s}body.quiet #tools,body.quiet #labels{opacity:0;pointer-events:none}#labels{transition:opacity .25s}
 #tools button{font:inherit;font-size:13px;font-weight:700;border:0;height:38px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.92);box-shadow:0 8px 24px -10px rgba(0,0,0,.4);cursor:pointer;color:inherit}
 #hint{position:fixed;left:16px;bottom:16px;padding:6px 12px;border-radius:99px;background:rgba(255,255,255,.8);font-size:12px;font-weight:600;color:#4a4d52}
 body.embed #ui,body.embed #hint{display:none}
@@ -264,22 +264,22 @@ function boxOf(id){const L=D.inst.blds.filter(b=>b.n[0]===id);if(!L.length)retur
 function fpose(b){const V=VIEW[SITE],fp=Math.hypot(b.x1-b.x0,b.y1-b.y0),tn=Math.tan(THREE.MathUtils.degToRad(cam.fov/2));
   return {t:B2T((b.x0+b.x1)/2,(b.y0+b.y1)/2,b.top*.42),d:Math.max((b.top*Math.cos(V.el)+fp*Math.sin(V.el))/(2*tn),fp/(2*tn*vAsp()))*1.12}}
 function remember(){if(pend){before=pend;pend=null;return}if(!anim)rest={min:ctl.minDistance,max:ctl.maxDistance,auto:ctl.autoRotate};before={t:ctl.target.clone(),p:cam.position.clone(),...rest}}
+/* choosing a building only brings the camera in on it: the rest of the site stays where it is */
 function focus(id,fast){if(!ready||!D)return;const b=id&&boxOf(id);
-  if(!b){if(!FOCUS)return;FOCUS=null;const bf=before,b0=box||siteBox(),b1=siteBox();before=null;endDive();
-    if(!bf){setBox(null);LB.style.display="";return}
+  if(!b){if(!FOCUS)return;FOCUS=null;const bf=before;before=null;endDive();if(!bf)return;
     const o=bf.p.clone().sub(bf.t);pend=bf;
-    flyTo(bf.t,o.length(),Math.atan2(o.x,o.z),fast?0:750,k=>setBox(mixBox(b0,b1,k)),()=>{pend=null;setBox(null);LB.style.display="";ctl.minDistance=bf.min;ctl.maxDistance=bf.max;ctl.autoRotate=bf.auto});return}
+    flyTo(bf.t,o.length(),Math.atan2(o.x,o.z),fast?0:750,null,()=>{pend=null;ctl.minDistance=bf.min;ctl.maxDistance=bf.max;ctl.autoRotate=bf.auto});return}
   if(!FOCUS)remember();
-  FOCUS=id;size();LB.style.display="none";endDive();const P=fpose(b),b0=box||siteBox(),az=ctl.getAzimuthalAngle()+(fast?0:.55);
-  flyTo(P.t,P.d,az,fast?0:950,k=>setBox(mixBox(b0,b,k)),()=>{setBox(b);ctl.minDistance=P.d*.55;ctl.maxDistance=P.d*1.25;ctl.autoRotate=!CALM})}
+  FOCUS=id;size();endDive();const P=fpose(b),az=ctl.getAzimuthalAngle()+(fast?0:.45);
+  flyTo(P.t,P.d,az,fast?0:1000,null,()=>{ctl.minDistance=P.d*.55;ctl.maxDistance=P.d*1.25;ctl.autoRotate=!CALM})}
 /* going into a floor: the building is sliced down to that floor while the camera closes in on the floor plate, then the picture hands over to the floor plan */
 const bandMat=new THREE.MeshBasicMaterial({color:0x9fffd9,transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),haloMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false,side:THREE.DoubleSide}),veil=$("#veil");let plates=null,diving=false,divePrev=null;
 function endDive(){if(plates){scene.remove(plates);plates.children.forEach(m=>m.geometry.dispose());plates=null}diving=false;renderer.toneMappingExposure=EXPO;document.body.classList.remove("quiet");veil.style.opacity=0;veil.classList.remove("on");if(insK!==1||LIFT){insK=1;LIFT=0;view()}}
 function dive(id,n,label,done,stage){if(!ready||!D||diving)return false;id=id||D.inst.blds[0].n[0];const b=boxOf(id);if(!b){done&&done();return false}
-  const prev=FOCUS;if(!FOCUS)remember();FOCUS=id;LB.style.display="none";endDive();diving=true;divePrev=prev;
+  const prev=FOCUS;if(!FOCUS)remember();FOCUS=id;endDive();diving=true;divePrev=prev;document.body.classList.add("quiet");
   const L=D.inst.blds.filter(v=>v.n[0]===id),h=Math.min(b.top-3.6,Math.max(0,(n||1)-1)*4.2+.4),at=L.filter(v=>v.z0<=h&&v.top>h),F=at.length?at:L,
     x0=Math.min(...F.map(v=>v.x-v.w/2)),x1=Math.max(...F.map(v=>v.x+v.w/2)),y0=Math.min(...F.map(v=>v.y-v.d/2)),y1=Math.max(...F.map(v=>v.y+v.d/2)),
-    tn=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),b0=box||siteBox(),long=Math.max(x1-x0,y1-y0),t1=B2T((x0+x1)/2,(y0+y1)/2,h+1.7),
+    tn=Math.tan(THREE.MathUtils.degToRad(cam.fov/2)),long=Math.max(x1-x0,y1-y0),t1=B2T((x0+x1)/2,(y0+y1)/2,h+1.7),
     sm=(a,c,x)=>{x=Math.min(1,Math.max(0,(x-a)/(c-a)));return x*x*(3-2*x)};
   /* the building stays whole: the chosen floor lights up as a band around it, and the picture closes in on that band */
   plates=new THREE.Group();F.forEach(v=>{[[1.1,bandMat],[5,haloMat]].forEach(([g,m])=>{const k=new THREE.Mesh(new THREE.BoxGeometry(v.w+g,3.5,v.d+g),m);k.position.copy(B2T(v.x,v.y,h+1.75));k.userData.halo=m===haloMat;plates.add(k)})});scene.add(plates);bandMat.opacity=haloMat.opacity=0;
@@ -287,17 +287,17 @@ function dive(id,n,label,done,stage){if(!ready||!D||diving)return false;id=id||D
   /* with a floor-plan page behind this one, both follow one wall-clock curve: this side brightens out (or darkens, on a dark page) while that page's cover comes up, and the plan appears out of it */
   if(stage&&stage.home){const T=stage.T||1900,T0=stage.T0||Date.now()+60,V=VIEW[SITE],t0=ctl.target.clone(),a0=ctl.getAzimuthalAngle(),d0=cam.position.distanceTo(t0),full=Math.min(1,(lw||1)/(lh||1)),
       dv1=Math.min(d0*.8,long/(2*tn*full)*1.35),ce=Math.cos(V.el),se=Math.sin(V.el),t=new THREE.Vector3(),ex1=stage.flash==="dark"?.1:3;
-    document.body.classList.add("quiet");ctl.enabled=false;ctl.autoRotate=false;ctl.minDistance=1;ctl.maxDistance=1e5;post({type:"sm3d-diving",T0,T});
+    ctl.enabled=false;ctl.autoRotate=false;ctl.minDistance=1;ctl.maxDistance=1e5;post({type:"sm3d-diving",T0,T});
     anim={T0,ms:T,t:0,f:u=>{const k=sm(0,.66,u),kc=ease(Math.min(1,u/.45)),a=a0+.38*k,d=d0*Math.pow(dv1/d0,k);t.lerpVectors(t0,t1,k);ctl.target.copy(t);cam.position.set(t.x+d*ce*Math.sin(a),t.y+d*se,t.z+d*ce*Math.cos(a));
-        if(b0!==b)setBox(mixBox(b0,b,sm(0,.3,u)));glow(sm(.02,.22,u),sm(.34,.62,u));renderer.toneMappingExposure=lerp(1,ex1,sm(.38,.62,u));insK=1-kc;LIFT=(stage.home.lift||0)*kc;view()},
+        glow(sm(.02,.22,u),sm(.34,.62,u));renderer.toneMappingExposure=lerp(1,ex1,sm(.38,.62,u));insK=1-kc;LIFT=(stage.home.lift||0)*kc;view()},
       done:()=>{ctl.enabled=true;done&&done(prev)}};
     return true}
   const fp=Math.hypot(x1-x0,y1-y0),d1=Math.min(cam.position.distanceTo(ctl.target)*.8,long/(2*tn*Math.min(1,vAsp()))*1.35);
   if(!stage){veil.querySelector("b").textContent=label||"";veil.classList.add("on")}
-  flyTo(t1,d1,ctl.getAzimuthalAngle()+.38,1150,k=>{if(b0!==b)setBox(mixBox(b0,b,Math.min(1,k/.5)));glow(Math.min(1,k/.3),Math.max(0,(k-.55)/.45));if(!stage)veil.style.opacity=Math.max(0,(k-.62)/.38)},
+  flyTo(t1,d1,ctl.getAzimuthalAngle()+.38,1150,k=>{glow(Math.min(1,k/.3),Math.max(0,(k-.55)/.45));if(!stage)veil.style.opacity=Math.max(0,(k-.62)/.38)},
     ()=>{if(!stage)veil.style.opacity=1;done&&done(prev)});return true}
 /* back from a dive without leaving the page: the picture returns to where it was before the floor was chosen */
-function undive(prev){if(!diving)return;const id=FOCUS,b=id&&boxOf(id);endDive();if(prev&&prev===id&&b){const P=fpose(b);flyTo(P.t,P.d,ctl.getAzimuthalAngle(),0,null,()=>{setBox(b);ctl.minDistance=P.d*.55;ctl.maxDistance=P.d*1.25;ctl.autoRotate=!CALM})}else focus(null,true)}
+function undive(prev){if(!diving)return;const id=FOCUS,b=id&&boxOf(id);endDive();if(prev&&prev===id&&b){const P=fpose(b);flyTo(P.t,P.d,ctl.getAzimuthalAngle(),0,null,()=>{ctl.minDistance=P.d*.55;ctl.maxDistance=P.d*1.25;ctl.autoRotate=!CALM})}else focus(null,true)}
 /* ---------- building sheet (when this page is opened on its own) ---------- */
 const SITEDATA=[
  {id:"總部園區",kind:"多棟園區",city:"台北南港",hours:"08:00–20:00",campus:true,d3:"hq",blds:[
@@ -335,7 +335,7 @@ function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Ma
    It never reaches further than half the clearance above the tallest roof, so nothing is cut. */
 let topY=120;
 function setClip(){const d=cam.position.distanceTo(ctl.target),n=Math.max(5,Math.min(d*.08,(cam.position.y-topY)*.5));if(Math.abs(n-cam.near)>cam.near*.02){cam.near=n;cam.updateProjectionMatrix()}}
-function setFog(){if(!D)return;if(FOCUS&&!anim){scene.fog.near=1e5;scene.fog.far=1e6;return}const V=VIEW[SITE],I=D.inst,E=Math.min(I.ext[1],-I.ext[0],I.ext[3],-I.ext[2])-30,d=cam.position.distanceTo(ctl.target),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+V.t[1]);scene.fog.far=far;scene.fog.near=far*.66}
+function setFog(){if(!D)return;const V=VIEW[SITE],e=D.inst.ext,t=ctl.target,E=Math.max(60,Math.min(e[1]-t.x,t.x-e[0],e[3]+t.z,-t.z-e[2])-30),d=cam.position.distanceTo(t),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+t.y);scene.fog.far=far;scene.fog.near=far*.66}
 function fitSun(D){const r=Math.max(D.hx,D.hy)+(SITE==="hq"?120:150);  /* shadows cover the site and the blocks next to it */sun.position.set(-.575*r*2.6,.695*r*2.6,.432*r*2.6);sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix()}
 async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim){anim=null;ctl.enabled=true}if(pend){ctl.autoRotate=pend.auto;pend=null}endDive();FOCUS=null;before=null;setBox(null);LB.style.display="";SITE=site;ready=false;msg.classList.remove("off");msg.textContent="載入 3D 模型…";poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
   document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
