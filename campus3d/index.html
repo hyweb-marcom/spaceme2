@@ -132,13 +132,62 @@ function matFor(m){const n=m.name||"",c=m.color.clone();let o;if(GROUND[n])c.set
   if(/^glass(TB|TZ|ATR)|^joint/.test(n))o=new THREE.MeshPhysicalMaterial({color:c,metalness:.55,roughness:.12,envMapIntensity:1.25});
   else if(/^glass/.test(n))o=new THREE.MeshPhysicalMaterial({color:c.multiplyScalar(.62).lerp(new THREE.Color(0x9fc4d8),.35),metalness:.5,roughness:.1,envMapIntensity:1.2});
   else if(/water/.test(n))o=new THREE.MeshPhysicalMaterial({color:c.lerp(new THREE.Color(0x4aa3b5),.45),metalness:.2,roughness:.06,envMapIntensity:1.4});
-  else if(/^ctxwall/.test(n)){o=new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0,envMapIntensity:.3});
-    /* context massing: a faint window grid from world position, so there is no texture to download */
-    o.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vW;varying vec3 vN2;").replace("#include <begin_vertex>","#include <begin_vertex>\nvW=(modelMatrix*vec4(position,1.)).xyz;vN2=normalize(mat3(modelMatrix)*normal);");
-      s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vW;varying vec3 vN2;").replace("#include <color_fragment>","#include <color_fragment>\nfloat fy=fract(vW.y/3.3);float fx=fract((vW.x+vW.z)/2.6);float w=step(.42,fy)*step(fy,.92)*step(.3,fx)*step(abs(vN2.y),.5);diffuseColor.rgb*=mix(1.,.6,w);")}}
+  else if(/^ctxwall/.test(n)){o=new THREE.MeshStandardMaterial({color:c,roughness:.85,metalness:0,envMapIntensity:.45});
+    /* the buildings around the site: windows are drawn by the shader, laid out on each wall by itself (see facade()),
+       so a row starts and ends a pier in from the corners, storeys divide the height evenly, the ground storey is a
+       shopfront and the top is a parapet. Nothing to download. Where a window is smaller than a few pixels the wall
+       takes the average tone instead, so the far blocks do not shimmer as the view turns. */
+    o.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nattribute vec4 aF;attribute float aS;varying vec4 vF;varying float vS;").replace("#include <begin_vertex>","#include <begin_vertex>\nvF=aF;vS=aS;");
+      s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec4 vF;varying float vS;\nfloat fh1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat fbox(float a,float b,float x,float w){return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}")
+      .replace("#include <color_fragment>",`#include <color_fragment>
+float fW=0.;
+{float L=vF.z,H=vF.w,sd=floor(vS+.5);                                  /* the block's number, made whole again after interpolation */
+ diffuseColor.rgb*=.97+.06*fract(sd*.137);
+ if(L>3.4&&H>2.9){
+  float st=mod(sd,4.);                                    /* four kinds of front, one per building */
+  float g=H>9.?4.3:0.,top=H>6.?1.1:.45;                                 /* shopfront storey, parapet */
+  float nf=max(1.,floor((H-g-top)/(st==2.?3.7:3.35))),fh=(H-g-top)/nf;  /* storeys divide what is left evenly */
+  float e=st==2.?.7:1.35,bw0=st==0.?3.3:st==1.?2.5:st==2.?1.7:2.9;
+  float nb=max(1.,floor((L-2.*e)/bw0)),bw=(L-2.*e)/nb;                  /* bays divide the wall between its corner piers */
+  float du=fwidth(vF.x),dv=fwidth(vF.y);
+  float bu=(vF.x-e)/bw,fv=(vF.y-g)/fh,cu=fract(bu),cv=fract(fv),au=du/bw,av=dv/fh;
+  vec4 r=st==0.?vec4(.2,.8,.3,.8):st==1.?vec4(.04,.96,.3,.78):st==2.?vec4(.06,.94,.1,.9):vec4(.27,.73,.14,.86);
+  float inU=fbox(e,L-e,vF.x,du),inV=fbox(g,H-top,vF.y,dv);
+  float w=fbox(r.x,r.y,cu,au)*fbox(r.z,r.w,cv,av)*inU*inV;
+  float far=clamp((max(au,av)-.3)/.32,0.,1.);                           /* a window under about four pixels: use the mean */
+  w=mix(w,(r.y-r.x)*(r.w-r.z)*inU*inV,far);
+  float sw=0.;                                                          /* shopfront */
+  if(g>0.){float gb=bw*(nb>3.?2.:1.),gu=fract((vF.x-e)/gb),ga=du/gb;sw=fbox(.07,.93,gu,ga)*fbox(.55,g-.95,vF.y,dv)*inU;sw=mix(sw,.86*(g-1.5)/g*inU*step(vF.y,g),clamp((max(ga,dv/g)-.3)/.32,0.,1.));}
+  float id=fh1(vec2(floor(bu)+mod(sd,61.)*3.,floor(fv)+mod(sd,37.)*5.));
+  vec3 glass=vec3(.125,.19,.255)*(.92+.16*id);glass=mix(glass,diffuseColor.rgb*.8,step(.93,id)*.4*(1.-far));   /* a few blinds drawn */
+  float head=(1.-far)*smoothstep(r.w-.1,r.w-.03,cv)*.4;                 /* the shade under each window head */
+  vec3 wall=diffuseColor.rgb;
+  wall*=1.-.1*smoothstep(H-.36,H-.3,vF.y)*step(6.,H);                   /* coping */
+  wall*=1.-.12*(1.-smoothstep(.45,.5,vF.y));                            /* plinth */
+  if(st==1.||st==2.)wall*=1.-.07*fbox(.0,.3,cv,av)*inU*inV*(1.-far);    /* spandrel band under ribbon and curtain windows */
+  fW=max(w,sw);
+  diffuseColor.rgb=mix(wall,mix(glass*(1.-head),vec3(.09,.12,.15),step(.5,sw)*step(w,.5)),fW);
+ }}`).replace("#include <roughnessmap_fragment>","#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.16,fW);").replace("#include <metalnessmap_fragment>","#include <metalnessmap_fragment>\nmetalnessFactor=mix(metalnessFactor,.3,fW);")}}
   else if(/^(lawn|sedum|ctxroofg|meadow)/.test(n))o=new THREE.MeshStandardMaterial({color:c,roughness:.95,metalness:0,envMapIntensity:.22});
   else o=new THREE.MeshStandardMaterial({color:c,roughness:Math.max(.35,m.roughness??.7),metalness:Math.min(.6,m.metalness??0),envMapIntensity:.34});
   o.name=n;return o}
+
+/* Each wall of the surrounding blocks is one rectangle. Give its four corners where they are on that wall (across, up)
+   and how big the wall is, so the shader can set out the windows from the wall's own edges; and give every wall of
+   one block the same number, so the block has one kind of front all round. */
+function facade(o){const g=o.geometry,p=g.attributes.position,ix=g.index;if(!ix||g.attributes.aF)return;o.updateWorldMatrix(true,false);
+  const n=p.count,aF=new Float32Array(n*4),aS=new Float32Array(n),v=new THREE.Vector3(),P=new Float32Array(n*3);
+  for(let i=0;i<n;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);P[i*3]=v.x;P[i*3+1]=v.y;P[i*3+2]=v.z}
+  const walls=[],caps=[];
+  for(let t=0;t+5<ix.count;t+=6){const id=[...new Set([0,1,2,3,4,5].map(k=>ix.getX(t+k)))];if(id.length!==4)continue;
+    let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,z0=1e9,z1=-1e9;for(const i of id){x0=Math.min(x0,P[i*3]);x1=Math.max(x1,P[i*3]);y0=Math.min(y0,P[i*3+1]);y1=Math.max(y1,P[i*3+1]);z0=Math.min(z0,P[i*3+2]);z1=Math.max(z1,P[i*3+2])}
+    (y1-y0>.5?walls:caps).push({id,x0,x1,y0,y1,z0,z1})}
+  for(const w of walls){const dx=w.x1-w.x0,dz=w.z1-w.z0,L=Math.hypot(dx,dz),H=w.y1-w.y0,mx=(w.x0+w.x1)/2,mz=(w.z0+w.z1)/2;
+    let c=null;for(const k of caps){if((Math.abs(k.y0-w.y1)<.08||Math.abs(k.y0-w.y0)<.08)&&mx>k.x0-.08&&mx<k.x1+.08&&mz>k.z0-.08&&mz<k.z1+.08){c=k;break}}
+    const hx=c?(c.x0+c.x1)/2:mx,hz=c?(c.z0+c.z1)/2:mz,hy=c?c.y0:w.y1,seed=1+Math.floor(Math.abs(Math.sin(Math.round(hx*2)*12.9898+Math.round(hz*2)*78.233+Math.round(hy*2)*3.7)*43758.5453)%1*1000);
+    for(const i of w.id){const u=dx>dz?P[i*3]-w.x0:P[i*3+2]-w.z0;aF[i*4]=dx>dz||dz>dx?u:Math.hypot(P[i*3]-w.x0,P[i*3+2]-w.z0);aF[i*4+1]=P[i*3+1]-w.y0;aF[i*4+2]=L;aF[i*4+3]=H;aS[i]=seed}}
+  for(const k of caps)for(const i of k.id)aS[i]=0;
+  g.setAttribute("aF",new THREE.BufferAttribute(aF,4));g.setAttribute("aS",new THREE.BufferAttribute(aS,1))}
 
 function b64buf(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 function loadData(site){return new Promise((ok,no)=>{const W=window.SM3D=window.SM3D||{};if(W[site])return ok(W[site]);const s=document.createElement("script");s.src="data_"+site+".js";s.onload=()=>W[site]?ok(W[site]):no(new Error("no data"));s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
@@ -343,6 +392,7 @@ async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim
   try{const D0=await loadData(site);if(my!==load.tok)return;D=D0;const [m,g]=await Promise.all([parse(b64buf(D.glb)),parse(b64buf(D.ground))]);if(my!==load.tok)return;
     while(root.children.length){const o=root.children.pop();o.traverse&&o.traverse(x=>{x.geometry&&x.geometry.dispose()})}
     const cache={};[m,g].forEach((s,i)=>{s.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;o.material=cache[k]||(cache[k]=matFor(o.material));o.castShadow=i===0;o.receiveShadow=true});root.add(s)});
+    root.traverse(o=>{if(o.isMesh&&/^ctxwall/.test(o.material.name))facade(o)});
     topY=new THREE.Box3().setFromObject(m).max.y;addTrees(D.inst.trees,D.inst);movers=addCars(D.inst.cars,D.inst);addPeople(D.inst.people);fitSun(D.inst);labelState={};buildLabels(D.inst);if(!userMoved||site!==load.last)setCam();load.last=site;
     ready=true;msg.classList.add("off");requestAnimationFrame(()=>requestAnimationFrame(()=>{poster.classList.add("off");post({type:"sm3d-ready",site})}))}
   catch(e){if(my!==load.tok)return;console.error(e);msg.textContent="3D 模型載入失敗，改以圖片呈現";post({type:"sm3d-fail",site})}}
