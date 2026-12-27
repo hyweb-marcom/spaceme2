@@ -112,9 +112,10 @@ scene.background=new THREE.Color(0xe6ebe8);scene.fog=new THREE.Fog(0xe6ebe8,900,
 const cam=new THREE.PerspectiveCamera(32,1,5,6000);
 const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=false;ctl.rotateSpeed=.6;ctl.zoomSpeed=.9;  /* turn and zoom only: the tilt is fixed, so the far edge of the model never comes into view */
 ctl.autoRotate=!matchMedia("(prefers-reduced-motion:reduce)").matches;ctl.autoRotateSpeed=.45;ctl.screenSpacePanning=false;
-/* light: a bright, soft day */
-const hemi=new THREE.HemisphereLight(0xdfeaff,0xb4b8a6,.56);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff1dc,3.35);scene.add(sun,sun.target);
+/* light: a clear day. A warm sun a little lower in the sky, and a cooler, weaker sky filling the shade,
+   so the lit and shaded sides of a block read apart and shadows have some length. */
+const hemi=new THREE.HemisphereLight(0xcfe0ff,0xb9b3a0,.42);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffebcd,3.85);scene.add(sun,sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(PHONE?2048:4096,PHONE?2048:4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;
 /* a plain sky for reflections on glass and water */
 (function(){const c=document.createElement("canvas");c.width=512;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);
@@ -164,6 +165,7 @@ float fW=0.;
   vec3 wall=diffuseColor.rgb;
   wall*=1.-.1*smoothstep(H-.36,H-.3,vF.y)*step(6.,H);                   /* coping */
   wall*=1.-.12*(1.-smoothstep(.45,.5,vF.y));                            /* plinth */
+  wall*=.9+.1*smoothstep(0.,9.,vF.y);                                   /* a little darker towards the ground, where less sky reaches */
   if(st==1.||st==2.)wall*=1.-.07*fbox(.0,.3,cv,av)*inU*inV*(1.-far);    /* spandrel band under ribbon and curtain windows */
   fW=max(w,sw);
   diffuseColor.rgb=mix(wall,mix(glass*(1.-head),vec3(.09,.12,.15),step(.5,sw)*step(w,.5)),fW);
@@ -386,7 +388,7 @@ function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Ma
 let topY=120;
 function setClip(){const d=cam.position.distanceTo(ctl.target),n=Math.max(5,Math.min(d*.08,(cam.position.y-topY)*.5));if(Math.abs(n-cam.near)>cam.near*.02){cam.near=n;cam.updateProjectionMatrix()}}
 function setFog(){if(!D)return;const V=VIEW[SITE],e=D.inst.ext,t=ctl.target,E=Math.max(60,Math.min(e[1]-t.x,t.x-e[0],e[3]+t.z,-t.z-e[2])-30),d=cam.position.distanceTo(t),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+t.y);scene.fog.far=far;scene.fog.near=far*.66}
-function fitSun(D){const r=Math.max(D.hx,D.hy)+(SITE==="hq"?120:150);  /* shadows cover the site and the blocks next to it */sun.position.set(-.575*r*2.6,.695*r*2.6,.432*r*2.6);sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix()}
+function fitSun(D){const r=Math.max(D.hx,D.hy)+(PHONE?150:240);  /* shadows cover the site and the blocks around it */sun.position.set(-.63*r*2.6,.616*r*2.6,.473*r*2.6);   /* same bearing as the trees were lit from, 38° up */sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix()}
 async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim){anim=null;ctl.enabled=true}pend=null;AUTO=!CALM;ctl.autoRotate=AUTO;endDive();FOCUS=null;before=null;setBox(null);LB.style.display="";SITE=site;ready=false;msg.classList.remove("off");msg.textContent="載入 3D 模型…";poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
   document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
   try{const D0=await loadData(site);if(my!==load.tok)return;D=D0;const [m,g]=await Promise.all([parse(b64buf(D.glb)),parse(b64buf(D.ground))]);if(my!==load.tok)return;
