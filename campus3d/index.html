@@ -324,6 +324,14 @@ function focus(id,fast){if(!ready||!D)return;const b=id&&boxOf(id);
   if(!FOCUS)remember();
   FOCUS=id;size();endDive();const P=fpose(b),az=ctl.getAzimuthalAngle()+(fast?0:.45);
   flyTo(P.t,P.d,az,fast?0:1000,null,()=>{ctl.minDistance=P.d*.55;ctl.maxDistance=P.d*1.25;ctl.autoRotate=AUTO})}
+/* "reset view": back to how the site looked when it opened: the opening bearing, pulled out to the opening distance, turning by itself again.
+   On a site of several buildings that means the whole site, so a chosen building is let go (and the page is told, to show its building list again).
+   A site that is one building opens on that building, so it goes back to that. */
+function resetView(){if(!ready||!D||diving)return;const V=VIEW[SITE],ms=CALM?0:800;AUTO=!CALM;userMoved=false;
+  if(FOCUS&&new Set(D.inst.blds.map(b=>b.n[0])).size<2){const P=fpose(boxOf(FOCUS));flyTo(P.t,P.d,V.az+.45,ms,null,()=>{ctl.minDistance=P.d*.55;ctl.maxDistance=P.d*1.25;ctl.autoRotate=AUTO});return}
+  FOCUS=null;before=null;pend=null;endDive();
+  const t=new THREE.Vector3(...V.t),d=V.d*Math.max(1,Math.pow(1.3/vAsp(),.6));
+  flyTo(t,d,V.az,ms,null,()=>{setCam();ctl.autoRotate=AUTO});post({type:"sm3d-home",site:SITE})}
 /* going into a floor: the building is sliced down to that floor while the camera closes in on the floor plate, then the picture hands over to the floor plan */
 const bandMat=new THREE.MeshBasicMaterial({color:0x9fffd9,transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false}),haloMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,toneMapped:false,fog:false,side:THREE.DoubleSide}),veil=$("#veil");let plates=null,diving=false,divePrev=null;
 function endDive(){if(plates){scene.remove(plates);plates.children.forEach(m=>m.geometry.dispose());plates=null}diving=false;renderer.toneMappingExposure=EXPO;document.body.classList.remove("quiet");veil.style.opacity=0;veil.classList.remove("on");if(insK!==1||LIFT){insK=1;LIFT=0;view()}}
@@ -415,7 +423,7 @@ function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math
 requestAnimationFrame(frame);
 function spinBtn(){$("#spin").setAttribute("aria-pressed",ctl.autoRotate);$("#spin").style.opacity=ctl.autoRotate?1:.6}
 ctl.addEventListener("start",()=>{userMoved=true;AUTO=false;if(ctl.autoRotate){ctl.autoRotate=false;spinBtn()}});
-$("#spin").onclick=()=>{AUTO=ctl.autoRotate=!ctl.autoRotate;spinBtn()};$("#home").onclick=()=>{if(FOCUS){const id=FOCUS;focus(null);focus(id)}else setCam()};$("#full").onclick=()=>{location.href="../index.html#multi"};
+$("#spin").onclick=()=>{AUTO=ctl.autoRotate=!ctl.autoRotate;spinBtn()};$("#home").onclick=resetView;$("#full").onclick=()=>{location.href="../index.html#multi"};
 $("#ui").addEventListener("click",e=>{const b=e.target.closest("[data-site]");if(b&&b.dataset.site!==SITE)load(b.dataset.site)});
 /* ---------- embedding API ---------- */
 function post(m){if(parent!==window)try{parent.postMessage(m,"*")}catch(e){}}
