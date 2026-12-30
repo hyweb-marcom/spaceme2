@@ -110,7 +110,7 @@ let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"})}catch(e){}
 if(!renderer){msg.textContent="這個瀏覽器無法顯示 3D，改以圖片呈現";poster.style.backgroundImage="url(poster_"+SITE+".jpg)";post({type:"sm3d-fail"});throw new Error("no webgl")}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,PHONE?1.5:2));
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.98;const EXPO=0.98;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.06;const EXPO=1.06;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xe6ebe8);scene.fog=new THREE.Fog(0xe6ebe8,900,2600);
@@ -120,7 +120,7 @@ ctl.autoRotate=!matchMedia("(prefers-reduced-motion:reduce)").matches;ctl.autoRo
 /* light: a clear day. A warm sun a little lower in the sky, and a cooler, weaker sky filling the shade,
    so the lit and shaded sides of a block read apart and shadows have some length. */
 const hemi=new THREE.HemisphereLight(0xcfe0ff,0xb9b3a0,.42);scene.add(hemi);
-const sun=new THREE.DirectionalLight(new THREE.Color().setRGB(1,.831,.61),1.75);scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(new THREE.Color().setRGB(1,.831,.61),3.15);scene.add(sun,sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(PHONE?2048:4096,PHONE?2048:4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;
 /* a plain sky for reflections on glass and water */
 (function(){const c=document.createElement("canvas");c.width=512;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);
@@ -278,7 +278,7 @@ function groundBaked(src){const k=src.name;if(BK.gm[k])return BK.gm[k];const o=n
   float crack=(1.-smoothstep(.006,.02,abs(gn(p*.3+11.)-.5)))*(1.-smoothstep(.25,.7,px));
   vec3 a=diffuseColor.rgb*(.8+.42*wear);a*=1.+(grain-.5)*.3*(1.-smoothstep(.12,.5,px));a*=1.-.14*step(.9,cell);a=mix(a,a*vec3(1.1,1.04,.92),smoothstep(.55,.9,gn(p*.07+21.))*.5);a*=1.-.35*crack;
   diffuseColor.rgb=mix(diffuseColor.rgb,a,as*.5);}
- {vec3 Lg=max(mix(lo,lc,f)*uLs,vec3(.03,.034,.042));{float su=smoothstep(.1,.36,dot(Lg,vec3(.2126,.7152,.0722)));Lg*=mix(1.,.6,su);}float cl=cloudSh(vWp)*smoothstep(.1,.34,dot(Lg,vec3(.2126,.7152,.0722)));
+ {vec3 Lg=max(mix(lo,lc,f)*uLs,vec3(.03,.034,.042));{float su=smoothstep(.1,.36,dot(Lg,vec3(.2126,.7152,.0722)));Lg*=mix(1.,.87,su);}float cl=cloudSh(vWp)*smoothstep(.1,.34,dot(Lg,vec3(.2126,.7152,.0722)));
   diffuseColor.rgb*=Lg*mix(vec3(1.),vec3(.72,.76,.84),cl);}}`)};
   return BK.gm[k]=o}
 function setBake(on){BK.on=on;BK.u.uOn.value=on?1:0;applyGlass();if(BK.envNew)scene.environment=on?BK.envNew:BK.envOld;BK.grounds.forEach(o=>{o.material=on?o.userData.m1:o.userData.m0;o.receiveShadow=!on});if(BK.shadow)BK.shadow.visible=on;const b=document.querySelector("#bk");if(b){b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"烘焙光影：開":"烘焙光影：關";b.style.background=on?"#1d2420":"";b.style.color=on?"#fff":""}}
@@ -296,12 +296,12 @@ function bakeScene(m,g){BK.model=m;bakeLoad(SITE);if(BK.envGlass){BK.envGlass.di
 /* ---- a soft finish (this page only): a faint glow round the brightest surfaces, a slight darkening towards the corners,
    warmer lights and cooler shades. Skipped if the device cannot make the buffers it needs. */
 function mkPost(){try{const rt=new THREE.WebGLRenderTarget(4,4,{samples:PHONE?2:4,type:THREE.HalfFloatType}),c=new EffectComposer(renderer,rt);
-  c.addPass(new RenderPass(scene,cam));const bl=new UnrealBloomPass(new THREE.Vector2(256,256),.2,.85,.78);c.addPass(bl);
+  c.addPass(new RenderPass(scene,cam));const bl=new UnrealBloomPass(new THREE.Vector2(256,256),.13,.85,.8);c.addPass(bl);
   c.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
     fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 p=(vUv-.5)*vec2(1.,.92);
       float l=dot(c.rgb,vec3(.2126,.7152,.0722));
       c.rgb*=mix(vec3(.955,1.,1.07),vec3(1.045,1.,.94),smoothstep(.04,.6,l));
-      l=dot(c.rgb,vec3(.2126,.7152,.0722));c.rgb=mix(vec3(l),c.rgb,.96);c.rgb=c.rgb*.975+.006;gl_FragColor=c;}`}));
+      l=dot(c.rgb,vec3(.2126,.7152,.0722));c.rgb=mix(vec3(l),c.rgb,1.);c.rgb=pow(max(c.rgb,vec3(0.))/.18,vec3(1.05))*.18;gl_FragColor=c;}`}));
   c.addPass(new OutputPass());BK.post=c;postSize()}catch(e){BK.post=null}}
 function postSize(){if(!BK.post)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;BK.post.setPixelRatio(renderer.getPixelRatio());BK.post.setSize(w,h)}
 
@@ -357,7 +357,7 @@ THREE.ShaderChunk.fog_vertex="#ifdef USE_FOG\nvFogDepth=-mvPosition.z;\n{vec4 fw
 THREE.ShaderChunk.fog_pars_fragment="#ifdef USE_FOG\nuniform vec3 fogColor;varying float vFogDepth;varying vec3 vFogWp;uniform float fogNear;uniform float fogFar;\n#endif";
 THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
 {vec3 fv=vFogWp-cameraPosition;float fd=length(fv),lo=exp(-max(vFogWp.y,0.)/85.);
- float air=1.-exp(-fd*.00013*(.3+.7*lo));
+ float air=1.-exp(-fd*.000085*(.3+.7*lo));
  float ts=pow(max(dot(normalize(fv.xz),normalize(vec2(-0.771,0.164))),0.),2.);
  gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.34,.42,.56),vec3(.82,.68,.5),.15+.85*ts),air);
  gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(fogNear,fogFar,vFogDepth));}
@@ -414,7 +414,7 @@ function treeMaterial(){if(treeMat)return treeMat;
       vec4 cell(float row){vec2 c=clamp(vC,.006,.994);return texture2D(map,vec2((vCol+c.x)/uGrid.x,1.-(row+1.-c.y)/uGrid.y));}
       void main(){vec4 a=cell(uRow.x),b=cell(uRow.y);float al=mix(a.a,b.a,uRow.z);if(al<.35)discard;
         vec3 c=pow(clamp(mix(a.rgb,b.rgb,uRow.z)/max(al,1e-4),0.,1.),vec3(2.2));
-        vec3 tc=c*vTint*uTint*vec3(1.,1.,1.)*vCs;{vec3 q=max(tc,vec3(0.));float ql=dot(q,vec3(.2126,.7152,.0722));q=max(mix(vec3(ql),q,1.14),vec3(0.));q=pow(q/.2,vec3(1.12))*.2;tc=q;}tc=mix(tc,untone(tc),uPost);gl_FragColor=vec4(tc,clamp((al-.5)/max(fwidth(al),1e-4)+.5,0.,1.));
+        vec3 tc=c*vTint*uTint*vec3(1.,1.,1.)*vCs;{vec3 q=max(tc,vec3(0.));float ql=dot(q,vec3(.2126,.7152,.0722));q=max(mix(vec3(ql),q,.97),vec3(0.));q=pow(q/.2,vec3(1.03))*.2;tc=q;}tc=mix(tc,untone(tc),uPost);gl_FragColor=vec4(tc,clamp((al-.5)/max(fwidth(al),1e-4)+.5,0.,1.));
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`});
