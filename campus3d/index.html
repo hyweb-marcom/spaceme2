@@ -77,7 +77,7 @@ body.embed #tools #full{display:none}
 <div id="veil" aria-hidden="true"><div><b></b><small>進入樓層平面</small></div></div>
 <div id="labels"></div>
 <div id="ui"><div class="pill"><h1>SpaceMe 園區 3D</h1><button type="button" data-site="hq">總部園區</button><button type="button" data-site="east">東區據點</button><button type="button" data-site="south">南部分館</button></div></div>
-<div id="tools"><button type="button" id="spin" aria-pressed="true" title="自動旋轉">自動旋轉</button><button type="button" id="home" title="回到預設視角">重設視角</button><button type="button" id="full" title="回目錄">回目錄</button></div>
+<div id="tools"><button type="button" id="spin" aria-pressed="true" title="自動旋轉">自動旋轉</button><button type="button" id="home" title="回到預設視角">重設視角</button><button type="button" id="bk" hidden style="display:none"></button><button type="button" id="full" title="回目錄">回目錄</button></div>
 <div id="hint">左右拖曳旋轉 · 滾輪或雙指縮放</div>
 <div id="msg">載入 3D 模型…</div>
 <div id="bs" hidden role="dialog" aria-modal="true" aria-labelledby="bsName"><div class="bs-card"><div class="bs-hd"><div><small id="bsSite"></small><strong id="bsName"></strong></div><button type="button" id="bsX" aria-label="關閉">×</button></div>
@@ -90,6 +90,11 @@ import {OrbitControls} from "three/addons/controls/OrbitControls.js";
 import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 import {MeshoptDecoder} from "three/addons/libs/meshopt_decoder.module.js";
 import {mergeGeometries} from "three/addons/utils/BufferGeometryUtils.js";
+import {EffectComposer} from "three/addons/postprocessing/EffectComposer.js";
+import {RenderPass} from "three/addons/postprocessing/RenderPass.js";
+import {UnrealBloomPass} from "three/addons/postprocessing/UnrealBloomPass.js";
+import {ShaderPass} from "three/addons/postprocessing/ShaderPass.js";
+import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
 
 const Q=new URLSearchParams(location.search),EMBED=Q.get("embed")==="1";
 const SITES=["hq","east","south"];
@@ -105,7 +110,7 @@ let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"})}catch(e){}
 if(!renderer){msg.textContent="這個瀏覽器無法顯示 3D，改以圖片呈現";poster.style.backgroundImage="url(poster_"+SITE+".jpg)";post({type:"sm3d-fail"});throw new Error("no webgl")}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,PHONE?1.5:2));
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;const EXPO=1;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=0.98;const EXPO=0.98;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xe6ebe8);scene.fog=new THREE.Fog(0xe6ebe8,900,2600);
@@ -115,7 +120,7 @@ ctl.autoRotate=!matchMedia("(prefers-reduced-motion:reduce)").matches;ctl.autoRo
 /* light: a clear day. A warm sun a little lower in the sky, and a cooler, weaker sky filling the shade,
    so the lit and shaded sides of a block read apart and shadows have some length. */
 const hemi=new THREE.HemisphereLight(0xcfe0ff,0xb9b3a0,.42);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xffebcd,3.85);scene.add(sun,sun.target);
+const sun=new THREE.DirectionalLight(new THREE.Color().setRGB(1,.831,.61),1.75);scene.add(sun,sun.target);
 sun.castShadow=true;sun.shadow.mapSize.set(PHONE?2048:4096,PHONE?2048:4096);sun.shadow.bias=-.0004;sun.shadow.normalBias=.6;
 /* a plain sky for reflections on glass and water */
 (function(){const c=document.createElement("canvas");c.width=512;c.height=256;const g=c.getContext("2d"),gr=g.createLinearGradient(0,0,0,256);
@@ -191,6 +196,186 @@ function facade(o){const g=o.geometry,p=g.attributes.position,ix=g.index;if(!ix|
   for(const k of caps)for(const i of k.id)aS[i]=0;
   g.setAttribute("aF",new THREE.BufferAttribute(aF,4));g.setAttribute("aS",new THREE.BufferAttribute(aS,1))}
 
+
+/* ---- baked light (this page only) -------------------------------------------------------------------------------
+   Ground: the light that falls on it (sun, sky and bounced light, shaded by every building, tree and parked car) was
+   rendered once from straight above and is looked up here by position. Buildings: sky and bounced light were baked
+   on every vertex; the sun itself stays live, so their shadows are still drawn each frame. */
+const BAKE={"K":2.0,"LMAX":1.15,"reg":{"lm_core":[-220,220,-175,175],"lm_out":[-588,594,-677,685]},"sites":{"hq":{"lm_core":[-220,220,-175,175],"lm_out":[-588,594,-677,685]},"east":{"lm_core":[-130,130,-116,116],"lm_out":[-400,400,-340,340]},"south":{"lm_core":[-140,140,-122,122],"lm_out":[-460,460,-460,460]}}};
+const BK={on:true,post:null,envOld:null,envNew:null,envGlass:null,skyBg:null,sceneUp:false,glass:[],u:{tGr:{value:null},tSky:{value:null},tLake:{value:null},uT:{value:0},uOn:{value:1},uBk:{value:Math.PI/BAKE.K},tLc:{value:null},tLo:{value:null},uC:{value:new THREE.Vector4()},uO:{value:new THREE.Vector4()},uLs:{value:BAKE.LMAX}},gm:{},grounds:[],shadow:null};
+{const L=new THREE.TextureLoader(),mx=renderer.capabilities.getMaxAnisotropy();
+ BK.mx=mx;}
+function bakeLoad(site){const R=BAKE.sites&&BAKE.sites[site];BK.has=!!R;if(!R)return;const L=new THREE.TextureLoader();
+ for(const [k,f,r,q] of [["tLc","lm_core_"+site+".webp",R.lm_core,"uC"],["tLo","lm_out_"+site+".webp",R.lm_out,"uO"]]){const o=BK.u[k].value;const t=L.load(f,()=>{o&&o.dispose()});t.colorSpace=THREE.NoColorSpace;t.anisotropy=Math.min(4,BK.mx);BK.u[k].value=t;BK.u[q].value.set(r[0],r[2],r[1]-r[0],r[3]-r[2])}}
+/* the sky: one picture with soft clouds. The lake and pools mirror it, and the glass picks it up as its surroundings. */
+{const t=new THREE.TextureLoader().load("sky.jpg",t=>{const e=t.clone();e.mapping=THREE.EquirectangularReflectionMapping;e.colorSpace=THREE.SRGBColorSpace;e.needsUpdate=true;
+   const p=new THREE.PMREMGenerator(renderer);BK.envOld=scene.environment;BK.envNew=p.fromEquirectangular(e).texture;p.dispose();BK.skyBg=e;if(BK.on)scene.environment=BK.envNew;glassEnv()});
+ t.colorSpace=THREE.NoColorSpace;t.wrapS=THREE.RepeatWrapping;t.anisotropy=4;BK.u.tSky.value=t
+ const gt=new THREE.TextureLoader().load("grass.jpg");gt.colorSpace=THREE.SRGBColorSpace;gt.wrapS=gt.wrapT=THREE.RepeatWrapping;gt.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());BK.u.tGr.value=gt;
+ const k=new THREE.TextureLoader().load("lake_sky.jpg");k.colorSpace=THREE.NoColorSpace;k.wrapS=k.wrapT=THREE.RepeatWrapping;k.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());BK.u.tLake.value=k}
+/* glass: what a pane shows is mostly what stands opposite it. Photograph the finished scene once, all round, from the middle of the
+   campus (sky picture behind, tree pictures left out because they always face the viewer), and give that to the glass to reflect. */
+function glassEnv(){if(BK.envGlass||!BK.skyBg||!ready&&!BK.sceneUp)return;try{
+  const crt=new THREE.WebGLCubeRenderTarget(384,{type:THREE.HalfFloatType,generateMipmaps:false}),cc=new THREE.CubeCamera(2,4000,crt);cc.position.set(0,34,0);
+  /* the campus's own buildings are left out of the picture: taken from one spot they would come out far too large in every pane.
+     What is left to reflect is the ground, the streets, the trees and the blocks around. */
+  const hid=[];if(BK.model)BK.model.traverse(o=>{if(o.isMesh&&o.visible&&!/^ctx/.test(o.material.name||"")){o.visible=false;hid.push(o)}});
+  const bg=scene.background,fn=scene.fog.near,ff=scene.fog.far,tm=renderer.toneMapping;scene.background=BK.skyBg;scene.fog.near=1400;scene.fog.far=5200;renderer.toneMapping=THREE.NoToneMapping;
+  cc.update(renderer,scene);
+  scene.background=bg;scene.fog.near=fn;scene.fog.far=ff;renderer.toneMapping=tm;hid.forEach(o=>o.visible=true);
+  const p=new THREE.PMREMGenerator(renderer);BK.envGlass=p.fromCubemap(crt.texture).texture;p.dispose();crt.dispose();applyGlass()}catch(e){BK.envGlass=null}}
+function applyGlass(){BK.glass.forEach(m=>{const u=m.userData;if(u.g0===undefined){u.g0=[m.roughness,m.metalness,m.envMapIntensity]}
+    if(BK.on&&BK.envGlass){m.envMap=BK.envGlass;if(u.pane){m.roughness=.24;m.metalness=.66;m.envMapIntensity=1.05}else m.envMapIntensity=.6}
+    else{m.envMap=null;m.roughness=u.g0[0];m.metalness=u.g0[1];m.envMapIntensity=u.g0[2]}m.needsUpdate=true})}
+function skyWater(o){if(o.userData.sw)return;o.userData.sw=1;
+  o.onBeforeCompile=s=>{s.uniforms.tLake=BK.u.tLake;s.uniforms.uT=BK.u.uT;s.uniforms.uOn=BK.u.uOn;
+    s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vWw;").replace("#include <begin_vertex>","#include <begin_vertex>\nvWw=(modelMatrix*vec4(transformed,1.)).xyz;");
+    s.fragmentShader=s.fragmentShader.replace("#include <common>",`#include <common>
+varying vec3 vWw;uniform sampler2D tLake;uniform float uT,uOn;
+float wg(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wg(i),wg(i+vec2(1.,0.)),f.x),mix(wg(i+vec2(0.,1.)),wg(i+vec2(1.,1.)),f.x),f.y);}
+/* the water's surface: a lake, not the sea. Nearly flat, with small wind ripples crossing it and a fine shimmer that is dropped once it would be smaller than a pixel */
+float wH(vec2 p,float fine){return .8*wn(p*.09+uT*vec2(.012,.008))+.55*wn(p*.7+uT*vec2(.1,.055))+.4*wn(p*1.6-uT*vec2(.09,.13))+.22*fine*wn(p*3.6+uT*vec2(.18,-.15));}`).replace("#include <opaque_fragment>",`{vec3 V=normalize(cameraPosition-vWw);vec2 q=vWw.xz;
+ float fine=1.-smoothstep(.45,1.5,length(fwidth(q))),e=.09;
+ float h0=wH(q,fine),hx=wH(q+vec2(e,0.),fine),hz=wH(q+vec2(0.,e),fine);
+ vec3 N=normalize(vec3(-(hx-h0)/e*.042,1.,-(hz-h0)/e*.042));
+ /* the sky it mirrors: the picture slides as the view turns, the clouds drift, and the ripples bend it */
+ vec3 R=reflect(-V,vec3(0.,1.,0.));
+ vec2 uv=q/105.+R.xz/max(R.y,.3)*.2+vec2(uT*.011,uT*.0045)+N.xz*.22;
+ vec3 sky=pow(texture2D(tLake,uv).rgb,vec3(2.2));sky=mix(vec3(dot(sky,vec3(.2126,.7152,.0722))),sky,.58)*vec3(.88,.96,1.);
+ float fr=.5+.42*pow(1.-max(dot(V,N),0.),4.);
+ vec3 col=mix(vec3(.02,.075,.095),sky,fr);                       /* deep water below, sky on top */
+ vec3 S=normalize(vec3(-0.771,0.616,0.164));
+ col*=1.+dot(N.xz,S.xz)*2.2;                                     /* each ripple is lighter on its sunward side */
+ float g1=pow(max(dot(N,normalize(S+V)),0.),1400.);               /* the sun itself, where the view faces it */
+  vec3 S2=vec3(0.);float g2=0.;
+ col+=vec3(1.,.95,.84)*g1*4.;
+ outgoingLight=mix(outgoingLight,col,uOn);}
+#include <opaque_fragment>`)};
+  o.customProgramCacheKey=()=>"skywater";o.needsUpdate=true}
+function bakeAmbient(o){if(o.userData.bk)return;o.userData.bk=1;const prev=o.onBeforeCompile;
+  o.onBeforeCompile=(s,r)=>{prev&&prev.call(o,s,r);s.uniforms.uOn=BK.u.uOn;s.uniforms.uBk=BK.u.uBk;
+    s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nattribute vec4 aBake;varying vec3 vBk;").replace("#include <begin_vertex>","#include <begin_vertex>\nvBk=aBake.rgb;");
+    s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vBk;uniform float uOn,uBk;")
+      .replace("#include <envmap_physical_pars_fragment>",/^glass|^joint|^ctxwall/.test(o.name)?THREE.ShaderChunk.envmap_physical_pars_fragment.replace("reflectVec = inverseTransformDirection( reflectVec, viewMatrix );","reflectVec = inverseTransformDirection( reflectVec, viewMatrix );\n\t\t\treflectVec.y=mix(reflectVec.y,reflectVec.y*.55+.16,uOn);reflectVec=normalize(reflectVec);   /* seen from above a pane mirrors what lies at its foot; lift the look a little so it takes in the streets and trees further off */"):"#include <envmap_physical_pars_fragment>")
+      .replace("#include <lights_fragment_end>","{float oc=smoothstep(.05,.42,dot(vBk,vec3(.333)));irradiance=mix(irradiance,max(vBk*uBk*mix(.66,1.06,oc),vec3(.1)),uOn);}\niblIrradiance*=mix(1.,.3*clamp(dot(vBk,vec3(.333))*4.,0.,1.),uOn);\n#include <lights_fragment_end>")
+      .replace("#include <tonemapping_fragment>","{vec3 q=max(gl_FragColor.rgb,vec3(0.));float ql=dot(q,vec3(.2126,.7152,.0722));q=max(mix(vec3(ql),q,1.14),vec3(0.));q=pow(q/.2,vec3(1.12))*.2;gl_FragColor.rgb=mix(gl_FragColor.rgb,q,uOn);}\n#include <tonemapping_fragment>")};
+  o.customProgramCacheKey=()=>"bk|"+o.type+"|"+o.name+"|"+(prev?String(prev).length:0);o.needsUpdate=true}
+function groundBaked(src){const k=src.name;if(BK.gm[k])return BK.gm[k];const o=new THREE.MeshBasicMaterial({color:src.color.clone()});o.name=k;
+  o.onBeforeCompile=s=>{for(const n of ["tLc","tLo","uC","uO","uLs","tGr"])s.uniforms[n]=BK.u[n];s.uniforms.uT=BK.u.uT;
+    s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vWp;").replace("#include <begin_vertex>","#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;");
+    s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vWp;uniform sampler2D tLc,tLo,tGr;uniform vec4 uC,uO;uniform float uLs,uT;\n"+CLOUDFN+"\nfloat gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1.,0.)),f.x),mix(gh(i+vec2(0.,1.)),gh(i+vec2(1.,1.)),f.x),f.y);}").replace("#include <color_fragment>",`#include <color_fragment>
+{vec2 p=vec2(vWp.x,-vWp.z),uc=(p-uC.xy)/uC.zw,uo=(p-uO.xy)/uO.zw;
+ /* surfaces are not one flat tone: a soft mottle everywhere; lawns a quieter, more natural green with drier patches */
+ float n=gn(p*.07)*.5+gn(p*.33)*.3+gn(p*1.9)*.2,gr=smoothstep(.0,.05,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.082,.175,.05)*(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722))/.147),.6*gr);
+ diffuseColor.rgb*=mix(.95+.1*n,.8+.4*n,gr);\n /* lawns carry a picture of grass, laid at two sizes across each other so the repeat does not show. It is drawn several times life size:\n    at true size a blade is far smaller than a pixel from up here and the lawn would come out flat */\n {vec3 d=(texture2D(tGr,p/22.).rgb*.6+texture2D(tGr,p.yx/78.+.37).rgb*.4)/vec3(.043,.168,.0196);d=mix(vec3(dot(d,vec3(.2126,.7152,.0722))),d,.55);d=1.+(d-1.)*1.5;diffuseColor.rgb*=mix(vec3(1.),clamp(d,.3,2.4),gr);}
+ diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.28,1.07,.66),gr*smoothstep(.5,.92,gn(p*.04+7.))*.4);
+ vec3 lc=pow(texture2D(tLc,uc).rgb,vec3(2.2)),lo=pow(texture2D(tLo,uo).rgb,vec3(2.2));
+ float f=smoothstep(0.,.03,min(min(uc.x,1.-uc.x),min(uc.y,1.-uc.y)));
+ {float as=(1.-gr)*smoothstep(.3,.2,max(diffuseColor.r,max(diffuseColor.g,diffuseColor.b))),px=length(fwidth(p));
+  float wear=gn(p*.11+3.)*.6+gn(p*.5)*.4,grain=gn(p*7.)*.6+gn(p*15.)*.4,cell=gh(floor(p/vec2(11.,4.5))+floor(gn(p*.02)*6.));
+  float crack=(1.-smoothstep(.006,.02,abs(gn(p*.3+11.)-.5)))*(1.-smoothstep(.25,.7,px));
+  vec3 a=diffuseColor.rgb*(.8+.42*wear);a*=1.+(grain-.5)*.3*(1.-smoothstep(.12,.5,px));a*=1.-.14*step(.9,cell);a=mix(a,a*vec3(1.1,1.04,.92),smoothstep(.55,.9,gn(p*.07+21.))*.5);a*=1.-.35*crack;
+  diffuseColor.rgb=mix(diffuseColor.rgb,a,as*.5);}
+ {vec3 Lg=max(mix(lo,lc,f)*uLs,vec3(.03,.034,.042));{float su=smoothstep(.1,.36,dot(Lg,vec3(.2126,.7152,.0722)));Lg*=mix(1.,.6,su);}float cl=cloudSh(vWp)*smoothstep(.1,.34,dot(Lg,vec3(.2126,.7152,.0722)));
+  diffuseColor.rgb*=Lg*mix(vec3(1.),vec3(.72,.76,.84),cl);}}`)};
+  return BK.gm[k]=o}
+function setBake(on){BK.on=on;BK.u.uOn.value=on?1:0;applyGlass();if(BK.envNew)scene.environment=on?BK.envNew:BK.envOld;BK.grounds.forEach(o=>{o.material=on?o.userData.m1:o.userData.m0;o.receiveShadow=!on});if(BK.shadow)BK.shadow.visible=on;const b=document.querySelector("#bk");if(b){b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"烘焙光影：開":"烘焙光影：關";b.style.background=on?"#1d2420":"";b.style.color=on?"#fff":""}}
+function bakeScene(m,g){BK.model=m;bakeLoad(SITE);if(BK.envGlass){BK.envGlass.dispose();BK.envGlass=null}BK.sceneUp=false;BK.shadow=null;m.traverse(o=>{if(!o.isMesh)return;const c=o.geometry.attributes.color;if(c){o.geometry.setAttribute("aBake",c);o.geometry.deleteAttribute("color");bakeAmbient(o.material)}});
+  [m,g].forEach(r=>r.traverse(o=>{if(o.isMesh&&/water/.test(o.material.name))skyWater(o.material)}));
+  BK.grounds=[];g.traverse(o=>{if(o.isMesh&&!/water/.test(o.material.name)){o.userData.m0=o.material;o.userData.m1=groundBaked(o.material);BK.grounds.push(o)}});
+  /* moving cars cannot be in the bake: give each a soft dark patch that rides under it (it shares the cars' own positions) */
+  if(movers&&movers.mesh){const c=document.createElement("canvas");c.width=128;c.height=64;const x=c.getContext("2d"),gr=x.createRadialGradient(64,32,6,64,32,62);gr.addColorStop(0,"rgba(0,0,0,.62)");gr.addColorStop(.55,"rgba(0,0,0,.4)");gr.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=gr;x.setTransform(1,0,0,.5,0,16);x.fillRect(0,-32,128,128);
+    const t=new THREE.CanvasTexture(c),pg=new THREE.PlaneGeometry(6.4,3.3);pg.rotateX(-Math.PI/2);pg.translate(0,.04,0);
+    const sh=new THREE.InstancedMesh(pg,new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,color:0x000000,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),movers.mesh.count);
+    sh.instanceMatrix=movers.mesh.instanceMatrix;sh.frustumCulled=false;sh.renderOrder=2;root.add(sh);BK.shadow=sh}
+  BK.glass=[];const seen=new Set();m.traverse(o=>{if(!o.isMesh||seen.has(o.material))return;const n=o.material.name||"";if(/^glass|^joint/.test(n)){o.material.userData.pane=1;BK.glass.push(o.material);seen.add(o.material)}else if(/^ctxwall/.test(n)){BK.glass.push(o.material);seen.add(o.material)}});
+  setBake(BK.has);BK.sceneUp=true;requestAnimationFrame(()=>requestAnimationFrame(glassEnv))}
+
+/* ---- a soft finish (this page only): a faint glow round the brightest surfaces, a slight darkening towards the corners,
+   warmer lights and cooler shades. Skipped if the device cannot make the buffers it needs. */
+function mkPost(){try{const rt=new THREE.WebGLRenderTarget(4,4,{samples:PHONE?2:4,type:THREE.HalfFloatType}),c=new EffectComposer(renderer,rt);
+  c.addPass(new RenderPass(scene,cam));const bl=new UnrealBloomPass(new THREE.Vector2(256,256),.2,.85,.78);c.addPass(bl);
+  c.addPass(new ShaderPass({uniforms:{tDiffuse:{value:null}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:`uniform sampler2D tDiffuse;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 p=(vUv-.5)*vec2(1.,.92);
+      float l=dot(c.rgb,vec3(.2126,.7152,.0722));
+      c.rgb*=mix(vec3(.955,1.,1.07),vec3(1.045,1.,.94),smoothstep(.04,.6,l));
+      l=dot(c.rgb,vec3(.2126,.7152,.0722));c.rgb=mix(vec3(l),c.rgb,.96);c.rgb=c.rgb*.975+.006;gl_FragColor=c;}`}));
+  c.addPass(new OutputPass());BK.post=c;postSize()}catch(e){BK.post=null}}
+function postSize(){if(!BK.post)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;BK.post.setPixelRatio(renderer.getPixelRatio());BK.post.setSize(w,h)}
+
+/* ---- now and then a flock of white birds crosses the campus (this page only). Drawn larger than life, or they would be specks from up here. */
+let BIRDS=null;const mkBirds=()=>{if(CALM)return null;const MAX=42,P=[],C=[],I=[];
+  const tri=(a,b,c,ca,cb,cc)=>{const n=P.length/3;P.push(...a,...b,...c);C.push(ca,ca,ca,cb,cb,cb,cc,cc,cc);I.push(n,n+1,n+2)};
+  /* a gull seen from above: a slim body, and long narrow wings that reach forward to the wrist and sweep back to the tip. Trailing edges a shade greyer, so it reads against pale roofs */
+  tri([1.2,0,0],[.1,0,.26],[.1,0,-.26],1,1,1);tri([.1,0,.26],[-1.3,0,0],[.1,0,-.26],1,.8,1);
+  for(const s of [1,-1]){const q=(a,b,c,d,ca,cb,cc,cd)=>{tri(a,b,c,ca,cb,cc);tri(a,c,d,ca,cc,cd)};
+    q([.42,0,s*.15],[.62,0,s*1.35],[.16,0,s*1.35],[-.12,0,s*.15],1,1,.8,.8);
+    q([.62,0,s*1.35],[.05,0,s*2.5],[-.2,0,s*2.5],[.16,0,s*1.35],1,.96,.74,.8);tri([.05,0,s*2.5],[-.55,0,s*3.15],[-.2,0,s*2.5],.96,.7,.74)}
+  const g=new THREE.InstancedBufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("color",new THREE.Float32BufferAttribute(C,3));g.setIndex(I);
+  const ph=new Float32Array(MAX);for(let i=0;i<MAX;i++)ph[i]=Math.random()*6.283;g.setAttribute("aPh",new THREE.InstancedBufferAttribute(ph,1));
+  const m=new THREE.MeshBasicMaterial({color:0xffffff,vertexColors:true,side:THREE.DoubleSide});
+  m.onBeforeCompile=s=>{s.uniforms.uT=BK.u.uT;s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nattribute float aPh;uniform float uT;")
+    .replace("#include <begin_vertex>",`#include <begin_vertex>
+{float az=abs(position.z),p=uT*7.+aPh,amp=.25+.75*smoothstep(-.3,.25,sin(uT*.55+aPh*1.7));   /* a few beats, then a glide */
+ transformed.y+=amp*(sin(p)*az*.34+sin(p-.9)*max(az-1.35,0.)*.5);transformed.z*=1.-.1*amp*(.5+.5*sin(p));}`)};
+  const mesh=new THREE.InstancedMesh(g,m,MAX);mesh.frustumCulled=false;mesh.visible=false;mesh.renderOrder=3;scene.add(mesh);
+  /* up to three flocks at once, each with its own block of birds; a new one sets off every several seconds */
+  const SL=3,PER=MAX/SL,Z=new THREE.Matrix4().makeScale(0,0,0);
+  const o={mesh,fl:new Array(SL).fill(null),next:0,first:true,last:performance.now(),m4:new THREE.Matrix4(),q:new THREE.Quaternion(),e:new THREE.Euler(),v:new THREE.Vector3(),sc:new THREE.Vector3(),
+    spawn(k,frac){const K=Math.min(1,Math.max(.4,VIEW[SITE].d/480));   /* a smaller place is seen from nearer: fly lower, closer together and slower, and be smaller, so a bird looks the same size on screen */
+      const a=Math.random()*6.283,dx=Math.cos(a),dz=Math.sin(a),t=ctl.target,lat=(Math.random()-.5)*190*K,R=Math.min(560,Math.max(330*K,cam.position.distanceTo(t)*.95)),n=6+Math.floor(Math.random()*(PER-5)),b=[];
+      for(let i=0;i<n;i++){const r=Math.ceil(i/2),sd=i%2?1:-1;b.push({back:(r*6.2+Math.random()*2.5)*K,side:(sd*r*4.6+(Math.random()-.5)*2.4)*K,up:(Math.random()-.5)*4*K,w:Math.random()*6.283,s:(.85+Math.random()*.3)*K})}
+      const cx=t.x+(cam.position.x-t.x)*.2,cz=t.z+(cam.position.z-t.z)*.2;   /* they fly well above the ground, so aim a little towards the viewer to cross mid-picture */
+      const f={x:cx-dx*R-dz*lat,z:cz-dz*R+dx*lat,dx,dz,y:Math.max(94*K,topY+14*K)+Math.random()*26*K,v:(15+Math.random()*4)*K,len:2*R+90*K,d:0,b,K,hd:Math.atan2(-dz,dx)};f.d=f.len*(frac||0);this.fl[k]=f;mesh.visible=true;return f},
+    get f(){return this.fl.find(f=>f)||null},
+    step(){const now=performance.now(),dt=Math.min(.1,(now-this.last)/1000);this.last=now;if(!ready)return;
+      if(this.first){this.first=false;this.spawn(0,.4);this.spawn(1,.2);this.next=now+6000}       /* two are already on their way across when the page opens */
+      else if(now>this.next){const k=this.fl.indexOf(null);if(k>=0){this.spawn(k,0);this.next=now+6000+Math.random()*6000}}
+      const T=now/1000;
+      for(let k=0;k<SL;k++){const f=this.fl[k];if(f){f.d+=f.v*dt;if(f.d>f.len)this.fl[k]=null}
+        for(let i=0;i<PER;i++){const b=this.fl[k]&&f.b[i];if(!b){mesh.setMatrixAt(k*PER+i,Z);continue}
+          const d=f.d-b.back,sd=b.side+Math.sin(T*.5+b.w)*1.6*f.K;
+          this.v.set(f.x+f.dx*d-f.dz*sd,f.y+b.up+Math.sin(T*.8+b.w*2.)*1.1*f.K,f.z+f.dz*d+f.dx*sd);
+          this.e.set(Math.cos(T*.5+b.w)*.12,f.hd,0,"YXZ");this.q.setFromEuler(this.e);this.sc.setScalar(1.25*b.s);this.m4.compose(this.v,this.q,this.sc);mesh.setMatrixAt(k*PER+i,this.m4)}}
+      mesh.instanceMatrix.needsUpdate=true}};
+  return o};
+function drawFrame(){BK.u.uT.value=performance.now()/1000;if(BIRDS)BIRDS.step();const on=BK.on&&!!BK.post;if(treeMat){treeMat.uniforms.uPost.value=on?1:0;treeMat.uniforms.uT.value=BK.u.uT.value}
+  if(on)BK.post.render();else renderer.render(scene,cam);
+  /* the tree shader hands its edge coverage out through alpha; put the canvas's alpha back to solid, or the page behind shows as a pale rim */
+  const g=renderer.getContext();renderer.state.buffers.color.setMask(true);g.colorMask(false,false,false,true);g.clear(g.COLOR_BUFFER_BIT);g.colorMask(true,true,true,true)}
+
+/* ---- late-afternoon light (this page only) ---- */
+/* cloud shadows: a field of soft patches that drifts over the city. A point is in shadow if the line from it towards the sun
+   passes through a patch, so on a tower the edge of a shadow leans the way the sunlight does. */
+const CLOUDFN="float ch(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat cn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ch(i),ch(i+vec2(1.,0.)),f.x),mix(ch(i+vec2(0.,1.)),ch(i+vec2(1.,1.)),f.x),f.y);}\nfloat cloudSh(vec3 w){vec2 c=(w.xz-vec2(-1.2516,0.2662)*w.y)/175.+uT*vec2(.03,.012);return smoothstep(.56,.7,cn(c)*.55+cn(c*2.1+3.7)*.3+cn(c*4.3+9.1)*.15);}";
+/* the air: everything fades a little towards a haze colour with distance, more so low down. The haze is warm and bright looking
+   towards the sun and cool blue looking away from it. The model's own edge still fades to the page colour, as before. */
+THREE.ShaderChunk.fog_pars_vertex="#ifdef USE_FOG\nvarying float vFogDepth;varying vec3 vFogWp;\n#endif";
+THREE.ShaderChunk.fog_vertex="#ifdef USE_FOG\nvFogDepth=-mvPosition.z;\n{vec4 fw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nfw=instanceMatrix*fw;\n#endif\nvFogWp=(modelMatrix*fw).xyz;}\n#endif";
+THREE.ShaderChunk.fog_pars_fragment="#ifdef USE_FOG\nuniform vec3 fogColor;varying float vFogDepth;varying vec3 vFogWp;uniform float fogNear;uniform float fogFar;\n#endif";
+THREE.ShaderChunk.fog_fragment=`#ifdef USE_FOG
+{vec3 fv=vFogWp-cameraPosition;float fd=length(fv),lo=exp(-max(vFogWp.y,0.)/85.);
+ float air=1.-exp(-fd*.00013*(.3+.7*lo));
+ float ts=pow(max(dot(normalize(fv.xz),normalize(vec2(-0.771,0.164))),0.),2.);
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,mix(vec3(.34,.42,.56),vec3(.82,.68,.5),.15+.85*ts),air);
+ gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(fogNear,fogFar,vFogDepth));}
+#endif`;
+/* every lit surface: sunlight is dimmed under a cloud; glass and windows that face the low sun flare when the view lines up */
+function sunFx(o){if(o.userData.sfx||o.userData.sw||!(o.isMeshStandardMaterial||o.isMeshPhysicalMaterial))return;o.userData.sfx=1;const prev=o.onBeforeCompile,k0=o.customProgramCacheKey,n=o.name||"";
+  const gm=/^glass|^joint/.test(n)?"1.":/^ctxwall/.test(n)?"fW":null;
+  o.onBeforeCompile=(s,r)=>{prev&&prev.call(o,s,r);s.uniforms.uT=BK.u.uT;
+    s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vCw;").replace("#include <begin_vertex>","#include <begin_vertex>\n{vec4 cw=vec4(transformed,1.);\n#ifdef USE_INSTANCING\ncw=instanceMatrix*cw;\n#endif\nvCw=(modelMatrix*cw).xyz;}");
+    s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vCw;uniform float uT;\n"+CLOUDFN)
+      .replace("#include <lights_fragment_end>",`{float cs=1.-.3*cloudSh(vCw);reflectedLight.directDiffuse*=cs;reflectedLight.directSpecular*=cs;
+`+(gm?` vec3 Nw=inverseTransformDirection(normal,viewMatrix),Rw=reflect(normalize(vCw-cameraPosition),Nw);vec2 sh=normalize(vec2(-0.771,0.164));
+ float fl=pow(max(dot(normalize(Rw.xz+1e-4),sh),0.),16.)*smoothstep(.1,.5,dot(Nw.xz,sh))*step(abs(Nw.y),.5);
+ float pane=.3+.7*step(.42,ch(floor(vec2(dot(vCw.xz,vec2(Nw.z,-Nw.x))/3.2,vCw.y/3.9))));
+ totalEmissiveRadiance+=vec3(1.,.9,.74)*fl*pane*clamp(dot(reflectedLight.directDiffuse,vec3(1.))*30.,0.,1.)*`+gm+`*1.3;`:"")+`}
+#include <lights_fragment_end>`)};
+  o.customProgramCacheKey=()=>"sfx|"+n+"|"+(k0?k0.call(o):"");o.needsUpdate=true}
+function goldFx(){root.traverse(o=>{if(o.isMesh&&o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(sunFx)})}
 function b64buf(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
 function loadData(site){return new Promise((ok,no)=>{const W=window.SM3D=window.SM3D||{};if(W[site])return ok(W[site]);const s=document.createElement("script");s.src="data_"+site+".js";s.onload=()=>W[site]?ok(W[site]):no(new Error("no data"));s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
 function parse(buf){return new Promise((ok,no)=>{const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);L.parse(buf,"",g=>ok(g.scene),no)})}
@@ -209,25 +394,27 @@ function treeGeo(kind,seed,lo){const R=rng(seed),P=[];
    is never drawn to the screen stands in the same place and casts the shadow. */
 const TREE=window.SM3D&&window.SM3D.trees;let treeTex=null,treeMat=null;
 function treeMaterial(){if(treeMat)return treeMat;
-  treeTex=new THREE.TextureLoader().load(TREE.img,t=>{treeMat.uniforms.map.value=t;treeMat.visible=true});treeTex.colorSpace=THREE.SRGBColorSpace;treeTex.anisotropy=4;
+  treeTex=new THREE.TextureLoader().load(TREE.img,t=>{treeMat.uniforms.map.value=t;treeMat.visible=true});treeTex.colorSpace=THREE.NoColorSpace;treeTex.premultiplyAlpha=true;treeTex.anisotropy=4;
   treeMat=new THREE.ShaderMaterial({visible:false,fog:true,toneMapped:false,alphaToCoverage:true,side:THREE.DoubleSide,
-    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},uRight:{value:new THREE.Vector3(1,0,0)},uUp:{value:new THREE.Vector3(0,1,0)},uCosEl:{value:.8},uRow:{value:new THREE.Vector3()},uGrid:{value:new THREE.Vector2(TREE.cols,TREE.rows)},uBox:{value:new THREE.Vector4(-1e9,1e9,-1e9,1e9)},uTop:{value:1e9},uTint:{value:1.2}}]),
-    vertexShader:`uniform vec3 uRight,uUp;uniform float uCosEl,uTop;uniform vec4 uBox;attribute vec3 iPos;attribute vec4 iInfo;varying vec2 vC;varying float vCol,vTint;
+    uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{map:{value:null},uRight:{value:new THREE.Vector3(1,0,0)},uUp:{value:new THREE.Vector3(0,1,0)},uCosEl:{value:.8},uRow:{value:new THREE.Vector3()},uGrid:{value:new THREE.Vector2(TREE.cols,TREE.rows)},uBox:{value:new THREE.Vector4(-1e9,1e9,-1e9,1e9)},uTop:{value:1e9},uTint:{value:1.2},uPost:{value:0},uT:{value:0}}]),
+    vertexShader:`uniform vec3 uRight,uUp;uniform float uCosEl,uTop;uniform vec4 uBox;attribute vec3 iPos;attribute vec4 iInfo;varying vec2 vC;varying float vCol,vTint,vCs;uniform float uT;
+      ${CLOUDFN}
       #include <fog_pars_vertex>
       void main(){vC=uv;vCol=iInfo.y;vTint=iInfo.w;if(iPos.x<uBox.x||iPos.x>uBox.y||iPos.z<uBox.z||iPos.z>uBox.w||iPos.y>uTop){gl_Position=vec4(2.,2.,2.,1.);return;}vec2 q=vec2(uv.x-.5,uv.y-iInfo.z)*iInfo.x;
         vec3 pa=iPos+uRight*q.x+uUp*q.y;                       /* a card facing the camera: shows the picture as it was rendered */
         vec3 pb=iPos+uRight*q.x+vec3(0.,1.,0.)*(q.y/uCosEl);   /* an upright card: gives the depth, so walls behind a tree stay behind it */
-        vec4 mvPosition=viewMatrix*vec4(pa,1.);vec4 ca=projectionMatrix*mvPosition,cb=projectionMatrix*viewMatrix*vec4(pb,1.);
+        vec3 transformed=pa;vCs=1.-.22*cloudSh(iPos+vec3(0.,7.,0.));vec4 mvPosition=viewMatrix*vec4(pa,1.);vec4 ca=projectionMatrix*mvPosition,cb=projectionMatrix*viewMatrix*vec4(pb,1.);
         gl_Position=vec4(ca.xy,cb.z/cb.w*ca.w,ca.w);
         #include <fog_vertex>
       }`,
-    fragmentShader:`uniform sampler2D map;uniform vec3 uRow;uniform vec2 uGrid;uniform float uTint;varying vec2 vC;varying float vCol,vTint;
+    fragmentShader:`uniform sampler2D map;uniform vec3 uRow;uniform vec2 uGrid;uniform float uTint,uPost;varying vec2 vC;varying float vCol,vTint,vCs;
+      vec3 untone(vec3 y){y=clamp(y,0.,.97);vec3 a=2.51-2.43*y,b=.03-.59*y,c=-.14*y;return (-b+sqrt(max(b*b-4.*a*c,0.)))/(2.*a);}
       #include <common>
       #include <fog_pars_fragment>
       vec4 cell(float row){vec2 c=clamp(vC,.006,.994);return texture2D(map,vec2((vCol+c.x)/uGrid.x,1.-(row+1.-c.y)/uGrid.y));}
       void main(){vec4 a=cell(uRow.x),b=cell(uRow.y);float al=mix(a.a,b.a,uRow.z);if(al<.35)discard;
-        vec3 c=(a.rgb*a.a*(1.-uRow.z)+b.rgb*b.a*uRow.z)/max(al,1e-4);
-        gl_FragColor=vec4(c*vTint*uTint,clamp((al-.5)/max(fwidth(al),1e-4)+.5,0.,1.));
+        vec3 c=pow(clamp(mix(a.rgb,b.rgb,uRow.z)/max(al,1e-4),0.,1.),vec3(2.2));
+        vec3 tc=c*vTint*uTint*vec3(1.,1.,1.)*vCs;{vec3 q=max(tc,vec3(0.));float ql=dot(q,vec3(.2126,.7152,.0722));q=max(mix(vec3(ql),q,1.14),vec3(0.));q=pow(q/.2,vec3(1.12))*.2;tc=q;}tc=mix(tc,untone(tc),uPost);gl_FragColor=vec4(tc,clamp((al-.5)/max(fwidth(al),1e-4)+.5,0.,1.));
         #include <colorspace_fragment>
         #include <fog_fragment>
       }`});
@@ -395,15 +582,15 @@ function setCam(){const V=VIEW[SITE],t=new THREE.Vector3(...V.t),k=Math.max(1,Ma
    It never reaches further than half the clearance above the tallest roof, so nothing is cut. */
 let topY=120;
 function setClip(){const d=cam.position.distanceTo(ctl.target),n=Math.max(5,Math.min(d*.08,(cam.position.y-topY)*.5));if(Math.abs(n-cam.near)>cam.near*.02){cam.near=n;cam.updateProjectionMatrix()}}
-function setFog(){if(!D)return;const V=VIEW[SITE],e=D.inst.ext,t=ctl.target,E=Math.max(60,Math.min(e[1]-t.x,t.x-e[0],e[3]+t.z,-t.z-e[2])-30),d=cam.position.distanceTo(t),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+t.y);scene.fog.far=far;scene.fog.near=far*.66}
-function fitSun(D){const r=Math.max(D.hx,D.hy)+(PHONE?200:420);  /* shadows cover the site and the blocks around it */sun.position.set(-.771*r*2.6,.616*r*2.6,.164*r*2.6);   /* 38° up and from the side of the opening view, so shadows fall across it where they can be seen and not behind the blocks */sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*6;c.updateProjectionMatrix()}
+function setFog(){if(!D)return;const V=VIEW[SITE],e=D.inst.ext,t=ctl.target,E=Math.max(60,Math.min(e[1]-t.x,t.x-e[0],e[3]+t.z,-t.z-e[2])-30),d=cam.position.distanceTo(t),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+t.y);scene.fog.far=far;scene.fog.near=far*(BK.on?.9:.66)}
+function fitSun(D){const r=Math.max(D.hx,D.hy)+(PHONE?200:420);  /* shadows cover the site and the blocks around it */sun.position.set(-0.771*r*2.6,0.616*r*2.6,0.164*r*2.6);   /* 38° up and from the side of the opening view, so shadows fall across it where they can be seen and not behind the blocks */sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*10;sun.shadow.bias=-.0002;c.updateProjectionMatrix()}
 async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim){anim=null;ctl.enabled=true}pend=null;AUTO=!CALM;ctl.autoRotate=AUTO;endDive();FOCUS=null;before=null;setBox(null);LB.style.display="";SITE=site;ready=false;msg.classList.remove("off");msg.textContent="載入 3D 模型…";poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
   document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
   try{const D0=await loadData(site);if(my!==load.tok)return;D=D0;const [m,g]=await Promise.all([parse(b64buf(D.glb)),parse(b64buf(D.ground))]);if(my!==load.tok)return;
     while(root.children.length){const o=root.children.pop();o.traverse&&o.traverse(x=>{x.geometry&&x.geometry.dispose()})}
     const cache={};[m,g].forEach((s,i)=>{s.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;o.material=cache[k]||(cache[k]=matFor(o.material));o.castShadow=i===0;o.receiveShadow=true});root.add(s)});
     root.traverse(o=>{if(o.isMesh&&/^ctxwall/.test(o.material.name))facade(o)});
-    topY=new THREE.Box3().setFromObject(m).max.y;addTrees(D.inst.trees,D.inst);movers=addCars(D.inst.cars,D.inst);addPeople(D.inst.people);fitSun(D.inst);labelState={};buildLabels(D.inst);if(!userMoved||site!==load.last)setCam();load.last=site;
+    topY=new THREE.Box3().setFromObject(m).max.y;addTrees(D.inst.trees,D.inst);movers=addCars(D.inst.cars,D.inst);bakeScene(m,g);addPeople(D.inst.people);fitSun(D.inst);goldFx();labelState={};buildLabels(D.inst);if(!userMoved||site!==load.last)setCam();load.last=site;
     ready=true;msg.classList.add("off");requestAnimationFrame(()=>requestAnimationFrame(()=>{poster.classList.add("off");post({type:"sm3d-ready",site})}))}
   catch(e){if(my!==load.tok)return;console.error(e);msg.textContent="3D 模型載入失敗，改以圖片呈現";post({type:"sm3d-fail",site})}}
 
@@ -413,17 +600,18 @@ let lw=0,lh=0;
 let INSET=0,insK=1,LIFT=0;const vAsp=()=>Math.max(.3,((lw||1)-INSET*insK)/(lh||1));
 function view(){let s=Math.round(INSET*insK);if(lw<=s+120)s=0;const ly=Math.round(lh*LIFT);   /* LIFT raises the picture the way the floor-plan page does */
   if(s>0||ly){cam.aspect=(lw+s)/lh;cam.setViewOffset(lw+s,lh,s,ly,lw,lh)}else{if(cam.view&&cam.view.enabled)cam.clearViewOffset();cam.aspect=lw/lh}cam.updateProjectionMatrix();document.documentElement.style.setProperty("--inset",s+"px")}
-function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;lw=w;lh=h;renderer.setSize(w,h,false);view()}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;lw=w;lh=h;renderer.setSize(w,h,false);postSize();view()}
 addEventListener("resize",size);size();
 let paused=false;document.addEventListener("visibilitychange",()=>{paused=document.hidden});
 function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math.min(.05,raw);if(paused||!ready)return;
   /* nothing is drawn while the frame is hidden (a closed dialog, another tab of the console) */
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(w!==lw||h!==lh)size();
-  if(movers)movers.step(dt);stepAnim(Math.min(.1,raw));ctl.update(dt);setClip();setFog();treeFrame();renderer.render(scene,cam);placeLabels()}
+  if(movers)movers.step(dt);stepAnim(Math.min(.1,raw));ctl.update(dt);setClip();setFog();treeFrame();drawFrame();placeLabels()}
 requestAnimationFrame(frame);
 function spinBtn(){$("#spin").setAttribute("aria-pressed",ctl.autoRotate);$("#spin").style.opacity=ctl.autoRotate?1:.6}
 ctl.addEventListener("start",()=>{userMoved=true;AUTO=false;if(ctl.autoRotate){ctl.autoRotate=false;spinBtn()}});
 $("#spin").onclick=()=>{AUTO=ctl.autoRotate=!ctl.autoRotate;spinBtn()};$("#home").onclick=resetView;$("#full").onclick=()=>{location.href="../index.html#multi"};
+$("#bk").onclick=()=>setBake(!BK.on);
 $("#ui").addEventListener("click",e=>{const b=e.target.closest("[data-site]");if(b&&b.dataset.site!==SITE)load(b.dataset.site)});
 /* ---------- embedding API ---------- */
 function post(m){if(parent!==window)try{parent.postMessage(m,"*")}catch(e){}}
@@ -434,7 +622,8 @@ addEventListener("message",e=>{const m=e.data||{};if(m.type==="sm3d-labels"){lab
   else if(m.type==="sm3d-reset"){if(diving){AUTO=!CALM;anim=null;ctl.enabled=true;undive(divePrev)}}
   else if(m.type==="sm3d-inset"){const v=Math.max(0,+m.right||0);if(v!==INSET){INSET=v;if(lw)view();if(ready&&!FOCUS&&!anim&&!userMoved)setCam()}}
   else if(m.type==="sm3d-pause"){const on=!!m.on;if(paused&&!on){AUTO=!CALM;if(!anim&&!diving){ctl.autoRotate=AUTO;spinBtn()}}paused=on}});   /* shown again: it starts turning again */
-window.__sm3d={focus,dive,undive,openSheet,closeSheet,get anim(){return !!anim},get diving(){return diving},get focused(){return FOCUS},get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
+mkPost();BIRDS=mkBirds();
+window.__sm3d={BIRDS,BK,setBake,focus,dive,undive,openSheet,closeSheet,get anim(){return !!anim},get diving(){return diving},get focused(){return FOCUS},get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
 load(SITE);
 </script>
 </body>
