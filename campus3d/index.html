@@ -120,7 +120,7 @@ let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"})}catch(e){}
 if(!renderer){msg.textContent="這個瀏覽器無法顯示 3D，改以圖片呈現";poster.style.backgroundImage="url(poster_"+SITE+".jpg)";post({type:"sm3d-fail"});throw new Error("no webgl")}
 renderer.setPixelRatio(Math.min(devicePixelRatio||1,PHONE?1.5:2));
-renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;const EXPO=1.1;
+renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;let EXPO=1.1;
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xe6ebe8);scene.fog=new THREE.Fog(0xe6ebe8,900,2600);
@@ -212,7 +212,7 @@ function facade(o){const g=o.geometry,p=g.attributes.position,ix=g.index;if(!ix|
    rendered once from straight above and is looked up here by position. Buildings: sky and bounced light were baked
    on every vertex; the sun itself stays live, so their shadows are still drawn each frame. */
 const BAKE={"K":2.0,"LMAX":1.15,"reg":{"lm_core":[-220,220,-175,175],"lm_out":[-588,594,-677,685]},"sites":{"hq":{"lm_core":[-220,220,-175,175],"lm_out":[-588,594,-677,685]},"east":{"lm_core":[-130,130,-116,116],"lm_out":[-400,400,-340,340]},"south":{"lm_core":[-140,140,-122,122],"lm_out":[-460,460,-460,460]}}};
-const BK={on:true,post:null,envOld:null,envNew:null,envGlass:null,skyBg:null,sceneUp:false,glass:[],u:{tGr:{value:null},tSky:{value:null},tLake:{value:null},uT:{value:0},uLg:{value:1.08},uOn:{value:1},uBk:{value:Math.PI/BAKE.K},tLc:{value:null},tLo:{value:null},uC:{value:new THREE.Vector4()},uO:{value:new THREE.Vector4()},uLs:{value:BAKE.LMAX}},gm:{},grounds:[],shadow:null};
+const BK={on:true,post:null,envOld:null,envNew:null,envGlass:null,skyBg:null,sceneUp:false,glass:[],u:{tGr:{value:null},tSky:{value:null},tLake:{value:null},uT:{value:0},uLg:{value:1.08},uWm:{value:0},uOn:{value:1},uBk:{value:Math.PI/BAKE.K},tLc:{value:null},tLo:{value:null},uC:{value:new THREE.Vector4()},uO:{value:new THREE.Vector4()},uLs:{value:BAKE.LMAX}},gm:{},grounds:[],shadow:null};
 {const L=new THREE.TextureLoader(),mx=renderer.capabilities.getMaxAnisotropy();
  BK.mx=mx;}
 function bakeLoad(site){const R=BAKE.sites&&BAKE.sites[site];BK.has=!!R;BK.wait=null;if(!R)return;const L=new THREE.TextureLoader();
@@ -273,9 +273,9 @@ function bakeAmbient(o){if(o.userData.bk)return;o.userData.bk=1;const prev=o.onB
       .replace("#include <tonemapping_fragment>","{vec3 q=max(gl_FragColor.rgb,vec3(0.));float ql=dot(q,vec3(.2126,.7152,.0722));q=max(mix(vec3(ql),q,1.14),vec3(0.));q=pow(q/.2,vec3(1.06))*.2;gl_FragColor.rgb=mix(gl_FragColor.rgb,q,uOn);}\n#include <tonemapping_fragment>")};
   o.customProgramCacheKey=()=>"bk|"+o.type+"|"+o.name+"|"+(prev?String(prev).length:0);o.needsUpdate=true}
 function groundBaked(src){const k=src.name;if(BK.gm[k])return BK.gm[k];const o=new THREE.MeshBasicMaterial({color:src.color.clone()});o.name=k;
-  o.onBeforeCompile=s=>{for(const n of ["tLc","tLo","uC","uO","uLs","tGr","uLg"])s.uniforms[n]=BK.u[n];s.uniforms.uT=BK.u.uT;
+  o.onBeforeCompile=s=>{for(const n of ["tLc","tLo","uC","uO","uLs","tGr","uLg","uWm"])s.uniforms[n]=BK.u[n];s.uniforms.uT=BK.u.uT;
     s.vertexShader=s.vertexShader.replace("#include <common>","#include <common>\nvarying vec3 vWp;").replace("#include <begin_vertex>","#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;");
-    s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vWp;uniform sampler2D tLc,tLo,tGr;uniform vec4 uC,uO;uniform float uLs,uT,uLg;\n"+CLOUDFN+"\nfloat gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1.,0.)),f.x),mix(gh(i+vec2(0.,1.)),gh(i+vec2(1.,1.)),f.x),f.y);}").replace("#include <color_fragment>",`#include <color_fragment>
+    s.fragmentShader=s.fragmentShader.replace("#include <common>","#include <common>\nvarying vec3 vWp;uniform sampler2D tLc,tLo,tGr;uniform vec4 uC,uO;uniform float uLs,uT,uLg,uWm;\n"+CLOUDFN+"\nfloat gh(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1.,0.)),f.x),mix(gh(i+vec2(0.,1.)),gh(i+vec2(1.,1.)),f.x),f.y);}").replace("#include <color_fragment>",`#include <color_fragment>
 {vec2 p=vec2(vWp.x,-vWp.z),uc=(p-uC.xy)/uC.zw,uo=(p-uO.xy)/uO.zw;
  /* surfaces are not one flat tone: a soft mottle everywhere; lawns a quieter, more natural green with drier patches */
  float n=gn(p*.07)*.5+gn(p*.33)*.3+gn(p*1.9)*.2,gr=smoothstep(.0,.05,diffuseColor.g-max(diffuseColor.r,diffuseColor.b));
@@ -289,7 +289,7 @@ function groundBaked(src){const k=src.name;if(BK.gm[k])return BK.gm[k];const o=n
   float crack=(1.-smoothstep(.006,.02,abs(gn(p*.3+11.)-.5)))*(1.-smoothstep(.25,.7,px));
   vec3 a=diffuseColor.rgb*(.8+.42*wear);a*=1.+(grain-.5)*.3*(1.-smoothstep(.12,.5,px));a*=1.-.14*step(.9,cell);a=mix(a,a*vec3(1.1,1.04,.92),smoothstep(.55,.9,gn(p*.07+21.))*.5);a*=1.-.35*crack;
   diffuseColor.rgb=mix(diffuseColor.rgb,a,as*.5);}
- {vec3 Lg=max(mix(lo,lc,f)*uLs,vec3(.03,.034,.042));{float su=smoothstep(.1,.36,dot(Lg,vec3(.2126,.7152,.0722)));Lg*=mix(1.,uLg,su);}float cl=cloudSh(vWp)*smoothstep(.1,.34,dot(Lg,vec3(.2126,.7152,.0722)));
+ {vec3 Lg=max(mix(lo,lc,f)*uLs,vec3(.03,.034,.042));{float su=smoothstep(.1,.36,dot(Lg,vec3(.2126,.7152,.0722)));Lg*=mix(vec3(1.),uLg*vec3(1.+.14*uWm,1.+.02*uWm,1.-.26*uWm),su);}float cl=cloudSh(vWp)*smoothstep(.1,.34,dot(Lg,vec3(.2126,.7152,.0722)));
   diffuseColor.rgb*=Lg*mix(vec3(1.),vec3(.72,.76,.84),cl);}}`)};
   return BK.gm[k]=o}
 function setBake(on){BK.on=on;BK.u.uOn.value=on?1:0;applyGlass();if(BK.envNew)scene.environment=on?BK.envNew:BK.envOld;BK.grounds.forEach(o=>{o.material=on?o.userData.m1:o.userData.m0;o.receiveShadow=!on});if(BK.shadow)BK.shadow.visible=on;const b=document.querySelector("#bk");if(b){b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"烘焙光影：開":"烘焙光影：關";b.style.background=on?"#1d2420":"";b.style.color=on?"#fff":""}}
@@ -311,11 +311,11 @@ function ldHide(){$("#ld").classList.add("off");document.body.classList.remove("
    warmer lights and cooler shades. Skipped if the device cannot make the buffers it needs. */
 function mkPost(){try{const rt=new THREE.WebGLRenderTarget(4,4,{samples:PHONE?2:4,type:THREE.HalfFloatType}),c=new EffectComposer(renderer,rt);
   c.addPass(new RenderPass(scene,cam));const bl=new UnrealBloomPass(new THREE.Vector2(256,256),.13,.85,.8);c.addPass(bl);
-  c.addPass(BK.grade=new ShaderPass({uniforms:{tDiffuse:{value:null},uCon:{value:siteLight.of(SITE).con}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
-    fragmentShader:`uniform sampler2D tDiffuse;uniform float uCon;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 p=(vUv-.5)*vec2(1.,.92);
+  c.addPass(BK.grade=new ShaderPass({uniforms:{tDiffuse:{value:null},uCon:{value:siteLight.of(SITE).con},uVeil:{value:siteLight.of(SITE).veil},uWarm:{value:siteLight.of(SITE).warm}},vertexShader:"varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}",
+    fragmentShader:`uniform sampler2D tDiffuse;uniform float uCon,uVeil,uWarm;varying vec2 vUv;void main(){vec4 c=texture2D(tDiffuse,vUv);vec2 p=(vUv-.5)*vec2(1.,.92);
       float l=dot(c.rgb,vec3(.2126,.7152,.0722));
       c.rgb*=mix(vec3(0.9460,1.,1.0840),vec3(1.0540,1.,0.9280),smoothstep(.04,.6,l));
-      l=dot(c.rgb,vec3(.2126,.7152,.0722));c.rgb=mix(vec3(l),c.rgb,1.);c.rgb=pow(max(c.rgb,vec3(0.))/.18,vec3(uCon))*.18;gl_FragColor=c;}`}));
+      l=dot(c.rgb,vec3(.2126,.7152,.0722));c.rgb=mix(vec3(l),c.rgb,1.);c.rgb=pow(max(c.rgb,vec3(0.))/.18,vec3(uCon))*.18;c.rgb=mix(c.rgb,mix(vec3(.62,.68,.74),vec3(.76,.69,.57),uWarm),uVeil);c.rgb*=mix(vec3(1.-.03*uWarm,1.,1.+.06*uWarm),vec3(1.+.10*uWarm,1.+.01*uWarm,1.-.20*uWarm),smoothstep(.03,.5,dot(c.rgb,vec3(.2126,.7152,.0722))));gl_FragColor=c;}`}));
   c.addPass(new OutputPass());BK.post=c;postSize()}catch(e){BK.post=null}}
 function postSize(){if(!BK.post)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;BK.post.setPixelRatio(renderer.getPixelRatio());BK.post.setSize(w,h)}
 
@@ -355,7 +355,7 @@ let BIRDS=null;const mkBirds=()=>{if(CALM)return null;const MAX=42,P=[],C=[],I=[
           this.e.set(Math.cos(T*.5+b.w)*.12,f.hd,0,"YXZ");this.q.setFromEuler(this.e);this.sc.setScalar(1.25*b.s);this.m4.compose(this.v,this.q,this.sc);mesh.setMatrixAt(k*PER+i,this.m4)}}
       mesh.instanceMatrix.needsUpdate=true}};
   return o};
-function drawFrame(){BK.u.uT.value=performance.now()/1000;if(BIRDS)BIRDS.step();const on=BK.on&&!!BK.post;if(treeMat){treeMat.uniforms.uPost.value=on?1:0;treeMat.uniforms.uT.value=BK.u.uT.value}
+function drawFrame(){BK.u.uT.value=performance.now()/1000;if(BIRDS)BIRDS.step();const on=BK.on&&!!BK.post;if(treeMat){treeMat.uniforms.uPost.value=on?1:0;treeMat.uniforms.uTint.value=siteLight.cur.tree;treeMat.uniforms.uT.value=BK.u.uT.value}
   if(on)BK.post.render();else renderer.render(scene,cam);
   /* the tree shader hands its edge coverage out through alpha; put the canvas's alpha back to solid, or the page behind shows as a pale rim */
   const g=renderer.getContext();renderer.state.buffers.color.setMask(true);g.colorMask(false,false,false,true);g.clear(g.COLOR_BUFFER_BIT);g.colorMask(true,true,true,true)}
@@ -599,8 +599,9 @@ function setClip(){const d=cam.position.distanceTo(ctl.target),n=Math.max(5,Math
 function setFog(){if(!D)return;const V=VIEW[SITE],e=D.inst.ext,t=ctl.target,E=Math.max(60,Math.min(e[1]-t.x,t.x-e[0],e[3]+t.z,-t.z-e[2])-30),d=cam.position.distanceTo(t),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+t.y);scene.fog.far=far;scene.fog.near=far*(BK.on?.9:.66)}
 function fitSun(D){const r=Math.max(D.hx,D.hy)+(PHONE?200:420);  /* shadows cover the site and the blocks around it */sun.position.set(-0.771*r*2.6,0.616*r*2.6,0.164*r*2.6);   /* 38° up and from the side of the opening view, so shadows fall across it where they can be seen and not behind the blocks */sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*10;sun.shadow.bias=-.0002;c.updateProjectionMatrix()}
 /* each place can have its own strength of sun: the direct light, how far the sunlit ground is lifted, the contrast of the grade */
-const LIGHT={"base":{"sun":3.9,"lg":1.08,"con":1.06}};
-function siteLight(site){const L=siteLight.of(site);sun.intensity=L.sun;BK.u.uLg.value=L.lg;if(BK.grade)BK.grade.uniforms.uCon.value=L.con}
+const LIGHT={"base":{"sun":3.9,"lg":1.08,"con":1.06,"expo":1.1,"veil":0.0,"tree":1.2,"warm":0.0},"south":{"sun":4.6,"lg":1.28,"con":1.03,"expo":1.16,"veil":0.035,"tree":1.34,"warm":0.8}};
+const SUNC=[sun.color.r,sun.color.g,sun.color.b];
+function siteLight(site){const L=siteLight.cur=siteLight.of(site);sun.intensity=L.sun;sun.color.setRGB(1,SUNC[1]+(.72-SUNC[1])*L.warm,SUNC[2]+(.42-SUNC[2])*L.warm);BK.u.uLg.value=L.lg;BK.u.uWm.value=L.warm;EXPO=L.expo;if(!diving)renderer.toneMappingExposure=EXPO;if(BK.grade){BK.grade.uniforms.uCon.value=L.con;BK.grade.uniforms.uVeil.value=L.veil;BK.grade.uniforms.uWarm.value=L.warm}}
 siteLight.of=site=>Object.assign({},LIGHT.base,LIGHT[site]);
 async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim){anim=null;ctl.enabled=true}pend=null;AUTO=!CALM;ctl.autoRotate=AUTO;endDive();FOCUS=null;before=null;setBox(null);LB.style.display="";SITE=site;siteLight(site);ready=false;msg.classList.add("off");ldShow(site);poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
   document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
