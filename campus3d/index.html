@@ -19,7 +19,8 @@ html,body{height:100%;overflow:hidden;background:#e9ece6;font-family:-apple-syst
 #msg{position:fixed;left:50%;bottom:22px;translate:-50% 0;padding:8px 16px;border-radius:99px;background:rgba(20,22,26,.72);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;transition:opacity .4s;pointer-events:none}
 #msg.off{opacity:0}
 #ld{position:fixed;inset:0;display:grid;place-items:center;background:rgba(233,236,230,.55);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);transition:opacity .35s;pointer-events:none}
-#ld.off{opacity:0}
+#ld.off{opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}   /* once faded it is taken out of the picture: a blurred backdrop that is merely transparent is still worked out on every frame of the map behind it */
+#ld.off i{animation:none}
 #ld>div{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 26px;border-radius:18px;background:rgba(255,255,255,.9);box-shadow:0 14px 40px -16px rgba(0,0,0,.45);color:#1c2024;font-size:14px;font-weight:700}
 #ld i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(28,32,36,.14);border-top-color:#1f9d78;animation:ldspin .8s linear infinite}
 #ld small{font-size:12px;font-weight:600;opacity:.62;margin-top:-6px}
@@ -615,8 +616,62 @@ function view(){let s=Math.round(INSET*insK);if(lw<=s+120)s=0;const ly=Math.roun
   if(s>0||ly){cam.aspect=(lw+s)/lh;cam.setViewOffset(lw+s,lh,s,ly,lw,lh)}else{if(cam.view&&cam.view.enabled)cam.clearViewOffset();cam.aspect=lw/lh}cam.updateProjectionMatrix();document.documentElement.style.setProperty("--inset",s+"px")}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;lw=w;lh=h;renderer.setSize(w,h,false);postSize();view()}
 addEventListener("resize",size);size();
+/* ---- keeping the turn smooth. None of this changes the settled picture; ?perf=0 turns it all off.
+   1) The drawing resolution follows the frame rate. When frames arrive late it drops straight to the lowest step, so the turn is smooth at once,
+      then climbs back a step at a time for as long as frames stay on time. A step that proves too much is not tried again for a while.
+      When the view stands still it goes back to full resolution.
+   2) If lowering the resolution does not help (a browser held at 30 frames a second, say), it is put back and left alone.
+      If even the lowest step is late, frames are paced evenly at 30 a second, which reads better than hopping between 30 and 60.
+   3) The sun never moves, so with the baked light on, its shadow map is drawn when a scene settles and not on every frame. */
+const PERF={on:Q.get("perf")!=="0",max:renderer.getPixelRatio(),min:1,pr:0,adapt:0,cap:0,capT:0,back:20,upT:0,upFrom:0,
+  acc:0,n:0,bad:false,skip:30,slow:0,ok:0,low:0,avg:0,probe:null,probed:false,fixed:false,half:false,last:0,
+  still:0,sharp:false,sh:90,sig:"",lp:new THREE.Vector3(),lq:new THREE.Quaternion(),log:[]};
+PERF.min=Math.min(PERF.max,PHONE?1:Math.max(.75,PERF.max*.5));PERF.pr=PERF.adapt=PERF.cap=PERF.max;
+function perfPR(p){if(Math.abs(p-PERF.pr)<.01)return;PERF.pr=p;renderer.setPixelRatio(p);if(lw&&lh){renderer.setSize(lw,lh,false);postSize()}PERF.skip=12}
+function perfSet(p,why){PERF.adapt=p;PERF.log.push([Math.round(performance.now()),+p.toFixed(2),why]);if(PERF.log.length>40)PERF.log.shift();
+  try{sessionStorage.setItem("sm3d-pr",p.toFixed(3))}catch(e){}if(!PERF.sharp)perfPR(p)}
+try{const v=+sessionStorage.getItem("sm3d-pr");if(PERF.on&&v>=PERF.min&&v<PERF.max-.01){PERF.probed=true;PERF.cap=Math.min(PERF.max,v/.85);PERF.capT=performance.now()+2e4;PERF.adapt=v;perfPR(v)}}catch(e){}
+function perfSkip(){if(!PERF.half)return false;const n=performance.now();if(n-PERF.last<25)return true;PERF.last=n;return false}
+function perfStep(raw){if(!PERF.on)return;
+  /* shadows: live while anything that casts one may be changing, then held */
+  const sig=SITE+"|"+BK.on+"|"+!!anim+"|"+!!diving+"|"+FOCUS+"|"+root.children.length+"|"+lw+"x"+lh;if(sig!==PERF.sig){PERF.sig=sig;PERF.sh=90}
+  const live=!BK.on||!!anim||!!diving||PERF.sh>0;if(PERF.sh>0)PERF.sh--;
+  if(renderer.shadowMap.autoUpdate!==live){renderer.shadowMap.autoUpdate=live;if(live)renderer.shadowMap.needsUpdate=true}
+  if(movers&&movers.mesh&&movers.mesh.castShadow===!!BK.on)movers.mesh.castShadow=!BK.on;   /* a car's shadow would be frozen where the car was; under the baked light each car has its own soft patch instead */
+  /* still, or moving? */
+  const mv=PERF.lp.distanceTo(cam.position)>cam.position.distanceTo(ctl.target)*2e-5||1-Math.abs(PERF.lq.dot(cam.quaternion))>5e-11;   /* the last of the damping drifts for seconds at a millionth of a turn a frame: that is standing still */
+  PERF.lp.copy(cam.position);PERF.lq.copy(cam.quaternion);
+  if(mv){PERF.still=0;if(PERF.sharp){PERF.sharp=false;perfPR(PERF.adapt)}}
+  else{if(++PERF.still>40&&!PERF.sharp&&PERF.pr<PERF.max-.01){PERF.sharp=true;perfPR(PERF.max)}PERF.acc=PERF.n=0;PERF.bad=false;return}
+  if(PERF.sharp||PERF.fixed||PERF.half)return;
+  /* half-second windows of frame times, taken only while the view moves */
+  if(PERF.skip>0){PERF.skip--;PERF.acc=PERF.n=0;PERF.bad=false;return}
+  if(raw>.25)PERF.bad=true;PERF.acc+=raw;if(++PERF.n<30)return;
+  const avg=PERF.acc/PERF.n*1000,bad=PERF.bad,now=performance.now();PERF.acc=PERF.n=0;PERF.bad=false;if(bad)return;PERF.avg=avg;
+  if(PERF.probe){const a0=PERF.probe.avg,p0=PERF.probe.pr;PERF.probe=null;PERF.probed=true;
+    if(avg>a0*.93){PERF.fixed=true;if(avg>22&&Math.abs(avg-33.3)>2.5){PERF.half=true;PERF.last=now}perfSet(p0,"no gain: back");return}   /* resolution is not what holds it back */
+    PERF.cap=Math.max(PERF.min,p0*.85);PERF.capT=now+PERF.back*1e3;PERF.ok=0;PERF.slow=0;PERF.log.push([Math.round(now),+PERF.pr.toFixed(2),"probe ok"]);if(avg<=17.6)return}
+  if(avg>17.6){PERF.ok=0;PERF.slow++;if(PERF.slow<2&&avg<24)return;PERF.slow=0;
+    if(PERF.pr>PERF.min+.01){
+      if(now<PERF.upT){PERF.cap=PERF.upFrom;PERF.capT=now+PERF.back*1e3;PERF.back=Math.min(320,PERF.back*2);PERF.upT=0;perfSet(PERF.upFrom,"too much: back");return}
+      if(!PERF.probed){PERF.probe={avg,pr:PERF.pr};perfSet(PERF.min,"late: lowest");return}
+      perfSet(Math.max(PERF.min,PERF.pr*.85),"late: down");return}
+    if(avg>22&&++PERF.low>=3){PERF.half=true;PERF.last=now;PERF.log.push([Math.round(now),+PERF.pr.toFixed(2),"paced at 30"])}
+    return}
+  PERF.slow=0;PERF.low=0;
+  if(avg<16.95){if(now>PERF.capT)PERF.cap=PERF.max;
+    if(PERF.pr<PERF.cap-.01&&++PERF.ok>=4){PERF.ok=0;PERF.upFrom=PERF.pr;PERF.upT=now+3000;perfSet(Math.min(PERF.cap,PERF.pr/.85),"room: up")}}
+  else PERF.ok=0}
+/* ?hud=1 shows the frame rate and the resolution in use; a tap on it turns the three measures off and on, to compare */
+const HUD=Q.get("hud")==="1"?document.body.appendChild(document.createElement("div")):null;let hudN=0,hudT=performance.now();
+if(HUD){HUD.style.cssText="position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:99;font:12px/1.5 ui-monospace,Menlo,monospace;background:rgba(0,0,0,.66);color:#fff;padding:5px 10px;border-radius:7px;cursor:pointer;white-space:nowrap;user-select:none;-webkit-user-select:none";
+  HUD.onclick=()=>{PERF.on=!PERF.on;hudT=performance.now();hudN=0;
+    if(!PERF.on){PERF.sharp=false;PERF.half=false;perfPR(PERF.max);renderer.shadowMap.autoUpdate=true;if(movers&&movers.mesh)movers.mesh.castShadow=true}
+    else{PERF.fixed=false;PERF.probed=false;PERF.probe=null;PERF.cap=PERF.max;PERF.slow=PERF.ok=PERF.low=0;PERF.skip=30;PERF.sh=90;perfPR(PERF.adapt)}}}
+function perfHud(){if(!HUD)return;hudN++;const n=performance.now();if(n-hudT<500)return;const f=hudN*1000/(n-hudT);hudN=0;hudT=n;
+  HUD.textContent=Math.round(f)+" fps · 解析度 "+PERF.pr.toFixed(2)+"x / "+PERF.max.toFixed(2)+"x · 優化"+(PERF.on?"開":"關")+(PERF.half?" · 定速30":"")+(PERF.fixed&&PERF.on?" · 不調整":"")+"（點此切換）"}
 let paused=false;document.addEventListener("visibilitychange",()=>{paused=document.hidden});
-function frame(){requestAnimationFrame(frame);const raw=clock.getDelta(),dt=Math.min(.05,raw);if(paused||!ready)return;
+function frame(){requestAnimationFrame(frame);if(perfSkip())return;const raw=clock.getDelta(),dt=Math.min(.05,raw);if(paused||!ready)return;perfStep(raw);perfHud();
   /* nothing is drawn while the frame is hidden (a closed dialog, another tab of the console) */
   const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;if(w!==lw||h!==lh)size();
   if(movers)movers.step(dt);stepAnim(Math.min(.1,raw));ctl.update(dt);setClip();setFog();treeFrame();drawFrame();placeLabels()}
@@ -636,7 +691,7 @@ addEventListener("message",e=>{const m=e.data||{};if(m.type==="sm3d-labels"){lab
   else if(m.type==="sm3d-inset"){const v=Math.max(0,+m.right||0);if(v!==INSET){INSET=v;if(lw)view();if(ready&&!FOCUS&&!anim&&!userMoved)setCam()}}
   else if(m.type==="sm3d-pause"){const on=!!m.on;if(paused&&!on){AUTO=!CALM;if(!anim&&!diving){ctl.autoRotate=AUTO;spinBtn()}}paused=on}});   /* shown again: it starts turning again */
 mkPost();BIRDS=mkBirds();
-window.__sm3d={BIRDS,BK,setBake,focus,dive,undive,openSheet,closeSheet,get anim(){return !!anim},get diving(){return diving},get focused(){return FOCUS},get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
+window.__sm3d={get perf(){return PERF},BIRDS,BK,setBake,focus,dive,undive,openSheet,closeSheet,get anim(){return !!anim},get diving(){return diving},get focused(){return FOCUS},get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
 load(SITE);
 </script>
 </body>
