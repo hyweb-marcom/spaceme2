@@ -18,6 +18,14 @@ html,body{height:100%;overflow:hidden;background:#e9ece6;font-family:-apple-syst
 @media (prefers-reduced-motion:no-preference){#bs{animation:bsBg .3s both}.bs-card{animation:bsIn .42s cubic-bezier(.2,.8,.2,1) both}}
 #msg{position:fixed;left:50%;bottom:22px;translate:-50% 0;padding:8px 16px;border-radius:99px;background:rgba(20,22,26,.72);color:#fff;font-size:13px;font-weight:600;white-space:nowrap;transition:opacity .4s;pointer-events:none}
 #msg.off{opacity:0}
+#ld{position:fixed;inset:0;display:grid;place-items:center;background:rgba(233,236,230,.55);-webkit-backdrop-filter:blur(10px) saturate(1.1);backdrop-filter:blur(10px) saturate(1.1);transition:opacity .35s;pointer-events:none}
+#ld.off{opacity:0}
+#ld>div{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 26px;border-radius:18px;background:rgba(255,255,255,.9);box-shadow:0 14px 40px -16px rgba(0,0,0,.45);color:#1c2024;font-size:14px;font-weight:700}
+#ld i{width:34px;height:34px;border-radius:50%;border:3px solid rgba(28,32,36,.14);border-top-color:#1f9d78;animation:ldspin .8s linear infinite}
+#ld small{font-size:12px;font-weight:600;opacity:.62;margin-top:-6px}
+@keyframes ldspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#ld i{animation:none}}
+body.loading #labels{opacity:0}
 /* building sheet: the chosen building on the left, its floors on the right */
 #bs{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(20,22,26,.42);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 #bs[hidden]{display:none}
@@ -74,6 +82,7 @@ body.embed #tools #full{display:none}
 <body>
 <canvas id="gl" tabindex="0" aria-label="園區 3D 模型，可拖曳旋轉"></canvas>
 <div id="poster"></div>
+<div id="ld" class="off" role="status" aria-live="polite"><div><i></i><b></b><small>載入 3D 模型…</small></div></div>
 <div id="veil" aria-hidden="true"><div><b></b><small>進入樓層平面</small></div></div>
 <div id="labels"></div>
 <div id="ui"><div class="pill"><h1>SpaceMe 園區 3D</h1><button type="button" data-site="hq">總部園區</button><button type="button" data-site="east">東區據點</button><button type="button" data-site="south">南部分館</button></div></div>
@@ -205,8 +214,9 @@ const BAKE={"K":2.0,"LMAX":1.15,"reg":{"lm_core":[-220,220,-175,175],"lm_out":[-
 const BK={on:true,post:null,envOld:null,envNew:null,envGlass:null,skyBg:null,sceneUp:false,glass:[],u:{tGr:{value:null},tSky:{value:null},tLake:{value:null},uT:{value:0},uOn:{value:1},uBk:{value:Math.PI/BAKE.K},tLc:{value:null},tLo:{value:null},uC:{value:new THREE.Vector4()},uO:{value:new THREE.Vector4()},uLs:{value:BAKE.LMAX}},gm:{},grounds:[],shadow:null};
 {const L=new THREE.TextureLoader(),mx=renderer.capabilities.getMaxAnisotropy();
  BK.mx=mx;}
-function bakeLoad(site){const R=BAKE.sites&&BAKE.sites[site];BK.has=!!R;if(!R)return;const L=new THREE.TextureLoader();
- for(const [k,f,r,q] of [["tLc","lm_core_"+site+".webp",R.lm_core,"uC"],["tLo","lm_out_"+site+".webp",R.lm_out,"uO"]]){const o=BK.u[k].value;const t=L.load(f,()=>{o&&o.dispose()});t.colorSpace=THREE.NoColorSpace;t.anisotropy=Math.min(4,BK.mx);BK.u[k].value=t;BK.u[q].value.set(r[0],r[2],r[1]-r[0],r[3]-r[2])}}
+function bakeLoad(site){const R=BAKE.sites&&BAKE.sites[site];BK.has=!!R;BK.wait=null;if(!R)return;const L=new THREE.TextureLoader();
+ /* the ground is lit from these two pictures: the page keeps its loading screen up until both are in (or 8 s have gone) */
+ BK.wait=Promise.race([new Promise(r=>setTimeout(r,8000)),Promise.all([["tLc","lm_core_"+site+".webp",R.lm_core,"uC"],["tLo","lm_out_"+site+".webp",R.lm_out,"uO"]].map(([k,f,r,q])=>new Promise(done=>{const o=BK.u[k].value;const t=L.load(f,()=>{o&&o.dispose();done()},undefined,()=>done());t.colorSpace=THREE.NoColorSpace;t.anisotropy=Math.min(4,BK.mx);BK.u[k].value=t;BK.u[q].value.set(r[0],r[2],r[1]-r[0],r[3]-r[2])})))])}
 /* the sky: one picture with soft clouds. The lake and pools mirror it, and the glass picks it up as its surroundings. */
 {const t=new THREE.TextureLoader().load("sky.jpg",t=>{const e=t.clone();e.mapping=THREE.EquirectangularReflectionMapping;e.colorSpace=THREE.SRGBColorSpace;e.needsUpdate=true;
    const p=new THREE.PMREMGenerator(renderer);BK.envOld=scene.environment;BK.envNew=p.fromEquirectangular(e).texture;p.dispose();BK.skyBg=e;if(BK.on)scene.environment=BK.envNew;glassEnv()});
@@ -292,6 +302,9 @@ function bakeScene(m,g){BK.model=m;bakeLoad(SITE);if(BK.envGlass){BK.envGlass.di
     sh.instanceMatrix=movers.mesh.instanceMatrix;sh.frustumCulled=false;sh.renderOrder=2;root.add(sh);BK.shadow=sh}
   BK.glass=[];const seen=new Set();m.traverse(o=>{if(!o.isMesh||seen.has(o.material))return;const n=o.material.name||"";if(/^glass|^joint/.test(n)){o.material.userData.pane=1;BK.glass.push(o.material);seen.add(o.material)}else if(/^ctxwall/.test(n)){BK.glass.push(o.material);seen.add(o.material)}});
   setBake(BK.has);BK.sceneUp=true;requestAnimationFrame(()=>requestAnimationFrame(glassEnv))}
+const LDN={hq:"總部園區",east:"東區據點",south:"南部分館"};
+function ldShow(site){const e=$("#ld");e.querySelector("b").textContent=LDN[site]||"";e.classList.remove("off");document.body.classList.add("loading")}
+function ldHide(){$("#ld").classList.add("off");document.body.classList.remove("loading")}
 
 /* ---- a soft finish (this page only): a faint glow round the brightest surfaces, a slight darkening towards the corners,
    warmer lights and cooler shades. Skipped if the device cannot make the buffers it needs. */
@@ -584,15 +597,15 @@ let topY=120;
 function setClip(){const d=cam.position.distanceTo(ctl.target),n=Math.max(5,Math.min(d*.08,(cam.position.y-topY)*.5));if(Math.abs(n-cam.near)>cam.near*.02){cam.near=n;cam.updateProjectionMatrix()}}
 function setFog(){if(!D)return;const V=VIEW[SITE],e=D.inst.ext,t=ctl.target,E=Math.max(60,Math.min(e[1]-t.x,t.x-e[0],e[3]+t.z,-t.z-e[2])-30),d=cam.position.distanceTo(t),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+t.y);scene.fog.far=far;scene.fog.near=far*(BK.on?.9:.66)}
 function fitSun(D){const r=Math.max(D.hx,D.hy)+(PHONE?200:420);  /* shadows cover the site and the blocks around it */sun.position.set(-0.771*r*2.6,0.616*r*2.6,0.164*r*2.6);   /* 38° up and from the side of the opening view, so shadows fall across it where they can be seen and not behind the blocks */sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*10;sun.shadow.bias=-.0002;c.updateProjectionMatrix()}
-async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim){anim=null;ctl.enabled=true}pend=null;AUTO=!CALM;ctl.autoRotate=AUTO;endDive();FOCUS=null;before=null;setBox(null);LB.style.display="";SITE=site;ready=false;msg.classList.remove("off");msg.textContent="載入 3D 模型…";poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
+async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim){anim=null;ctl.enabled=true}pend=null;AUTO=!CALM;ctl.autoRotate=AUTO;endDive();FOCUS=null;before=null;setBox(null);LB.style.display="";SITE=site;ready=false;msg.classList.add("off");ldShow(site);poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
   document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
   try{const D0=await loadData(site);if(my!==load.tok)return;D=D0;const [m,g]=await Promise.all([parse(b64buf(D.glb)),parse(b64buf(D.ground))]);if(my!==load.tok)return;
     while(root.children.length){const o=root.children.pop();o.traverse&&o.traverse(x=>{x.geometry&&x.geometry.dispose()})}
     const cache={};[m,g].forEach((s,i)=>{s.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;o.material=cache[k]||(cache[k]=matFor(o.material));o.castShadow=i===0;o.receiveShadow=true});root.add(s)});
     root.traverse(o=>{if(o.isMesh&&/^ctxwall/.test(o.material.name))facade(o)});
     topY=new THREE.Box3().setFromObject(m).max.y;addTrees(D.inst.trees,D.inst);movers=addCars(D.inst.cars,D.inst);bakeScene(m,g);addPeople(D.inst.people);fitSun(D.inst);goldFx();labelState={};buildLabels(D.inst);if(!userMoved||site!==load.last)setCam();load.last=site;
-    ready=true;msg.classList.add("off");requestAnimationFrame(()=>requestAnimationFrame(()=>{poster.classList.add("off");post({type:"sm3d-ready",site})}))}
-  catch(e){if(my!==load.tok)return;console.error(e);msg.textContent="3D 模型載入失敗，改以圖片呈現";post({type:"sm3d-fail",site})}}
+    ready=true;msg.classList.add("off");await (BK.wait||null);if(my!==load.tok)return;requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(my!==load.tok)return;poster.classList.add("off");ldHide();post({type:"sm3d-ready",site})})))}
+  catch(e){if(my!==load.tok)return;console.error(e);ldHide();msg.classList.remove("off");msg.textContent="3D 模型載入失敗，改以圖片呈現";post({type:"sm3d-fail",site})}}
 
 /* ---------- loop ---------- */
 let lw=0,lh=0;
