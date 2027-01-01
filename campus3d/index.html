@@ -12,7 +12,7 @@ html,body{height:100%;overflow:hidden;background:#e9ece6;font-family:-apple-syst
 #poster.off{opacity:0}
 /* the hand-over to the floor plan: the same plain cover is waiting on the floor-plan page */
 #veil{position:fixed;inset:0;z-index:25;display:none;place-items:center;background:#e6ebe8;opacity:0;pointer-events:none;text-align:center;color:#15171a}
-#veil.on{display:grid}#veil.full{z-index:60}
+body.night #veil{background:#0c0e1c;color:#f3ead6}body.night #veil small{color:#a59d8a}#veil.on{display:grid}#veil.full{z-index:60}
 #veil b{display:block;font-size:clamp(22px,4vw,34px);font-weight:800;letter-spacing:.02em}#veil small{display:block;margin-top:8px;font-size:13px;font-weight:600;color:#6c6f75;letter-spacing:.08em}
 @keyframes bsIn{from{opacity:0;transform:translateY(22px) scale(.975)}}@keyframes bsBg{from{opacity:0}}
 @media (prefers-reduced-motion:no-preference){#bs{animation:bsBg .3s both}.bs-card{animation:bsIn .42s cubic-bezier(.2,.8,.2,1) both}}
@@ -86,7 +86,7 @@ body.embed #tools #full{display:none}
 <div id="ld" class="off" role="status" aria-live="polite"><div><i></i><b></b><small>載入 3D 模型…</small></div></div>
 <div id="veil" aria-hidden="true"><div><b></b><small>進入樓層平面</small></div></div>
 <div id="labels"></div>
-<div id="ui"><div class="pill"><h1>SpaceMe 園區 3D</h1><button type="button" data-site="hq">總部園區</button><button type="button" data-site="east">東區據點</button><button type="button" data-site="south">南部分館</button></div></div>
+<div id="ui"><div class="pill"><h1>SpaceMe 園區 3D</h1><button type="button" data-site="hq">總部園區</button><button type="button" data-site="east">東區據點</button><button type="button" data-site="south">南部分館</button><button type="button" data-site="hotel">旗艦酒店</button></div></div>
 <div id="tools"><button type="button" id="spin" aria-pressed="true" title="自動旋轉">自動旋轉</button><button type="button" id="home" title="回到預設視角">重設視角</button><button type="button" id="bk" hidden style="display:none"></button><button type="button" id="full" title="回目錄">回目錄</button></div>
 <div id="hint">左右拖曳旋轉 · 滾輪或雙指縮放</div>
 <div id="msg">載入 3D 模型…</div>
@@ -107,14 +107,14 @@ import {ShaderPass} from "three/addons/postprocessing/ShaderPass.js";
 import {OutputPass} from "three/addons/postprocessing/OutputPass.js";
 
 const Q=new URLSearchParams(location.search),EMBED=Q.get("embed")==="1";
-const SITES=["hq","east","south"];
+const SITES=["hq","east","south","hotel"];
 let SITE=SITES.includes(Q.get("site"))?Q.get("site"):"hq";
 document.body.classList.toggle("embed",EMBED);
 const $=s=>document.querySelector(s),cv=$("#gl"),msg=$("#msg"),poster=$("#poster"),LB=$("#labels");
 const PHONE=matchMedia("(max-width:760px),(pointer:coarse)").matches;
-const NAMES={hq:{A:["A棟","行政總部"],B:["B棟","會議中心"],C:["C棟","研發大樓"],D:["D棟","共享辦公"],E:["E棟","員工會所"],F:["F棟","圖書館"],G:["G棟","多功能大廳"]},east:{X:["東區據點","單棟"]},south:{S:["南部分館","異地分館"]}};
+const NAMES={hq:{A:["A棟","行政總部"],B:["B棟","會議中心"],C:["C棟","研發大樓"],D:["D棟","共享辦公"],E:["E棟","員工會所"],F:["F棟","圖書館"],G:["G棟","多功能大廳"]},east:{X:["東區據點","單棟"]},south:{S:["南部分館","異地分館"]},hotel:{H:["旗艦酒店","單棟"]}};
 /* default views match the offline stills, so the poster and the live model line up */
-const VIEW={hq:{t:[8,22,-12],d:480,az:.489,el:.646,min:150,max:1000},east:{t:[-2,14,0],d:226,az:-.436,el:.628,min:70,max:480},south:{t:[-10,8,-4],d:235,az:.524,el:.628,min:80,max:480}};
+const VIEW={hq:{t:[8,22,-12],d:480,az:.489,el:.646,min:150,max:1000},east:{t:[-2,14,0],d:226,az:-.436,el:.628,min:70,max:480},south:{t:[-10,8,-4],d:235,az:.524,el:.628,min:80,max:480},hotel:{t:[-8,41,-9],d:150,az:-.585,el:.367,min:90,max:420}};
 
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:"high-performance"})}catch(e){}
@@ -124,7 +124,7 @@ renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFi
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xe6ebe8);scene.fog=new THREE.Fog(0xe6ebe8,900,2600);
-const cam=new THREE.PerspectiveCamera(32,1,5,6000);
+const cam=new THREE.PerspectiveCamera(SITE==="hotel"?53.1:32,1,5,6000);   /* the hotel is seen level, from among the blocks, with a wider lens */
 const ctl=new OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.08;ctl.enablePan=false;ctl.rotateSpeed=.6;ctl.zoomSpeed=.9;  /* turn and zoom only: the tilt is fixed, so the far edge of the model never comes into view */
 ctl.autoRotate=!matchMedia("(prefers-reduced-motion:reduce)").matches;ctl.autoRotateSpeed=.45;ctl.screenSpacePanning=false;
 /* light: a clear day. A warm sun a little lower in the sky, and a cooler, weaker sky filling the shade,
@@ -215,7 +215,7 @@ const BAKE={"K":2.0,"LMAX":1.15,"reg":{"lm_core":[-220,220,-175,175],"lm_out":[-
 const BK={on:true,post:null,envOld:null,envNew:null,envGlass:null,skyBg:null,sceneUp:false,glass:[],u:{tGr:{value:null},tSky:{value:null},tLake:{value:null},uT:{value:0},uLg:{value:1.08},uWm:{value:0},uOn:{value:1},uBk:{value:Math.PI/BAKE.K},tLc:{value:null},tLo:{value:null},uC:{value:new THREE.Vector4()},uO:{value:new THREE.Vector4()},uLs:{value:BAKE.LMAX}},gm:{},grounds:[],shadow:null};
 {const L=new THREE.TextureLoader(),mx=renderer.capabilities.getMaxAnisotropy();
  BK.mx=mx;}
-function bakeLoad(site){const R=BAKE.sites&&BAKE.sites[site];BK.has=!!R;BK.wait=null;if(!R)return;const L=new THREE.TextureLoader();
+function bakeLoad(site){site=ALIAS[site]||site;const R=BAKE.sites&&BAKE.sites[site];BK.has=!!R;BK.wait=null;if(!R)return;const L=new THREE.TextureLoader();
  /* the ground is lit from these two pictures: the page keeps its loading screen up until both are in (or 8 s have gone) */
  BK.wait=Promise.race([new Promise(r=>setTimeout(r,8000)),Promise.all([["tLc","lm_core_"+site+".webp",R.lm_core,"uC"],["tLo","lm_out_"+site+".webp",R.lm_out,"uO"]].map(([k,f,r,q])=>new Promise(done=>{const o=BK.u[k].value;const t=L.load(f,()=>{o&&o.dispose();done()},undefined,()=>done());t.colorSpace=THREE.NoColorSpace;t.anisotropy=Math.min(4,BK.mx);BK.u[k].value=t;BK.u[q].value.set(r[0],r[2],r[1]-r[0],r[3]-r[2])})))])}
 /* the sky: one picture with soft clouds. The lake and pools mirror it, and the glass picks it up as its surroundings. */
@@ -303,7 +303,7 @@ function bakeScene(m,g){BK.model=m;bakeLoad(SITE);if(BK.envGlass){BK.envGlass.di
     sh.instanceMatrix=movers.mesh.instanceMatrix;sh.frustumCulled=false;sh.renderOrder=2;root.add(sh);BK.shadow=sh}
   BK.glass=[];const seen=new Set();m.traverse(o=>{if(!o.isMesh||seen.has(o.material))return;const n=o.material.name||"";if(/^glass|^joint/.test(n)){o.material.userData.pane=1;BK.glass.push(o.material);seen.add(o.material)}else if(/^ctxwall/.test(n)){BK.glass.push(o.material);seen.add(o.material)}});
   setBake(BK.has);BK.sceneUp=true;requestAnimationFrame(()=>requestAnimationFrame(glassEnv))}
-const LDN={hq:"總部園區",east:"東區據點",south:"南部分館"};
+const LDN={hq:"總部園區",east:"東區據點",south:"南部分館",hotel:"旗艦酒店"};
 function ldShow(site){const e=$("#ld");e.querySelector("b").textContent=LDN[site]||"";e.classList.remove("off");document.body.classList.add("loading")}
 function ldHide(){$("#ld").classList.add("off");document.body.classList.remove("loading")}
 
@@ -391,7 +391,8 @@ function sunFx(o){if(o.userData.sfx||o.userData.sw||!(o.isMeshStandardMaterial||
   o.customProgramCacheKey=()=>"sfx|"+n+"|"+(k0?k0.call(o):"");o.needsUpdate=true}
 function goldFx(){root.traverse(o=>{if(o.isMesh&&o.material)(Array.isArray(o.material)?o.material:[o.material]).forEach(sunFx)})}
 function b64buf(s){const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u.buffer}
-function loadData(site){return new Promise((ok,no)=>{const W=window.SM3D=window.SM3D||{};if(W[site])return ok(W[site]);const s=document.createElement("script");s.src="data_"+site+".js";s.onload=()=>W[site]?ok(W[site]):no(new Error("no data"));s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
+const ALIAS={hotel:"east"};
+function loadData(site){if(ALIAS[site]&&!(window.SM3D&&window.SM3D[ALIAS[site]]))return loadData(ALIAS[site]).then(()=>loadData(site));return new Promise((ok,no)=>{const W=window.SM3D=window.SM3D||{};if(W[site])return ok(W[site]);const s=document.createElement("script");s.src="data_"+site+".js";s.onload=()=>W[site]?ok(W[site]):no(new Error("no data"));s.onerror=()=>no(new Error("load"));document.head.appendChild(s)})}
 function parse(buf){return new Promise((ok,no)=>{const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);L.parse(buf,"",g=>ok(g.scene),no)})}
 
 /* ---------- instanced trees, cars, people ---------- */
@@ -462,7 +463,7 @@ function addCars(C,D){const g=carGeo(),m=new THREE.MeshStandardMaterial({roughne
   /* moving traffic: each car keeps to one lane of one road (right-hand traffic), queues behind the car ahead,
      waits at a red light before a crossing, and wraps round at the edge of the model */
   const R=rng(99),L=[],lim=Math.min(D.ext[1],D.hx+440),limy=Math.min(D.ext[3],D.hy+440),XR=D.xr.filter(x=>Math.abs(x)<lim),YR=D.yr.filter(y=>Math.abs(y)<limy);
-  const lane=(ax,ri,c,dir,len,near)=>{const n=Math.max(2,Math.round(2*len/(near?42:64)));for(let i=0;i<n;i++)L.push({ax,ri,c,dir,p:-len+(i+R()*.6)*(2*len/n),v:9+R()*5,cur:0,lim:len})};
+  const lane=(ax,ri,c,dir,len,near)=>{const n=Math.max(2,Math.round(2*len/(SITE==="hotel"?(PHONE?(near?22:30):(near?14:19)):(near?42:64))));for(let i=0;i<n;i++)L.push({ax,ri,c,dir,p:-len+(i+R()*.6)*(2*len/n),v:9+R()*5,cur:0,lim:len})};
   XR.forEach((x,ri)=>{const nr=Math.abs(x)<D.hx+30;lane(0,ri,x+2,1,limy,nr);lane(0,ri,x-2,-1,limy,nr)});
   YR.forEach((y,ri)=>{const nr=Math.abs(y)<D.hy+30;lane(1,ri,y-2,1,lim,nr);lane(1,ri,y+2,-1,lim,nr)});
   const mv=new THREE.InstancedMesh(g,m,L.length);L.forEach((c,i)=>mv.setColorAt(i,col.setHex(CARC[Math.floor(R()*CARC.length)])));mv.castShadow=true;mv.frustumCulled=false;mv.instanceMatrix.setUsage(THREE.DynamicDrawUsage);root.add(mv);
@@ -483,7 +484,7 @@ function addPeople(P){if(!P.length)return;const b=new THREE.BoxGeometry(.42,.62,
 /* ---------- labels ---------- */
 function buildLabels(D){LB.innerHTML="";labels=[];const G={};D.blds.forEach(b=>{const id=b.n[0];if(!G[id]||b.top>G[id].top)G[id]={id,top:b.top,x:b.x,y:b.y}});
   Object.values(G).forEach(g=>{const e=document.createElement("button");e.type="button";e.className="lb";e.dataset.id=g.id;LB.appendChild(e);labels.push({id:g.id,el:e,p:B2T(g.x,g.y,g.top+D.gz+(SITE==="hq"?8:6))});
-    e.addEventListener("click",()=>{post({type:"sm3d-pick",site:SITE,id:g.id});if(!EMBED)location.href=encodeURI(BOOK)+"#campus="+SITE+"&b="+g.id})});paintLabels()}
+    e.addEventListener("click",()=>{post({type:"sm3d-pick",site:SITE,id:g.id});if(!EMBED){if(SITE==="hotel")openSheet(g.id);else location.href=encodeURI(BOOK)+"#campus="+SITE+"&b="+g.id}})});paintLabels()}
 function paintLabels(){labels.forEach(l=>{const s=labelState[l.id]||{},nm=NAMES[SITE][l.id]||[l.id,""];l.el.className="lb"+(s.st?" "+s.st:"")+(labelState.__sel===l.id?" sel":"");
   l.el.innerHTML="<span><b></b>"+(s.text||nm[0])+(s.sub!==undefined?(s.sub?"<u>"+s.sub+"</u>":""):"<u>"+nm[1]+"</u>")+(s.n!=null?"<i>"+s.n+"</i>":"")+"</span>";l.el.title=(s.text||nm[0])+" "+(s.sub||nm[1])})}
 const v3=new THREE.Vector3();
@@ -570,7 +571,8 @@ const SITEDATA=[
    {id:"F",n:"F棟",use:"圖書館",floors:[{fl:"3F",id:"HQF-3F",d3:true,demo:11,total:17},{fl:"2F",id:"HQF-2F",d3:true,demo:17,total:27},{fl:"1F",id:"HQF-1F",d3:true,demo:17,total:31}]},
    {id:"G",n:"G棟",use:"多功能大廳",floors:[{fl:"2F",id:"HQG-2F",d3:true,demo:4,total:7},{fl:"1F",id:"HQG-1F",d3:true,demo:3,total:6}]}]},
  {id:"東區據點",kind:"單棟",city:"台北信義",hours:"09:00–18:00，週日休館",d3:"east",blds:[{id:"",n:"",use:"",floors:[{fl:"8F",id:"E-8F",d3:true,demo:5,total:13},{fl:"5F",id:"E-5F",d3:true,demo:12,total:16},{fl:"2F",id:"E-2F",d3:true,demo:10,total:16}]}]},
- {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",d3:"south",bid:"S",blds:[{id:"",n:"",use:"",floors:[{fl:"2F",id:"S-2F",d3:true,demo:8,total:18},{fl:"1F",id:"S-1F",d3:true,demo:12,total:22}]}]}],BOOK="../整合雛形_v12_App與權限/web/booking.html";
+ {id:"南部分館",kind:"異地分館",city:"高雄前鎮",hours:"08:30–21:00，週一休館",d3:"south",bid:"S",blds:[{id:"",n:"",use:"",floors:[{fl:"2F",id:"S-2F",d3:true,demo:8,total:18},{fl:"1F",id:"S-1F",d3:true,demo:12,total:22}]}]},
+ {id:"旗艦酒店",kind:"單棟",city:"台北信義",hours:"全天 24 小時",d3:"hotel",bid:"H",blds:[{id:"",n:"",use:"",floors:[{fl:"28F",id:"FH-28F",d3:true,demo:2,total:4},{fl:"27F",id:"FH-27F",d3:true,demo:5,total:9},{fl:"22F",id:"FH-22F",d3:true,demo:6,total:12},{fl:"16F",id:"FH-16F",d3:true,demo:9,total:14},{fl:"12F",id:"FH-12F",d3:true,demo:7,total:14},{fl:"8F",id:"FH-8F",d3:true,demo:10,total:16},{fl:"5F",id:"FH-5F",d3:true,demo:4,total:10},{fl:"3F",id:"FH-3F",d3:true,demo:3,total:6},{fl:"2F",id:"FH-2F",d3:true,demo:5,total:8}]}]}],BOOK="../整合雛形_v12_App與權限/web/booking.html";
 const siteRec=()=>SITEDATA.find(s=>s.d3===SITE);
 function openSheet(id){const S=siteRec(),B=S&&(S.campus?S.blds.find(b=>b.id===id):S.blds[0]),nm=NAMES[SITE][id]||[id,""];
   $("#bsSite").textContent=(S?S.id+" · "+S.kind+" · "+S.city:"SpaceMe");$("#bsName").textContent=nm[0]+(S&&S.campus&&nm[1]?"　"+nm[1]:"");
@@ -582,7 +584,7 @@ function openSheet(id){const S=siteRec(),B=S&&(S.campus?S.blds.find(b=>b.id===id
   $("#bs3d").insertBefore(cv,$("#bs3d").firstChild);$("#bs").hidden=false;poster.classList.remove("off");poster.style.transition="none";focus(id);
   const f=$("#bsFl button");(f||$("#bsX")).focus({preventScroll:true})}
 function closeSheet(){if($("#bs").hidden)return;$("#bs").hidden=true;document.body.insertBefore(cv,document.body.firstChild);focus(null);poster.style.transition="opacity .25s";requestAnimationFrame(()=>requestAnimationFrame(()=>poster.classList.add("off")))}
-$("#bsX").onclick=closeSheet;$("#bs").addEventListener("click",e=>{if(e.target===$("#bs"))closeSheet();const b=e.target.closest("[data-fl]");if(!b||diving)return;const lab=b.dataset.lab||"",go=()=>{if(go.done)return;go.done=true;location.href=encodeURI(BOOK)+"#go="+b.dataset.fl+"&t="+encodeURIComponent(lab)};
+$("#bsX").onclick=closeSheet;$("#bs").addEventListener("click",e=>{if(e.target===$("#bs"))closeSheet();const b=e.target.closest("[data-fl]");if(!b||diving)return;const lab=b.dataset.lab||"",go=()=>{if(go.done)return;go.done=true;if(SITE==="hotel"){setTimeout(()=>{veil.classList.remove("full");undive(FOCUS)},1200);return}location.href=encodeURI(BOOK)+"#go="+b.dataset.fl+"&t="+encodeURIComponent(lab)};
   veil.classList.add("full");if(dive(FOCUS,parseInt(lab.split(" ").pop())||1,lab,go)===false)go();else setTimeout(go,2600)});
 addEventListener("pageshow",e=>{if(e.persisted&&diving){veil.classList.remove("full");undive(FOCUS)}});
 addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
@@ -599,25 +601,28 @@ function setClip(){const d=cam.position.distanceTo(ctl.target),n=Math.max(5,Math
 function setFog(){if(!D)return;const V=VIEW[SITE],e=D.inst.ext,t=ctl.target,E=Math.max(60,Math.min(e[1]-t.x,t.x-e[0],e[3]+t.z,-t.z-e[2])-30),d=cam.position.distanceTo(t),far=Math.hypot(d*Math.cos(V.el)+E,d*Math.sin(V.el)+t.y);scene.fog.far=far;scene.fog.near=far*(BK.on?.9:.66)}
 function fitSun(D){const r=Math.max(D.hx,D.hy)+(PHONE?200:420);  /* shadows cover the site and the blocks around it */sun.position.set(-0.771*r*2.6,0.616*r*2.6,0.164*r*2.6);   /* 38° up and from the side of the opening view, so shadows fall across it where they can be seen and not behind the blocks */sun.target.position.set(0,0,0);const c=sun.shadow.camera;c.left=-r*1.25;c.right=r*1.25;c.top=r*1.25;c.bottom=-r*1.25;c.near=10;c.far=r*10;sun.shadow.bias=-.0002;c.updateProjectionMatrix()}
 /* each place can have its own strength of sun: the direct light, how far the sunlit ground is lifted, the contrast of the grade */
-const LIGHT={"base":{"sun":3.9,"lg":1.08,"con":1.06,"expo":1.1,"veil":0.0,"tree":1.2,"warm":0.0},"south":{"sun":4.6,"lg":1.28,"con":1.03,"expo":1.16,"veil":0.035,"tree":1.34,"warm":0.8}};
+const LIGHT={"base":{"sun":3.9,"lg":1.08,"con":1.06,"expo":1.1,"veil":0.0,"tree":1.2,"warm":0.0},"south":{"sun":4.6,"lg":1.28,"con":1.03,"expo":1.16,"veil":0.035,"tree":1.34,"warm":0.8},"hotel":{"sun":0.3,"lg":1.0,"con":1.1,"expo":1.08,"veil":0.0,"tree":1.0,"warm":0.0}};
 const SUNC=[sun.color.r,sun.color.g,sun.color.b];
 function siteLight(site){const L=siteLight.cur=siteLight.of(site);sun.intensity=L.sun;sun.color.setRGB(1,SUNC[1]+(.72-SUNC[1])*L.warm,SUNC[2]+(.42-SUNC[2])*L.warm);BK.u.uLg.value=L.lg;BK.u.uWm.value=L.warm;EXPO=L.expo;if(!diving)renderer.toneMappingExposure=EXPO;if(BK.grade){BK.grade.uniforms.uCon.value=L.con;BK.grade.uniforms.uVeil.value=L.veil;BK.grade.uniforms.uWarm.value=L.warm}}
 siteLight.of=site=>Object.assign({},LIGHT.base,LIGHT[site]);
-async function load(site){const my=load.tok=(load.tok||0)+1;closeSheet();if(anim){anim=null;ctl.enabled=true}pend=null;AUTO=!CALM;ctl.autoRotate=AUTO;endDive();FOCUS=null;before=null;setBox(null);LB.style.display="";SITE=site;siteLight(site);ready=false;msg.classList.add("off");ldShow(site);poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
+async function load(site){if(load.tok&&(site==="hotel")!==(SITE==="hotel")){const q=new URLSearchParams(location.search);q.set("site",site);location.search=q.toString();return}
+  const my=load.tok=(load.tok||0)+1;closeSheet();if(anim){anim=null;ctl.enabled=true}pend=null;AUTO=!CALM;ctl.autoRotate=AUTO;endDive();FOCUS=null;before=null;setBox(null);LB.style.display="";SITE=site;siteLight(site);ready=false;msg.classList.add("off");ldShow(site);poster.classList.remove("off");poster.style.backgroundImage="url(poster_"+site+".jpg)";
   document.querySelectorAll("#ui [data-site]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.site===site));
   try{const D0=await loadData(site);if(my!==load.tok)return;D=D0;const [m,g]=await Promise.all([parse(b64buf(D.glb)),parse(b64buf(D.ground))]);if(my!==load.tok)return;
     while(root.children.length){const o=root.children.pop();o.traverse&&o.traverse(x=>{x.geometry&&x.geometry.dispose()})}
     const cache={};[m,g].forEach((s,i)=>{s.traverse(o=>{if(!o.isMesh)return;const k=o.material.name;o.material=cache[k]||(cache[k]=matFor(o.material));o.castShadow=i===0;o.receiveShadow=true});root.add(s)});
     root.traverse(o=>{if(o.isMesh&&/^ctxwall/.test(o.material.name))facade(o)});
     topY=new THREE.Box3().setFromObject(m).max.y;addTrees(D.inst.trees,D.inst);movers=addCars(D.inst.cars,D.inst);bakeScene(m,g);addPeople(D.inst.people);fitSun(D.inst);goldFx();labelState={};buildLabels(D.inst);if(!userMoved||site!==load.last)setCam();load.last=site;
-    ready=true;msg.classList.add("off");await (BK.wait||null);if(my!==load.tok)return;requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(my!==load.tok)return;poster.classList.add("off");ldHide();post({type:"sm3d-ready",site})})))}
+    ready=true;msg.classList.add("off");await (BK.wait||null);if(my!==load.tok)return;if(site==="hotel"){await hotelSetup();if(my!==load.tok)return}requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(my!==load.tok)return;poster.classList.add("off");ldHide();post({type:"sm3d-ready",site})})))}
   catch(e){if(my!==load.tok)return;console.error(e);ldHide();msg.classList.remove("off");msg.textContent="3D 模型載入失敗，改以圖片呈現";post({type:"sm3d-fail",site})}}
 
+async function hotelSetup(){document.body.classList.add("night");const M=await import("./hotel.js"),info={};await M.setup({scene,root,renderer,cam,ctl,sun,hemi,BK,D,VIEW,get movers(){return movers},BIRDS,info});window.__hotel=info}
 /* ---------- loop ---------- */
 let lw=0,lh=0;
 /* the host page may cover the right edge with its own panel (INSET px): the picture is centred in what is left, and slides back to the true centre when insK goes to 0 */
 let INSET=0,insK=1,LIFT=0;const vAsp=()=>Math.max(.3,((lw||1)-INSET*insK)/(lh||1));
-function view(){let s=Math.round(INSET*insK);if(lw<=s+120)s=0;const ly=Math.round(lh*LIFT);   /* LIFT raises the picture the way the floor-plan page does */
+const LIFT0=SITE==="hotel"?-.16:0;
+function view(){let s=Math.round(INSET*insK);if(lw<=s+120)s=0;const ly=Math.round(lh*(LIFT+LIFT0));   /* LIFT raises the picture the way the floor-plan page does */
   if(s>0||ly){cam.aspect=(lw+s)/lh;cam.setViewOffset(lw+s,lh,s,ly,lw,lh)}else{if(cam.view&&cam.view.enabled)cam.clearViewOffset();cam.aspect=lw/lh}cam.updateProjectionMatrix();document.documentElement.style.setProperty("--inset",s+"px")}
 function size(){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;lw=w;lh=h;renderer.setSize(w,h,false);postSize();view()}
 addEventListener("resize",size);size();
@@ -695,8 +700,8 @@ addEventListener("message",e=>{const m=e.data||{};if(m.type==="sm3d-labels"){lab
   else if(m.type==="sm3d-reset"){if(diving){AUTO=!CALM;anim=null;ctl.enabled=true;undive(divePrev)}}
   else if(m.type==="sm3d-inset"){const v=Math.max(0,+m.right||0);if(v!==INSET){INSET=v;if(lw)view();if(ready&&!FOCUS&&!anim&&!userMoved)setCam()}}
   else if(m.type==="sm3d-pause"){const on=!!m.on;if(paused&&!on){AUTO=!CALM;if(!anim&&!diving){ctl.autoRotate=AUTO;spinBtn()}}paused=on}});   /* shown again: it starts turning again */
-mkPost();BIRDS=mkBirds();
-window.__sm3d={get perf(){return PERF},BIRDS,BK,setBake,focus,dive,undive,openSheet,closeSheet,get anim(){return !!anim},get diving(){return diving},get focused(){return FOCUS},get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers}};
+mkPost();BIRDS=SITE==="hotel"?null:mkBirds();   /* no gulls after dark */
+window.__sm3d={get perf(){return PERF},BIRDS,BK,setBake,focus,dive,undive,openSheet,closeSheet,get anim(){return !!anim},get diving(){return diving},get focused(){return FOCUS},get ready(){return ready},cam,ctl,scene,renderer,sun,hemi,get movers(){return movers},get site(){return SITE},VIEW};
 load(SITE);
 </script>
 </body>
